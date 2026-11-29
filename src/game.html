@@ -6103,7 +6103,9 @@ function toggleTarget(id){
   }
   const arr=state.selectedTargets;
   const pos=arr.indexOf(id);
-  if(pos>=0){ arr.splice(pos,1); state.targetHint=''; if(arr.length) state.focusedNode=arr[arr.length-1]; refreshTargetsUI(); focusSelectedCard(); return; }
+  /* v156：取消选择不再触发自动对齐——同一张卡内增删人选时页面不许跳。
+     减到 0 人也没关系：下次从 0 选到第 1 人仍会走首次对齐。 */
+  if(pos>=0){ arr.splice(pos,1); state.targetHint=''; if(arr.length) state.focusedNode=arr[arr.length-1]; refreshTargetsUI(); return; }
   const p=state.people[id];
   /* v90：已经离场的人不能再被选为目标 */
   if(!p || p.removed){ state.targetHint='这个人已经不在场上了。'; refreshTargetsUI(); return; }
@@ -6126,8 +6128,10 @@ function toggleTarget(id){
   state.focusedNode = id;
   refreshTargetsUI();
   /* v139：选人后布局高度会变（选人区、右侧人物介绍），把选中卡片重新对齐到
-     网络图旁边；focusSelectedCard 自带"学生自己滑走了就别抢"的保护 */
-  focusSelectedCard();
+     网络图旁边；focusSelectedCard 自带"学生自己滑走了就别抢"的保护。
+     v156：只有"从 0 选到第 1 人"这一次对齐——保证网络图出现在视线里；
+     之后同一张卡内继续增删人选不再滚动，每点一下整列跳一次的干扰太大。 */
+  if(arr.length===1) focusSelectedCard();
 }
 
 /* v37：没打探过的人，只说"动了多少档"，不给精确数字
