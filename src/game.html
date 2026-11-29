@@ -67,7 +67,7 @@
     #screen-network .people-quicklist{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:10px;max-height:360px;overflow-y:auto;padding-right:4px}
     #screen-network .people-quicklist .qp-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);cursor:pointer;font-size:13px;transition:all var(--transition)}
     #screen-network .people-quicklist .qp-item:hover{border-color:var(--primary);background:var(--primary-light)}
-    #screen-network .people-quicklist .qp-item.active{border-color:var(--primary);background:var(--primary-light);font-weight:600}
+    #screen-network .people-quicklist .qp-item.active{border-color:var(--primary);background:var(--primary-light)/* v149：选中只变色不加粗——加粗会改变文字宽度，整行重排 */}
     #screen-network .people-quicklist .qp-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
     #screen-network .people-quicklist .qp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
     @media (max-width:1200px){#screen-network .layout{grid-template-columns:1fr}#screen-network .svg-wrapper{height:460px !important}
