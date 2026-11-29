@@ -333,6 +333,10 @@
     .decision-footer-inner{max-width:1240px;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
     body.sim-active .decision-footer{display:block}
     body.sim-active .app{padding-bottom:104px}
+    /* v152：网络页上推进栏不固定——固定栏会盖住地图下沿并吃掉点击，
+       这是"社会网络图上点头像没反应"的元凶（地图中下部恰好在栏的横带里）。
+       网络页以看图点人为主，推进栏随内容流放在页尾即可，不会遮任何东西 */
+    body[data-screen="network"] .decision-footer{position:static;margin-top:18px;box-shadow:none}
     .fb-status{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%}
     .fb-chip{
       flex:0 0 auto;padding:3px 9px;border-radius:999px;white-space:nowrap;
