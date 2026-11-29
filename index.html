@@ -4737,12 +4737,7 @@ function buildActionCard(a, idx){
         ? '先点一位<span style="color:var(--success);font-weight:700">完全配合</span>的人当讲师，再点三位还没动的学员。学员跟他有没有私交，直接决定这堂课有没有人真听。'
         : '谈过的人会标出他吃哪一套（▲ 偏好 / ▼ 抵触）。这个动作对他现在这一步对不对路、能推多少，执行后在结果页逐人告诉你。'}</div>
       ${state.targetHint?`<div class="sit-line warn" style="margin:-4px 0 10px;font-size:11.5px">${state.targetHint}</div>`:''}
-      ${(()=>{ /* v102：信息打探选多人时把非线性价格摊开说——别让学生按 1 资源脑补 */
-        if(a.id!=='recon' || !state.selectedTargets || state.selectedTargets.length<2) return '';
-        const n=state.selectedTargets.length;
-        const c=actionCost(a,n);
-        return `<div class="sit-line warn" style="margin:-4px 0 10px;font-size:11.5px">⚠️ 批量打探：一次谈 ${n} 个人 = ${c} 资源（2 人=1、3 人=2、4 人=4，非线性上涨）。省下的是回合，多花的是资源；被同一场约谈卷进来的人，彼此也会熟络一分。每个人的信息无论谈几个都挖得一样深。</div>`;
-      })()}
+      <!-- v159：批量打探提示已删——非线性价格由选人区常驻「消耗 N 资源」实时展示，不再弹警告条 -->
       ${(()=>{ // v47：把 ❄ 的含义就地解释，别让学生猜
         const cold=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status<2);
         return cold.length ? `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:#8fb9d4">❄ 标记的人还停在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。</div>` : '';
