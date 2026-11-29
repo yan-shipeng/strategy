@@ -290,7 +290,7 @@
     .tp-sub-value.neg{color:var(--danger)}
     .tp-sub-value.neutral{color:var(--muted)}
     .action:hover{border-color:var(--primary);background:var(--primary-light)}
-    .action.selected{outline:3px solid rgba(13,139,150,.35);background:linear-gradient(135deg,rgba(13,139,150,.18),rgba(13,139,150,.06));border-color:var(--primary);box-shadow:0 4px 12px rgba(13,139,150,.25)}
+    .action.selected{outline:3px solid rgba(13,139,150,.35);background:linear-gradient(135deg,rgba(13,139,150,.18),rgba(13,139,150,.06));border-color:var(--primary)/* v148：去掉 box-shadow——选中卡是选人时悬停最多的一张，静态阴影让它每次重绘都更贵（v145 已在别处做过同款去阴影） */}
     .action.disabled{opacity:0.55;cursor:not-allowed;background:var(--surface2);border-style:dashed}
     .action.disabled:hover{border-color:var(--border);background:var(--surface2)}
     .action.disabled .reason-chip{background:rgba(224,80,104,.12);color:var(--danger);border-color:rgba(224,80,104,.3)}
@@ -4458,6 +4458,19 @@ function drawNetwork(svgId, forceView){
       /* v137：只有真拖拽（位移>10px）才吞掉 click；轻微手滑（5-10px）仍算点选——
          手机上手指点按很容易超过旧的 5px 阈值，导致"点头像没反应" */
       if(state.draggedNode===id && state.draggedStarted && (state.draggedMoved||0)>10) return;
+      /* v148：决策页正在给动作选人时，点地图人物=直接选/取消目标——
+         与选人区按钮同一套逻辑（权限限制、讲师规则、最多人数全都生效），
+         同时保持 v144 的"点谁看谁介绍" */
+      const _act=(state.selectedAction!=null&&state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
+      if(_act && _act.need>0 && id!=='pm'){
+        toggleTarget(id);
+        state.focusedNode=id;
+        state.profileOpen=true;
+        renderDetail(id,'detailBox');
+        renderDetail(id,'detailBox2');
+        fitDecisionSticky();   // 介绍展开改变面板高度，重判吸顶/地图尺寸
+        return;
+      }
       state.focusedNode=id;
       /* v144：人物介绍默认收起（v143），只换标题条上的名字等于"点了没反应"——
          点人物的本意就是看介绍，这里直接帮他展开 */
@@ -6015,11 +6028,33 @@ function focusSelectedCard(){
   requestAnimationFrame(go);
   /* 卡片里的文字换行、说明区展开都会在几十毫秒内把高度定下来，
      落点得跟着修正两次，否则手机上卡片顶会被吸顶条盖住一截。 */
-  /* v139：说明区展开 0.22s、选人区滑入 0.3s，高度会持续变三轮——校正也从两轮加到三轮，
-     否则最后一次布局位移会把刚对齐好的卡片又顶偏（实测偏差 87px） */
-  const again=()=>{ go(); if(++tries<3) setTimeout(again, 300); };
+  /* v139：说明区展开 0.22s、选人区滑入 0.3s，高度会持续变——校正补两轮即可。
+     v148：从三轮减到两轮：v148 起选人不再整表重建，布局两次之后基本稳定，
+     多一轮只是白占主线程（悬停卡顿的观感有一半来自这 1 秒内的反复测量+滚动） */
+  const again=()=>{ go(); if(++tries<2) setTimeout(again, 300); };
   setTimeout(again, 280);
   setTimeout(fixAlignResidual, 1000);   // v141：布局彻底稳定后做最后一次残余校正
+}
+/* v148：选人后的手术式更新——只重建选中卡（buildActionCard 生成同构新元素原位替换），
+   重画两张网络图（淡化/高亮态依赖 selectedTargets），刷新执行按钮与吸顶撑高。
+   不再整表 render()：整表重建会让 14 张卡全部重排（按钮加 ✓/角色图标变宽→换行→
+   卡片高度变→整列跳动），选人这种高频操作必须轻。 */
+function refreshTargetsUI(){
+  try{
+    const idx=state.selectedAction;
+    const cardEl=(idx!=null)?document.querySelector(`#actionList .action[data-i="${idx}"]`):null;
+    if(cardEl&&cardEl.parentNode){
+      cardEl.parentNode.replaceChild(buildActionCard(ACTIONS[idx],idx),cardEl);
+    }else{
+      renderActions();   // 兜底：找不到卡片就退回全量重建
+    }
+    updateRunButton();
+    drawNetwork('networkSvg', state.netView||'all');
+    drawNetwork('networkSvg2','all');
+    renderDetail(state.focusedNode,'detailBox');
+    renderDetail(state.focusedNode,'detailBox2');
+    fitDecisionSticky();
+  }catch(_){ render(); }   // 任何意外都退回全量渲染，保证 UI 不卡在半更新状态
 }
 function toggleTarget(id){
   if(state.ended) return;
@@ -6028,21 +6063,21 @@ function toggleTarget(id){
   if(!a||a.need===0) return;
   /* v110：调整汇报关系的可调范围不含总部 CEO / CFO（权限外）与区域总经理（已直接向玩家汇报） */
   if(a.id==='reorg' && (id==='ceo'||id==='cfo'||id==='region')){
-    state.targetHint='总部 CEO / CFO 的汇报线不在你的权限内；区域总经理已经直接向你汇报。'; render(); return;
+    state.targetHint='总部 CEO / CFO 的汇报线不在你的权限内；区域总经理已经直接向你汇报。'; refreshTargetsUI(); return;
   }
   const arr=state.selectedTargets;
   const pos=arr.indexOf(id);
-  if(pos>=0){ arr.splice(pos,1); state.targetHint=''; if(arr.length) state.focusedNode=arr[arr.length-1]; render(); focusSelectedCard(); return; }
+  if(pos>=0){ arr.splice(pos,1); state.targetHint=''; if(arr.length) state.focusedNode=arr[arr.length-1]; refreshTargetsUI(); focusSelectedCard(); return; }
   const p=state.people[id];
   /* v90：已经离场的人不能再被选为目标 */
-  if(!p || p.removed){ state.targetHint='这个人已经不在场上了。'; render(); return; }
+  if(!p || p.removed){ state.targetHint='这个人已经不在场上了。'; refreshTargetsUI(); return; }
   // v39：内部培训——第一个点的是讲师，必须已经转化；完全配合的人不占学员名额
   if(a.roleMode==='teacher'){
     if(arr.length===0){
-      if(p.status!==4){ state.targetHint='讲师必须是已经转化的人——先有人真的信了，才谈得上让他去带人。'; render(); return; }
+      if(p.status!==4){ state.targetHint='讲师必须是已经转化的人——先有人真的信了，才谈得上让他去带人。'; refreshTargetsUI(); return; }
     } else {
-      if(p.status===4){ state.targetHint='已经转化的人当讲师，不当学员。'; render(); return; }
-      if(arr.length-1>=3){ state.targetHint='一堂课只带三个人，再多就成公开课了。'; render(); return; }
+      if(p.status===4){ state.targetHint='已经转化的人当讲师，不当学员。'; refreshTargetsUI(); return; }
+      if(arr.length-1>=3){ state.targetHint='一堂课只带三个人，再多就成公开课了。'; refreshTargetsUI(); return; }
     }
   }
   state.targetHint='';
@@ -6053,7 +6088,7 @@ function toggleTarget(id){
   if(arr.length<tMax(a)) arr.push(id);
   /* v64：右侧「人物介绍」跟着你点的人走——选谁就看谁，不用再回网络图上找 */
   state.focusedNode = id;
-  render();
+  refreshTargetsUI();
   /* v139：选人后布局高度会变（选人区、右侧人物介绍），把选中卡片重新对齐到
      网络图旁边；focusSelectedCard 自带"学生自己滑走了就别抢"的保护 */
   focusSelectedCard();
