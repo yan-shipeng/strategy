@@ -4479,9 +4479,7 @@ function drawNetwork(svgId, forceView){
       /* v144：人物介绍默认收起（v143），只换标题条上的名字等于"点了没反应"——
          点人物的本意就是看介绍，这里直接帮他展开 */
       state.profileOpen=true;
-      renderDetail(id,'detailBox');
-      renderDetail(id,'detailBox2');
-      render();
+      focusPerson(id);
       /* v136：点完人物，把他/她的介绍滚到视线里——尤其手机版，详情在地图下方，
          不滚一下就像"点了没反应" */
       revealDetail();
@@ -4491,9 +4489,7 @@ function drawNetwork(svgId, forceView){
         e.preventDefault();
         state.focusedNode=id;
         state.profileOpen=true;
-        renderDetail(id,'detailBox');
-        renderDetail(id,'detailBox2');
-        render();
+        focusPerson(id);
       }
     });
 
@@ -4692,7 +4688,9 @@ function renderActions(){
       const tBefore = header.getBoundingClientRect().top;   // 点击前标题在屏幕上的位置
       ACTION_GROUPS.forEach(g=>{ state.groupOpen[g.key] = false; });
       state.groupOpen[group.key] = willOpen;
-      render();
+      /* v155：分组开合只重建动作表（状态在 groupOpen 里，renderActions 全尊重），
+         跳过网络图/详情/顶栏——这些状态没变。意外退回全量 render()。 */
+      try{ renderActions(); updateRunButton(); fitDecisionSticky(); }catch(_){ render(); }
       /* v80：展开时把标题摆到吸顶条下面（视线从这一组开头往下看）；
          收起时页面会变短，标题会被顶跑，这里把它按回原来的位置。
          v139：桌面吸顶时对齐基准换成"网络图顶部"——分组标题和网络图同高并排。 */
@@ -5864,7 +5862,15 @@ function chooseAction(idx, opts){
   if(keepStill) focusToken++;                     // 取消上一次点击还没跑完的摆位
   const beforeCard=document.querySelector(`.action[data-i="${idx}"]`);
   const anchorTop=beforeCard?beforeCard.getBoundingClientRect().top:null;
-  render();
+  /* v155：选中动作只重建动作表/执行按钮/两张网络图（淡化高亮依赖 selectedAction）/
+     吸顶校准——顶栏、详情、快捷列表、图例、过线横幅全跳过，状态没变。
+     意外退回全量 render()。 */
+  try{
+    renderActions(); updateRunButton();
+    drawNetwork('networkSvg', state.netView||'all');
+    drawNetwork('networkSvg2','all');
+    fitDecisionSticky();
+  }catch(_){ render(); }
   if(keepStill && anchorTop!==null){
     const afterCard=document.querySelector(`.action[data-i="${idx}"]`);
     if(afterCard){
@@ -6057,6 +6063,19 @@ function focusSelectedCard(){
    重画两张网络图（淡化/高亮态依赖 selectedTargets），刷新执行按钮与吸顶撑高。
    不再整表 render()：整表重建会让 14 张卡全部重排（按钮加 ✓/角色图标变宽→换行→
    卡片高度变→整列跳动），选人这种高频操作必须轻。 */
+/* v155：点人手术式刷新——点地图头像/快捷列表只重画人物详情×2、快捷列表和两张
+   网络图（焦点高亮圈依赖 focusedNode），跳过整表动作卡重建与顶栏刷新。
+   任何意外退回全量 render()，保证 UI 不卡在半更新状态。 */
+function focusPerson(id){
+  try{
+    renderDetail(id,'detailBox');
+    renderDetail(id,'detailBox2');
+    renderPeopleQuickList();
+    drawNetwork('networkSvg', state.netView||'all');
+    drawNetwork('networkSvg2','all');
+    fitDecisionSticky();
+  }catch(_){ render(); }
+}
 function refreshTargetsUI(){
   try{
     const idx=state.selectedAction;
@@ -7256,9 +7275,7 @@ function renderPeopleQuickList(){
     item.addEventListener('click',()=>{
       const pid = item.getAttribute('data-pid');
       state.focusedNode = pid;
-      renderDetail(pid,'detailBox');
-      renderDetail(pid,'detailBox2');
-      render();
+      focusPerson(pid);
       revealDetail();
     });
   });
@@ -7312,9 +7329,7 @@ function renderMobileListPanel(){
     item.addEventListener('click',()=>{
       const pid = item.getAttribute('data-pid');
       state.focusedNode = pid;
-      renderDetail(pid,'detailBox');
-      renderDetail(pid,'detailBox2');
-      render();
+      focusPerson(pid);
       revealDetail();
       // 点击后切换到网络视图并高亮该节点
       setMobileNetworkView('network');
