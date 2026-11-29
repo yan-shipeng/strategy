@@ -516,5 +516,11 @@
  "对「赋能」类动作": "For \"Empowerment\" actions",
  "对「制度」类动作": "For \"Rule-making\" actions",
  "：保留原团队、避免大规模派驻，用业绩和文化耐心实现相对成功整合。\n▶": ": Kept the original team and avoided mass postings-in; with patience on performance and culture, achieved a relatively successful integration.\n▶",
- "：以下每回合会自己冷掉，以上不再掉分。\n            你需要把他们一步步推进。": " Below 50, buy-in cools by itself each round; above it, no more decay.\n            You need to push them forward step by step."
+ "：以下每回合会自己冷掉，以上不再掉分。\n            你需要把他们一步步推进。": " Below 50, buy-in cools by itself each round; above it, no more decay.\n            You need to push them forward step by step.",
+ "消耗 ${n} 资源": "${n} resources",
+ "👤 ${n}人": "👤 ${n} people",
+ "需要指定 ${n} 个目标人物": "Requires selecting ${n} target(s)",
+ "已选 ${n} 人 · 需 ${m} 人 ·": "${n} selected · need ${m} people ·",
+ "讲师 ${n} · 学员 ${m}/3 ·": "Instructor ${n} · learners ${m}/3 ·",
+ "还没选讲师 ·": "No instructor yet ·"
 }
