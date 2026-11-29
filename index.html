@@ -9167,15 +9167,13 @@ function setupNetInput(entry){
     applyView(entry);
   }, {passive:false});
   /* 拖拽平移 + 惯性 */
-  wrap.addEventListener('pointerdown', e => {
-    if(e.target.closest('.net-toggle')) return;
-    entry.panning = true; entry.moved = 0;
-    entry.px = e.clientX; entry.py = e.clientY;
-    entry.vx = entry.vy = 0;
-    wrap.style.touchAction = 'none';    /* 仅本次手势拦截滚动，手势结束恢复 */
-    try{ wrap.setPointerCapture(e.pointerId); }catch(_){ }
-  });
-  wrap.addEventListener('pointermove', e => {
+  /* v161 修复：pointerdown 不再立即 setPointerCapture——捕获会把后续
+     mouseup/click 全部重定向到 wrap（一个 DIV），网络上点人物头像的 click
+     永远到不了 g.node 监听器（"点头像没反应"的元凶）。
+     改为：平移确认（累计 >4px）后才捕获；纯点击（<4px）全程无捕获，
+     click 正常落在头像上。指针移出 wrap 时的平移连续性由文档级监听兜底
+     （已捕获时事件本就会重定向回 wrap，跳过防双重推进）。 */
+  const panStep = e => {
     const r = wrap.getBoundingClientRect();
     entry.ptr.x = e.clientX - r.left; entry.ptr.y = e.clientY - r.top; entry.ptr.inside = true;
     if(!entry.panning) return;
@@ -9186,17 +9184,29 @@ function setupNetInput(entry){
     entry.vx = -dx; entry.vy = -dy;
     entry.moved += Math.abs(e.clientX - entry.px) + Math.abs(e.clientY - entry.py);
     entry.px = e.clientX; entry.py = e.clientY;
+    if(!entry.captured && entry.moved > 4){ try{ wrap.setPointerCapture(e.pointerId); entry.captured = true; }catch(_){ } }
     applyView(entry);
+  };
+  wrap.addEventListener('pointerdown', e => {
+    if(e.target.closest('.net-toggle')) return;
+    entry.panning = true; entry.moved = 0; entry.captured = false;
+    entry.px = e.clientX; entry.py = e.clientY;
+    entry.vx = entry.vy = 0;
+    wrap.style.touchAction = 'none';    /* 仅本次手势拦截滚动，手势结束恢复 */
   });
+  wrap.addEventListener('pointermove', panStep);
+  document.addEventListener('pointermove', e => { if(entry.panning && !entry.captured) panStep(e); }, {passive:true});
   const endPan = () => {
     if(!entry.panning) return;
     entry.panning = false;
+    entry.captured = false;
     wrap.style.touchAction = '';
     if(entry.moved > 6) entry.inertia = true;   /* 惯性在帧循环里衰减 */
   };
   wrap.addEventListener('pointerup', endPan);
+  document.addEventListener('pointerup', endPan);
   wrap.addEventListener('pointercancel', endPan);
-  wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; endPan(); });
+  wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; if(!entry.captured) endPan(); });
 }
 
 /* 状态观察：状态变化 → 冲击波；新回合 → 脉冲；扩散圈 → 微脉冲 */
