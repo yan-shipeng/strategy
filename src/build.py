@@ -63,16 +63,40 @@ json.dump(final, open('dict-merged.json', 'w', encoding='utf-8'), ensure_ascii=F
 # 4) coverage check against extracted list
 todo = json.load(open('to_translate_clean.json', encoding='utf-8'))
 missing = []
+# pattern 键（含 ${} 插值）的字面部分——提取器会把模板切成碎片，
+# 只要碎片是某个 pattern 键字面量的一部分，运行时就能被 pattern 翻译命中
+import re as _re
+lit_parts = []
+for k in final:
+    if '${' in k:
+        for part in _re.split(r'\$\{[^}]*\}', k):
+            if len(part.strip()) >= 2:
+                lit_parts.append(part)
+def covered_by_pattern(su):
+    return any(su in part for part in lit_parts)
+def is_noise(su):
+    s = su.strip()
+    # 提取器的结构性噪音，不是真正的用户可见字符串：
+    # 单字碎片（模板插值边界切出来的）、标签/属性残片、代码残片
+    if len(s) < 2: return True
+    if '<' in su or '>' in su: return True
+    if ';\n' in su or '//' in su or '="' in su: return True
+    if s[0] in '"\'' or s[-1] in '"\'>:': return True
+    return False
 for s in todo:
     su = unesc(s)
     if '${' in su:
         continue  # handled by patterns
-    if su not in final:
+    if su not in final and not is_noise(su) and not covered_by_pattern(su):
         missing.append(su)
 print('static strings missing translation:', len(missing))
 with open('missing.txt', 'w', encoding='utf-8') as f:
     for m in missing:
         f.write(m.replace('\n', '\\n') + '\n')
+# v154：漏译升级为构建失败——警告会被无视，失败不会
+if missing:
+    print('BUILD FAILED: untranslated user-visible strings above')
+    sys.exit(1)
 
 # 5) emit final HTML
 src = open('game.html', encoding='utf-8').read()
