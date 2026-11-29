@@ -5912,6 +5912,10 @@ let groupFocusToken=0;
    改为把吸顶面板整体下移 --panel-boost 补齐——sticky 的 top 本来就可以下沉，
    面板在吸顶行程内跟着卡片走，对齐在物理上仍然成立。 */
 let panelTopBoost=0;   // v142b：当前右栏吸顶下沉量（px）
+/* v153：最近一次"对齐类操作"设定的滚动落点。 fixAlignResidual 的"最后一刀"
+   也遵守 focusSelectedCard 的"学生自己滑走了就别抢"原则——落点偏离 >40px
+   说明手在用户那边，不再把页面拽回去。 */
+const _lps={v:null};   // 包一层对象：暴露 reset 通道且不改调用点写法
 function setPanelTopBoost(v){
   panelTopBoost=Math.max(0,Math.round(v));
   const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
@@ -5920,12 +5924,17 @@ function setPanelTopBoost(v){
     else panel.style.removeProperty('--panel-boost');
   }
 }
-function fixAlignResidual(){
+function fixAlignResidual(sel){
   try{
     if(desktopAlignTop()===null){ setPanelTopBoost(0); return; }
+    /* v153：用户滑走了就别拽——最后一次落点偏离 >40px，本轮校正直接放弃 */
+    const cur0=window.scrollY||window.pageYOffset||0;
+    if(_lps.v!==null && Math.abs(cur0-_lps.v)>40) return;
     const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
     if(!panel) return;
-    const card=document.querySelector('#actionList .action.selected') || document.querySelector('#actionList .action-group.open .action-group-header');
+    /* v153：调用方可以点名要对齐的元素（如展开分组后对齐组标题），
+       默认才是"选中卡 → 打开中的组标题" */
+    const card=(sel && document.querySelector(sel)) || document.querySelector('#actionList .action.selected') || document.querySelector('#actionList .action-group.open .action-group-header');
     const map=panel.querySelector('.svg-wrapper');
     if(!card || !map) return;
     /* v147：对齐基准=地图（社会网络图）上沿——选中动作卡与地图同高并排，
@@ -5934,6 +5943,7 @@ function fixAlignResidual(){
     if(Math.abs(d)<=3) return;
     const mapBefore=map.getBoundingClientRect().top;
     window.scrollBy(0, d);
+    _lps.v=cur0+d;   // v153：校正本身也产生新落点，保持守护判断一致
     /* v142c：用 setTimeout 而非 rAF——后台/未绘制标签页里 rAF 会被冻结，校正永远不跑 */
     setTimeout(()=>{
       const d2=card.getBoundingClientRect().top - map.getBoundingClientRect().top;
@@ -5983,11 +5993,14 @@ function placeGroupHeader(key, wantTop){
     const docH=Math.max(document.documentElement.scrollHeight||0, document.body.scrollHeight||0);
     target=Math.max(0, Math.min(target, Math.max(0, docH-vh)));
     window.scrollTo(0,target);
+    _lps.v=target;   // v153：记下落点，后续的残余校正以此判断是否用户滑走了
   };
   requestAnimationFrame(go);
   setTimeout(go, 280);   // 组内卡片展开、文字换行会把高度定下来，再校一次
   setTimeout(go, 600);   // v139：说明区 0.22s 展开动画结束后第三轮校正
-  setTimeout(fixAlignResidual, 1000);   // v141：最后按实际偏差补一刀
+  /* v153：最后一刀对齐的是刚摆好的组标题（不是选中卡——否则展开分组 1 秒后
+     页面会从组标题跳回选中卡），并且它和重试轮一样遵守"用户滑走了就别抢" */
+  setTimeout(()=>fixAlignResidual(`.action-group-header[data-gkey="${key}"]`), 1000);
 }
 
 let focusToken=0;   // v79：每次摆位发一个号，后发的作废先发的
@@ -6025,9 +6038,10 @@ function focusSelectedCard(){
     const docH=Math.max(document.documentElement.scrollHeight||0, document.body.scrollHeight||0);
     const maxY=Math.max(0, docH-vh);
     target=Math.max(0, Math.min(target, maxY));
-    if(Math.abs(target-cur)<6){ wanted=target; return; }
+    if(Math.abs(target-cur)<6){ wanted=target; _lps.v=target; return; }
     wanted=target;
     window.scrollTo(0,target);
+    _lps.v=target;   // v153：记录落点，+1000ms 的残余校正据此判断是否用户已滑走
   };
   requestAnimationFrame(go);
   /* 卡片里的文字换行、说明区展开都会在几十毫秒内把高度定下来，
