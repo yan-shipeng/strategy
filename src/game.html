@@ -4129,6 +4129,7 @@ function renderDetail(id, boxId){
         ${p.faction?`<span style="display:inline-block;padding:3px 10px;background:${factionBg};color:${factionColor};border-radius:4px;font-size:11px;font-weight:600;border:1px solid ${factionColor}40">${p.faction}</span>`:''}
         ${stubbornBadge}
       </div>
+      ${isStubborn ? `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(192,0,0,.06);border-radius:6px;border-left:3px solid rgba(192,0,0,.4);color:#a33;line-height:1.55">🪨 他认生：别人带动他时效果约打对折。想推他，先让已转化的人在他身边扩散打底，再一对一深谈——别指望通报和表彰能说服他。</div>` : ''}
       <div class="small muted" style="margin-top:4px"><strong>${p.role}</strong></div>
       <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="status s${p.status}" style="white-space:nowrap"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span>
@@ -5439,7 +5440,7 @@ function renderEndingScreen(){
         `<div class="${cls(sc.parts.org)}"><b>${sc.parts.org}</b><span>组织分 · (可信度 ${state.credibility} − 压力 ${state.pressure}) × ${SCORE_RULES.orgWeight}（满分 ${SCORE_RULES.orgWeight*10}）</span></div>`+
         `<div class="${cls(sc.parts.milestone)}"><b>${sc.parts.milestone}</b><span>里程碑分 · ${sc.ms} 个关键节点 × ${SCORE_RULES.perMilestone}（满分 ${SCORE_RULES.milestoneCap}）</span></div>`+
       '</div>'+
-      '<div class="small muted" style="margin-top:12px;line-height:1.7">总分 100 分：成果 66（达标即 32，每多推 1 人 +6）＋ 效率 8（剩余资源）＋ 节奏 7（多快到达标线，基准 12 回合）＋ 组织 15 ＋ 里程碑 4。分数不是排名，是把几件事分开看：<b>推过去了几个人</b>（成果）、<b>花了多少资源</b>（效率）、<b>多快到线</b>（节奏）、<b>留下的是什么组织</b>（组织分）。过线之后每多走一回合，所有动作的效果都会打折（每回合 ×0.92，最低 ×0.55）——所以继续推分数还能再高一点，但边际收益掉得很快：多推一个人要花的动作越来越多。用高压换来的转化会在组织分里被扣回去，所以"赢了但压力拉满"的一局，总分通常不好看。</div>'+
+      '<div class="small muted" style="margin-top:12px;line-height:1.7">总分 100 分：成果 66（达标即 32，每多推 1 人 +6）＋ 效率 8（剩余资源）＋ 节奏 7（多快到达标线，基准 14 回合）＋ 组织 15 ＋ 里程碑 4。分数不是排名，是把几件事分开看：<b>推过去了几个人</b>（成果）、<b>花了多少资源</b>（效率）、<b>多快到线</b>（节奏）、<b>留下的是什么组织</b>（组织分）。过线之后每多走一回合，所有动作的效果都会打折（每回合 ×0.92，最低 ×0.55）——所以继续推分数还能再高一点，但边际收益掉得很快：多推一个人要花的动作越来越多。用高压换来的转化会在组织分里被扣回去，所以"赢了但压力拉满"的一局，总分通常不好看。</div>'+
       replacedLine;
     wrap.appendChild(sb);
     /* v90：把「换掉了谁」单独报——这是这一局最该被追问的一件事 */
@@ -6610,7 +6611,7 @@ const SCORE_RULES = {
      30 的时候只有 50 分，卡在 C——和开场说的「过了 50% 就算达标」自相矛盾。 */
   outcomeMax:66, passBase:32, perExtra:6,
   efficiencyMax:8,
-  pacingMax:7, pacingPar:12, pacingPerRound:0.5,
+  pacingMax:7, pacingPar:14, pacingPerRound:0.5,
   postRate:0.92, postFloor:0.55,
   orgWeight:1.5, perMilestone:2, milestoneCap:4, full:100
 };
