@@ -325,12 +325,7 @@
     .target-score-bar{width:100%;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
     .target-score-fill{height:100%;border-radius:2px;transition:width .3s ease;background:var(--primary)}
     .target:hover{border-color:var(--primary);background:var(--primary-light)}
-    .target.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-    /* v150：选中指示=常驻小圆点，选中只填色——✓ 前缀只在选中时出现，
-       按钮文字宽度随选人跳动（跳行→卡片高度变→整列重排）；圆点常驻，宽度恒定 */
-    .target .pick-dot{display:inline-block;width:8px;height:8px;border-radius:50%;
-      border:1.5px solid rgba(255,255,255,.35);margin-right:5px;vertical-align:1px}
-    .target.on .pick-dot{background:#fff;border-color:#fff}
+    .target.on{background:var(--primary);color:#fff;border-color:var(--primary)/* v151：选中只靠变色（v150 的圆点也去掉）——任何新增元素都会改变按钮文字宽度，引起换行重排 */}
 
     /* v61：全局推进栏——固定底部，贯穿任务 / 网络 / 决策 / 日志 / 结算
        v62：按钮居中；左侧不再挂「预计影响」，只留回合与下一步提示 */
@@ -4792,7 +4787,7 @@ function buildActionCard(a, idx){
         const blocks = Math.round(barPct/20); // 0-5 filled blocks out of 5
         const barBlocks = '█'.repeat(blocks) + '░'.repeat(5-blocks);
         return `<button class="target ${state.selectedTargets.includes(id)?'on':''}" data-id="${id}" ${riskStyle} onclick="event.stopPropagation();toggleTarget('${id}')">
-          <span><span class="pick-dot" aria-hidden="true"></span>${GLYPHS[p.status]} ${p.name} ${roleMark}${soft}${bridge}${prefMark}${p.status<2?'<span class="cold-mark" title="还在「初步理解」：这一轮不管他，每回合会自己往回掉">❄</span>':''}</span>
+          <span>${GLYPHS[p.status]} ${p.name} ${roleMark}${soft}${bridge}${prefMark}${p.status<2?'<span class="cold-mark" title="还在「初步理解」：这一轮不管他，每回合会自己往回掉">❄</span>':''}</span>
           <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:0">
             <span style="color:${barColor};letter-spacing:-1px;font-size:10px">${barBlocks}</span>
             <span style="color:var(--text);font-weight:600">${scoreLabel}</span>
