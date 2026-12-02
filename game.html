@@ -2255,9 +2255,9 @@
           </tr></thead>
           <tbody>
             <tr><td>💬 沟通</td><td>进展通报</td><td>小组聚会 · 信息打探</td><td>私下劝说</td></tr>
-            <tr><td>🧪 验证</td><td>亲身示范</td><td>小规模试点 · 成功案例分享</td><td>—</td></tr>
+            <tr><td>🧪 验证</td><td>专家背书</td><td>小规模试点 · 成功案例分享</td><td>亲身示范</td></tr>
             <tr><td>🚀 赋能</td><td>—</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
-            <tr><td>🏛 制度</td><td>总部背书 · 调整奖惩</td><td>—</td><td>调整汇报关系 · 裁撤人员</td></tr>
+            <tr><td>🏛 制度</td><td>调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 裁撤人员</td></tr>
           </tbody>
         </table>
         <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
@@ -2939,9 +2939,12 @@ const ACTIONS=[
       }
       return r;
     }},
-  {id:'ceo-endorse',label:'总部背书',weeks:2,cooldown:5,need:0,type:'制度',reqCred:2,disrupt:1,adkar:'DE',desc:'通过公开支持提升你的正当性。首次背书信号最强；反复求背书会消耗与CEO的政治资本。',cooldownReason:'总部的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是"作秀"而非真正的承诺。',run(ids){
+  /* v174(user)：总部背书 → 专家背书，类别从制度挪到验证。
+      fiction 从「CEO 站台」改成「请动行业内受尊敬的第三方专家公开认可」——
+     它证明的是"这事经得起专业推敲"，属于验证，不是正式权力。机制不变。 */
+  {id:'ceo-endorse',label:'专家背书',weeks:2,cooldown:5,need:0,type:'验证',reqCred:2,disrupt:1,adkar:'DE',desc:'请动行业里受尊敬的第三方专家公开认可你的做法，提升正当性。首次背书信号最强；反复求助会消耗与专家的关系。',cooldownReason:'专家的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是"作秀"而非真正的认可。',run(ids){
     const useN = state.actionUseCount[this.id] || 1; // 本次包含在内
-    // 第二次及以后使用——CEO耐心耗尽
+    // 第二次及以后使用——专家耐心耗尽
     if(useN >= 2){
       state.credibility = Math.max(0, state.credibility - 2);
       state.pressure = Math.min(10, state.pressure + 1);
@@ -2952,15 +2955,15 @@ const ACTIONS=[
         ceo.score = Math.max(0, ceo.score - 8);
         if(ceo.score !== oldScore){ updateStatus(ceo); ceoHit.push(ceo.name); }
       }
-      const r = affectAll(2, '你再次请总部站台，但这一次信号强度明显衰减。', '制度');
+      const r = affectAll(2, '你再次请专家站台，但这一次信号强度明显衰减。', '验证');
       r.details.unshift(
-        `⚠️ 政治资本透支：这已是你第 ${useN} 次请CEO背书，组织内部开始议论「是不是自己搞不定」。`,
-        `可信度 -2，压力 +1。` + (ceoHit.length ? `CEO对你的评分 -8（被频繁"消费"）。` : 'CEO态度已冷淡。')
+        `⚠️ 关系透支：这已是你第 ${useN} 次请专家背书，组织内部开始议论「是不是自己搞不定」。`,
+        `可信度 -2，压力 +1。` + (ceoHit.length ? `CEO对你的评分 -8（这么点事还要外人反复担保）。` : '专家态度已冷淡。')
       );
       return r;
     }
     // 首次使用——信号清晰
-    return affectAll(7,'总部公开支持了这次变革，信号清晰。','制度');
+    return affectAll(7,'业内备受尊敬的专家公开认可了你的做法，信号清晰。','验证');
   }},
   /* v92：把「私人约谈」拆成两件事。
      原来一张卡同时干三件事——摸清底细、解锁隐藏目标、还顺手推 12 分，
@@ -3443,21 +3446,20 @@ let currentRoleId = 'integrator';
    这不是四个抽屉，而是一条有先后的推进线；跳步是变革失败的头号死法。
    （en 字段只作内部对照，不渲染到界面。） */
 const ACTION_GROUPS = [
+  /* v174(user)：每个类别内部按 群体 → 小组 → 个人 排序 */
   { key:'unfreeze', label:'💬 沟通', en:'Urgency & Coalition',
     hint:'第 1–2 步：先解决「为什么非变不可」和「谁跟我一起」。先问清楚，再开口劝——这两步没做够就往下走，后面每一步都在还债',
-    ids:['recon','persuade','gathering','broadcast'] },
+    ids:['broadcast','gathering','recon','persuade'] },
   { key:'mobilize', label:'🧪 验证', en:'Validate & Demonstrate',
     hint:'第 3–4 步：先在自己身上、在小范围里把这件事跑通一次——讲一百遍，不如让人看见一次',
-    ids:['exemplify','pilot','showcase'] },
+    ids:['ceo-endorse','pilot','showcase','exemplify'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
     hint:'第 5–6 步：拆掉「不会做」和「做不成」的障碍，把已经跑通的成果变成能复制的东西',
     ids:['training','internal-training','honor'] },
   { key:'anchor',   label:'🏛 制度', en:'Consolidate & Anchor',
-    /* v86：总部背书从「造势」挪到「制度」——它借的是正式权力（position power），
-       不是关系。放在造势里，学生会把它当成"又一个拉人动作"；
-       放在制度里，它和奖惩、汇报关系站在一起：都是"让这件事变成组织安排"的手段。 */
-    hint:'第 7–8 步：把新做法变成正式安排——总部的公开表态、奖惩口径、汇报关系、人事安排。让它不再依赖你个人去推',
-    ids:['ceo-endorse','incentive','kpi','reorg','replace'] }
+    /* v86 时把背书放在制度；v174(user) 已挪去验证（专家背书），这里只剩纯制度安排 */
+    hint:'第 7–8 步：把新做法变成正式安排——奖惩口径、考核、汇报关系、人事安排。让它不再依赖你个人去推',
+    ids:['incentive','kpi','reorg','replace'] }
 ];
 
 /* v66：ADKAR 只作为内部数据留着（结局复盘要判断「是不是只在治意愿」），

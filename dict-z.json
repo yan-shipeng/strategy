@@ -752,5 +752,14 @@
  "双击": "double-tap",
  "橙色虚线": "orange dashed line",
  "绿色虚线": "green dashed line",
- "＝还在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。": "= still at \"Initial Understanding\": leave him alone and he slides back on his own every round; only \"Limited Buy-in\" holds steady."
+ "＝还在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。": "= still at \"Initial Understanding\": leave him alone and he slides back on his own every round; only \"Limited Buy-in\" holds steady.",
+ "专家背书": "Expert Endorsement",
+ "请动行业里受尊敬的第三方专家公开认可你的做法，提升正当性。首次背书信号最强；反复求助会消耗与专家的关系。": "Bring in a respected third-party expert to publicly endorse your approach and boost your legitimacy. The first endorsement carries the strongest signal; repeated asks burn the relationship.",
+ "专家的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是\"作秀\"而非真正的认可。": "Every public statement by the expert gets read and re-read inside the organization. Frequent endorsements actually weaken the signal — it starts to look like \"a show\" rather than genuine recognition.",
+ "你再次请专家站台，但这一次信号强度明显衰减。": "You asked the expert to vouch again, but this time the signal came through much weaker.",
+ "⚠️ 关系透支：这已是你第 ${a} 次请专家背书，组织内部开始议论「是不是自己搞不定」。": "⚠️ Relationship overdraft: this is your ${a}th time asking the expert to vouch, and people inside the organization are starting to wonder \"can't he pull this off himself?\"",
+ "CEO对你的评分 -8（这么点事还要外人反复担保）。": "CEO's rating of you -8 (needing outsiders to vouch again and again for something this small).",
+ "专家态度已冷淡。": "The expert has gone cold on you.",
+ "业内备受尊敬的专家公开认可了你的做法，信号清晰。": "A highly respected industry expert publicly endorsed your approach — a clear signal.",
+ "第 7–8 步：把新做法变成正式安排——奖惩口径、考核、汇报关系、人事安排。让它不再依赖你个人去推": "Steps 7–8: turn the new way into formal arrangements — incentives, metrics, reporting lines, staffing. Make it stick without depending on your personal push"
 }
