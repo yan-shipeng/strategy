@@ -428,6 +428,121 @@
     .pref-row .pref-good{color:var(--success);font-weight:700}
     .pref-row .pref-bad{color:var(--danger);font-weight:700}
 
+
+    /* ===== v39(user)：任务/人物全屏分页引导 deck（移植 ESG）===== */
+    #taskDeck{position:fixed;inset:0;z-index:13000;background:radial-gradient(120% 90% at 50% 0%,#0d2b1e 0%,#06111a 62%);
+      display:none;flex-direction:column;color:var(--text);overflow:hidden}
+    #taskDeck.open{display:flex}
+    .td-top{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0;flex-shrink:0}
+    .td-brand{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--primary);opacity:.85}
+    .td-skip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--muted);
+      border-radius:999px;padding:7px 16px;font-size:12.5px;cursor:pointer;transition:all .16s ease}
+    .td-skip:hover{color:var(--text);border-color:var(--primary);background:var(--primary-light)}
+    .td-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 24px;min-height:0;
+      overflow-y:auto;overflow-x:hidden}
+    .td-slide{display:none;width:min(880px,100%);margin:auto;text-align:center;animation:tdIn .5s cubic-bezier(.2,.8,.2,1)}
+    .td-slide.on{display:block}
+    @keyframes tdIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+    .td-eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--primary);margin-bottom:14px}
+    .td-icon{font-size:64px;line-height:1;margin-bottom:18px;filter:drop-shadow(0 6px 18px rgba(47,158,95,.35))}
+    .td-h{font-size:clamp(30px,5.2vw,52px);font-weight:800;line-height:1.18;margin:0 0 18px;letter-spacing:-.01em}
+    .td-h em{font-style:normal;color:var(--primary)}
+    .td-p{font-size:clamp(15px,2.1vw,20px);line-height:1.75;color:#b9d4dc;max-width:760px;margin:0 auto}
+    .td-p b{color:var(--text)}
+    .td-figure{font-size:clamp(44px,9vw,92px);font-weight:800;color:var(--primary);line-height:1;margin:6px 0 10px}
+    .td-figure small{display:block;font-size:clamp(13px,1.8vw,17px);font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:10px}
+    .td-3stats{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+    .td-stat{min-width:150px;padding:18px 20px;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.035)}
+    .td-stat .n{font-size:clamp(30px,5vw,46px);font-weight:800;color:var(--primary);line-height:1}
+    .td-stat .l{font-size:13px;color:var(--muted);margin-top:8px}
+    .td-person{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,44px);text-align:left;flex-wrap:wrap}
+    .td-avatar{width:clamp(120px,20vw,190px);height:clamp(120px,20vw,190px);border-radius:50%;object-fit:cover;
+      border:4px solid var(--primary);box-shadow:0 12px 40px rgba(0,0,0,.5);flex-shrink:0}
+    .td-person-info{max-width:520px}
+    .td-person-name{font-size:clamp(28px,4.6vw,44px);font-weight:800;margin:0 0 8px}
+    .td-person-role{font-size:clamp(15px,2vw,19px);color:var(--muted);margin-bottom:18px}
+    .td-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .td-chip{font-size:13px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid}
+    .td-desc{font-size:clamp(15px,2vw,19px);line-height:1.7;color:#b9d4dc}
+    .td-hint{font-size:12px;color:var(--muted);margin-top:16px}
+    .td-tier{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;
+      border:1px solid rgba(47,158,95,.45);background:rgba(47,158,95,.12);margin-bottom:14px;max-width:100%}
+    .td-tier-ico{font-size:15px;line-height:1}
+    .td-tier-name{font-size:13.5px;font-weight:800;letter-spacing:.08em;color:var(--primary)}
+    .td-tier-n{font-size:12px;font-weight:700;color:#b9d4dc;padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
+    .td-tier-who{font-size:12px;color:var(--muted);padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
+    .td-slide.td-group{width:min(820px,100%)}
+    .td-slide.td-group .td-h{font-size:clamp(22px,3.6vw,34px);margin-bottom:10px}
+    .td-slide.td-group .td-p{font-size:clamp(13px,1.7vw,15.5px);line-height:1.65;max-width:620px}
+    .td-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;text-align:left}
+    .td-pcard{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid var(--border);
+      border-radius:12px;background:rgba(255,255,255,.035);cursor:pointer;
+      transition:border-color .16s ease,background .16s ease,transform .16s ease}
+    .td-pcard:hover{border-color:var(--primary);background:rgba(47,158,95,.12);transform:translateY(-1px)}
+    .td-pcard-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;
+      border:2px solid rgba(47,158,95,.7);background:rgba(255,255,255,.06)}
+    .td-pcard-txt{min-width:0;flex:1}
+    .td-pcard-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .td-pcard-role{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .td-pcard-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid;flex-shrink:0}
+    .td-bottom{flex-shrink:0;padding:0 24px 22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .td-dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:min(880px,100%)}
+    .td-dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.2);cursor:pointer;padding:0;transition:all .18s ease}
+    .td-dot.on{background:var(--primary);transform:scale(1.45)}
+    .td-actions{display:flex;align-items:center;gap:14px}
+    .td-next{border:1px solid transparent;border-radius:999px;padding:12px 34px;background:linear-gradient(135deg,#2f9e5f,#1d6b40);
+      color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease;box-shadow:0 6px 18px rgba(47,158,95,.35)}
+    .td-next:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(47,158,95,.5)}
+    .td-count{font-size:12px;color:var(--muted);min-width:56px;text-align:center}
+    @media(max-width:640px){
+      .td-top{padding:12px 16px 0}
+      .td-stage{padding:6px 16px}
+      .td-icon{font-size:48px;margin-bottom:12px}
+      .td-3stats{gap:10px}
+      .td-stat{min-width:120px;padding:14px}
+      .td-person{gap:16px}
+      .td-avatar{width:104px;height:104px}
+      .td-bottom{padding:0 16px 16px}
+      .td-tier{gap:8px;padding:6px 13px}
+      .td-tier-who{display:none}
+      .td-people{grid-template-columns:1fr;gap:8px;margin-top:16px}
+      .td-pcard{padding:8px 10px}
+      .td-pcard-av{width:36px;height:36px}
+      .td-pcard-name{font-size:13.5px}
+    }
+    /* v37：任务屏关键人物总览（po-grid） */
+    .po-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+    .po-card{display:flex;gap:10px;align-items:center;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:10px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+    .po-card:hover,.po-card:focus-visible{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06);outline:none}
+    .po-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,255,255,.15)}
+    .po-info{min-width:0;flex:1}
+    .po-name{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .po-faction{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+    .po-role{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .po-stance{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;flex-wrap:wrap}
+    .po-score{color:var(--muted);font-weight:600}
+    /* v38：任务回顾步骤器——要点一条一条播出 */
+    .bs{margin-top:10px}
+    .bs-stage{position:relative;min-height:118px}
+    .bs-step{display:none;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:12px;height:100%;box-sizing:border-box}
+    .bs-step.on{display:flex;animation:bsIn .45s ease}
+    @keyframes bsIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .bs-icon{font-size:24px;line-height:1;flex-shrink:0;margin-top:2px}
+    .bs-title{font-weight:700;font-size:14px;margin-bottom:4px}
+    .bs-text{font-size:12.5px;line-height:1.6}
+    .bs-ctrl{display:flex;align-items:center;gap:10px;margin-top:8px}
+    .bs-dot{width:8px;height:8px;border-radius:50%;border:none;background:rgba(255,255,255,.18);cursor:pointer;padding:0;transition:transform .15s ease,background .15s ease}
+    .bs-dot.on{background:var(--primary);transform:scale(1.3)}
+    .bs-replay{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:var(--muted);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px;line-height:1;padding:0}
+    .bs-replay:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+    /* v38：人物卡级联——滚到可视区后逐张亮起 */
+    .po-grid.po-anim .po-card{opacity:0;transform:translateY(14px)}
+    .po-grid.po-anim.in .po-card{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
+    /* v44(user)：四段 × 三种力度的教学表 */
+    .stage-map{width:100%;border-collapse:collapse;font-size:13px}
+    .stage-map th{text-align:left;padding:6px 8px;background:var(--surface2);color:var(--muted);font-weight:600}
+    .stage-map td{padding:7px 8px;border-top:1px solid var(--border);vertical-align:top}
+
     /* 机制说明面板 */
     .mech-details{margin-top:12px}
     .mech-details summary{cursor:pointer;padding:10px 14px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);font-weight:600;font-size:14px}
@@ -2154,8 +2269,14 @@
     <section class="screen" id="screen-task">
       <div class="hero">
         <h2>任务回顾 <span id="currentRoleBadge" class="badge" style="margin-left:8px;background:var(--primary-light);color:var(--primary);font-weight:600;white-space:nowrap">🎛️ 整合负责人</span></h2>
-        <p id="roleBriefingText" style="margin:8px 0">你是中国制造业集团的海外整合负责人。公司刚完成欧洲并购，希望在 60 个资源内推动新的治理和协同方式落地。</p>
-        <div class="small" id="roleGoalText" style="padding:8px 12px;background:var(--primary-light);border-left:3px solid var(--primary);border-radius:4px"><strong>你的目标：</strong>在 60 个资源内让 ≥50% 的关键人物真正进入「完全配合」状态。过了 50% 就算达标——收工还是继续推，你自己判断。</div>
+        <!-- v38：要点逐步播出——背景 → 角色 → 目标，一条一条来，不再一屏糊满字（移植 ESG） -->
+        <div id="briefStepper" class="bs">
+          <div class="bs-stage" id="briefStage"></div>
+          <div class="bs-ctrl">
+            <div class="bs-dots" id="briefDots"></div>
+            <button type="button" class="bs-replay" id="briefReplay" title="重播介绍" aria-label="重播介绍">↻</button>
+          </div>
+        </div>
         <div class="badges" style="margin-top:12px"><span class="badge">先理解任务</span><span class="badge">再看社会网络</span><span class="badge">然后做决策</span></div>
         <div class="small muted" style="margin-top:10px">看完就点右下角那颗按钮——它会一直带着你往下走。</div>
       </div>
@@ -2192,10 +2313,31 @@
           </div>
         </div>
       </div>
+      <!-- v44(user)：四段 × 三种力度的教学表——把整套动作讲成一条有先后的线，纯展示不改玩法（移植 ESG） -->
       <div class="panel section" style="margin-top:16px">
-        <h2>人物速览</h2>
-        <div class="small muted">单击聚焦，双击看完整介绍；立场与分数随回合更新。</div>
-        <div id="peopleQuickList" class="people-quicklist" style="max-height:none;margin-top:12px"></div>
+        <h2>四段推进 · 三种打法</h2>
+        <div class="small muted" style="margin-bottom:12px">动作不是四个抽屉，而是一条有先后的线。每一段都按「先铺开、再深做、最后打穿一个」三层排：越往下越靠后。跳步是变革失败的头号死法。</div>
+        <table class="stage-map">
+          <thead><tr>
+            <th>阶段</th><th>🌐 全体铺开</th><th>👥 小团体深做</th><th>🎯 单人破局</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>💬 沟通</td><td>进展通报</td><td>小组聚会 · 信息打探</td><td>私下劝说</td></tr>
+            <tr><td>🧪 验证</td><td>亲身示范</td><td>小规模试点 · 成功案例分享</td><td>—</td></tr>
+            <tr><td>🚀 赋能</td><td>—</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
+            <tr><td>🏛 制度</td><td>总部背书 · 调整奖惩</td><td>—</td><td>调整汇报关系 · 裁撤人员</td></tr>
+          </tbody>
+        </table>
+        <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
+      </div>
+
+      <!-- v37：关键人物总览——开局先认识这 12 个人，再谈怎么推（移植 ESG v37-v39） -->
+      <div class="panel section" style="margin-top:16px">
+        <h2>关键人物 <button type="button" id="poReplay" class="bs-replay" title="重播介绍" aria-label="重播介绍" style="vertical-align:middle">↻</button></h2>
+        <div class="small muted">你即将打交道的 12 个人。名字、职位、阵营、当前立场都是公开信息；他吃哪一套、隐藏目标、台面下的关系，要做「信息打探」才能摸清。双击任何人的卡片看完整档案。</div>
+        <!-- v38：级联播出时按阵营分组报幕 -->
+        <div class="small" id="poSpot" style="min-height:18px;margin:8px 0 10px;color:var(--primary);font-weight:600"></div>
+        <div id="peopleOverview" class="po-grid"></div>
       </div>
     </section>
 
@@ -2323,6 +2465,22 @@
         <button class="btn" id="endingRestartBtn" style="margin-top:10px;width:100%;background:#f3f4f6;color:var(--muted);border:1px dashed var(--border);font-size:13px;padding:8px">🔄 重新开始</button>
       </div>
     </section>
+  </div>
+
+  <!-- v39(user)：任务/人物全屏分页引导 deck（移植 ESG TaskDeck） -->
+  <div id="taskDeck" role="dialog" aria-label="任务简报">
+    <div class="td-top">
+      <div class="td-brand">Strategy Rollout Simulation · 海外整合</div>
+      <button type="button" class="td-skip" id="tdSkip">跳过介绍 · 直接开始 ›</button>
+    </div>
+    <div class="td-stage" id="tdStage"></div>
+    <div class="td-bottom">
+      <div class="td-dots" id="tdDots"></div>
+      <div class="td-actions">
+        <span class="td-count" id="tdCount"></span>
+        <button type="button" class="td-next" id="tdNext">下一步 →</button>
+      </div>
+    </div>
   </div>
 
   <div class="swipe-hint" id="swipeHint">
@@ -4958,7 +5116,17 @@ function updateRunButton(){ updateFlowBar(); }
 /* ═══ v163：动作抽屉 / 动作简介浮窗 / 全屏人物介绍 / 读图面板（移植 ESG v117-v131）═══ */
 function railIsPersistent(){ return false; }
 function railOpen(){ const r=el('actionRail'); return !!(r && r.classList.contains('open')); }
-function placeActionRail(){ /* v163：抽屉 fixed 在 body 层级，无需移动 */ }
+/* v117（照抄 ESG）：抽屉必须挂到 document.body 下。它是 #decisionGrid 的子元素，
+   而 Chromium 会把「网格容器里的 fixed 子元素」的包含块算成网格区域；更关键的是
+   decisionGrid 被极光规则抬成 z-index:1 层叠上下文，抽屉留在里面 z-1250 也压不过
+   遮罩 z-1240——真鼠标全点在遮罩上。railIsPersistent 恒 false，故每次都挂 body。 */
+function placeActionRail(){
+  const rail=el('actionRail'), grid=el('decisionGrid');
+  if(!rail||!grid) return;
+  const narrow=!railIsPersistent();
+  if(narrow){ if(rail.parentElement!==document.body) document.body.appendChild(rail); }
+  else { if(rail.parentElement!==grid) grid.appendChild(rail); }
+}
 function syncFooterMetrics(){
   const f=el('decisionFooter'); if(!f) return;
   const h=Math.ceil(f.getBoundingClientRect().height)||56;
@@ -4975,6 +5143,7 @@ function openActionSheet(){
   const rail=el('actionRail'), bd=el('asBackdrop'), btn=el('actionSheetBtn');
   if(!rail) return;
   try{ syncFooterMetrics(); }catch(_){}
+  placeActionRail();
   rail.classList.add('open'); rail.setAttribute('aria-hidden','false');
   if(bd) bd.classList.add('open');
   if(btn){ btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
@@ -4990,6 +5159,14 @@ function bindActionSheet(){
   if(btn) btn.addEventListener('click',()=>{ railOpen()?closeActionSheet():openActionSheet(); });
   if(bd) bd.addEventListener('click',closeActionSheet);
   if(grab) grab.addEventListener('click',()=>closeActionSheet());
+  /* 跨断点时清掉残留的抽屉态：从窄屏拉宽，抽屉要收起，否则右栏带着 .open 会漂在屏幕上 */
+  let mq=null;
+  try{ mq=window.matchMedia('(min-width:1100px)'); }catch(_){}
+  if(mq){
+    const sync=()=>{ if(mq.matches) closeActionSheet(); placeActionRail(); };
+    if(mq.addEventListener) mq.addEventListener('change', sync); else if(mq.addListener) mq.addListener(sync);
+  }
+  placeActionRail();
 }
 /* 动作简介浮窗：点卡片上的「ⓘ 说明」弹出——只读，不选中动作 */
 let _actInfoIdx=null;
@@ -5022,6 +5199,8 @@ function closeFullProfile(){
   const fp=el('fullProfile'); if(!fp) return;
   fp.classList.remove('open'); fp.setAttribute('aria-hidden','true');
   state._fpNode=null;
+  /* TaskDeck：看人物详情时暂停了自动翻页，关掉详情就恢复 */
+  try{ document.dispatchEvent(new CustomEvent('sim:profile-close')); }catch(_){}
 }
 function bindFullProfile(){
   const fp=el('fullProfile'); if(!fp) return;
@@ -7164,6 +7343,118 @@ function renderPeopleQuickList(){
   });
 }
 
+
+/* v38：任务回顾步骤器控制——自动逐条播出，圆点可跳，↻ 重播；
+   悬停/触摸时暂停，离开继续（移植 ESG） */
+let _briefSteps=[], _briefIdx=0, _briefTimer=null;
+function _briefGo(i){
+  if(!_briefSteps.length) return;
+  _briefIdx=Math.max(0, Math.min(i, _briefSteps.length-1));
+  const stEl=el('briefStage'), dotsEl=el('briefDots');
+  if(stEl) stEl.querySelectorAll('.bs-step').forEach((s,k)=>s.classList.toggle('on', k===_briefIdx));
+  if(dotsEl) dotsEl.querySelectorAll('.bs-dot').forEach((d,k)=>d.classList.toggle('on', k===_briefIdx));
+}
+function _briefAuto(){
+  clearInterval(_briefTimer);
+  _briefTimer=setInterval(()=>{
+    if(_briefIdx>=_briefSteps.length-1){ clearInterval(_briefTimer); return; }
+    _briefGo(_briefIdx+1);
+  }, 3400);
+}
+function _briefPause(){ clearInterval(_briefTimer); }
+(function(){
+  const boot=()=>{
+    const st=el('briefStage'), rp=el('briefReplay');
+    if(!st) return;
+    st.addEventListener('mouseenter',_briefPause);
+    st.addEventListener('mouseleave',_briefAuto);
+    st.addEventListener('touchstart',_briefPause,{passive:true});
+    if(rp) rp.addEventListener('click',()=>{ _briefGo(0); _briefAuto(); });
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+
+/* v38：人物卡级联报幕——按出场顺序把阵营分组逐组亮出来（移植 ESG） */
+function _poSpotlight(box){
+  const cap=el('poSpot'); if(!cap) return;
+  const cards=[...box.querySelectorAll('.po-card')];
+  const groups=[];
+  cards.forEach((c,idx)=>{
+    const g=c.dataset.faction||'';
+    if(!groups.length || groups[groups.length-1].g!==g) groups.push({g, idx, count:0});
+    groups[groups.length-1].count++;
+  });
+  let k=0;
+  clearInterval(box._spotT);
+  cap.textContent='';
+  box._spotT=setInterval(()=>{
+    if(k>=groups.length){ clearInterval(box._spotT); cap.textContent=''; return; }
+    const g=groups[k];
+    /* 阵营名手动取译文，避免句中嵌套未翻的中文（i18n 模式只做一层替换） */
+    const gn=(window.I18N && I18N.lang==='en') ? (I18N.t(g.g)||g.g) : g.g;
+    cap.textContent=`⬤ ${gn} · 本层 ${g.count} 人`;
+    k++;
+  }, 900);
+}
+function _poCascade(){
+  const box=el('peopleOverview'); if(!box) return;
+  box.classList.remove('in');
+  void box.offsetWidth;   // 强制回流，重启动画
+  box.classList.add('in');
+  _poSpotlight(box);
+}
+(function(){
+  const boot=()=>{
+    const rp=el('poReplay');
+    if(rp) rp.addEventListener('click',_poCascade);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+
+/* v37：任务屏关键人物总览——12 个人的公开信息开局全亮出来。
+   公开信息与决策页一致；偏好与隐藏目标照旧锁着，信息打探解锁。
+   双击卡片打开全屏档案（与网络图双击同一入口）。离场的人不再显示。
+   v38：首次滚进视野时逐张级联亮起，内容有变化才重建（不打扰动画）。（移植 ESG） */
+function renderPeopleOverview(){
+  const box=el('peopleOverview'); if(!box || !state.people) return;
+  const sig=Object.entries(state.people)
+    .filter(([id,p])=>id!=='pm' && p && !p.removed)
+    .map(([id,p])=>id+':'+p.status+':'+p.score).join('|');
+  if(box.dataset.sig===sig) return;
+  box.dataset.sig=sig;
+  const fc={'总部':['#2f9e5f','rgba(47,158,95,.1)'],'当地':['#2d8659','rgba(45,134,89,.1)'],'外部':['#d97706','rgba(217,119,6,.1)']};
+  const animated=box.dataset.animated==='1';
+  box.innerHTML=Object.entries(state.people)
+    .filter(([id,p])=>id!=='pm' && p && !p.removed)
+    .map(([id,p],i)=>{
+      const c=fc[p.faction]||['#888','rgba(255,255,255,.05)'];
+      return `<div class="po-card" data-id="${id}" data-faction="${p.faction||''}" role="button" tabindex="0" aria-label="${p.name}">
+        ${AVATARS[id]?`<img class="po-avatar" src="${AVATARS[id]}" alt=""/>`:'<div class="po-avatar"></div>'}
+        <div class="po-info">
+          <div class="po-name">${p.name}<span class="po-faction" style="color:${c[0]};background:${c[1]};border-color:${c[0]}40">${p.faction||''}</span></div>
+          <div class="po-role">${p.role||''}</div>
+          <div class="po-stance"><span class="status s${p.status}"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span><span class="po-score">接受度 ${p.score}</span></div>
+        </div>
+      </div>`;
+    }).join('');
+  const cards=[...box.querySelectorAll('.po-card')];
+  cards.forEach((card,i)=>{
+    card.style.transitionDelay=(i*110)+'ms';
+    const open=()=>openFullProfile(card.dataset.id);
+    /* v39(user): 人物墙卡片改为双击才打开介绍；单击不弹。键盘 Enter/Space 保留可访问性。 */
+    card.addEventListener('dblclick',open);
+    card.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+  });
+  if(!animated){
+    box.dataset.animated='1';
+    box.classList.add('po-anim');
+    const io=new IntersectionObserver((es)=>{
+      es.forEach(en=>{ if(en.isIntersecting){ box.classList.add('in'); io.disconnect(); _poSpotlight(box); } });
+    },{threshold:.15});
+    io.observe(box);
+  }
+}
+
 /* =========================================================
    全局渲染
    ========================================================= */
@@ -7175,6 +7466,7 @@ function render(){
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';
   renderDetail(state.focusedNode,'detailBox');
   renderPeopleQuickList();
+  try{ renderPeopleOverview(); }catch(_){}
   if(state.currentScreen==='log') renderLogScreen();
 }
 
@@ -7302,10 +7594,24 @@ function syncResourceCopy(){
 function updateRoleUI(){
   syncResourceCopy();
   const role = ROLES[currentRoleId] || ROLES.integrator;
-  const briefEl = el('roleBriefingText');
-  if(briefEl) briefEl.textContent = role.briefing;
-  const goalEl = el('roleGoalText');
-  if(goalEl) goalEl.innerHTML = '<strong>你的目标：</strong>' + role.goal;
+  /* v38：任务回顾步骤器——背景 → 角色 → 目标，一条一条播出（移植 ESG） */
+  const stEl=el('briefStage'), dotsEl=el('briefDots');
+  if(stEl){
+    _briefSteps=[
+      {icon:'🌍', t:'并购之后', x:'公司刚完成欧洲并购，新的治理和协同方式要在当地组织里落地——不推，就停在纸面上。'},
+      {icon:'🧭', t:'你的角色', x:role.briefing || ''},
+      {icon:'🏁', t:'你的目标', x:role.goal || ''}
+    ];
+    stEl.innerHTML=_briefSteps.map((s,i)=>`<div class="bs-step${i===0?' on':''}" data-i="${i}">
+        <div class="bs-icon">${s.icon}</div>
+        <div><div class="bs-title">${s.t}</div><div class="bs-text">${s.x}</div></div>
+      </div>`).join('');
+    if(dotsEl){
+      dotsEl.innerHTML=_briefSteps.map((s,i)=>`<button type="button" class="bs-dot${i===0?' on':''}" data-i="${i}" aria-label="${s.t}"></button>`).join('');
+      dotsEl.querySelectorAll('.bs-dot').forEach(d=>d.addEventListener('click',()=>{ _briefGo(+d.dataset.i); _briefAuto(); }));
+    }
+    _briefGo(0); _briefAuto();
+  }
   const badgeEl = el('currentRoleBadge');
   if(badgeEl){
     badgeEl.textContent = '🎛️ ' + role.name;
@@ -7428,6 +7734,226 @@ document.querySelectorAll('#netViewBar .nv-btn').forEach(btn=>{
   });
 })();
 
+
+/* v39(user)：任务/人物全屏分页引导 deck（移植 ESG TaskDeck，文案改写为海外整合主题）。
+   每页一条核心信息，自动播放 + 点击/按键/按钮/进度点快进。 */
+const ORG_TIERS=[
+  { key:'top', icon:'🏢', label:'高层', who:'总部与区域',
+    h:'能走多远，<em>他们说了算。</em>',
+    p:'资源、预算、时间表都在他们手里。他们不点头，下面每一步都是空转。',
+    ids:['ceo','cfo','region'] },
+  { key:'mid', icon:'👔', label:'中层', who:'各部门主管',
+    h:'推不推得动，<em>全看他们。</em>',
+    p:'手里管着落地的人和流程。愿意配合，你省一半力气；不愿意，你在原地打转。',
+    ids:['ops','plant','hr','sales'] },
+  { key:'front', icon:'🛠', label:'前线', who:'一线与专员',
+    h:'真正动手的人，<em>就在这一层。</em>',
+    p:'位置低、离现场近，往往是最先能被说动的一批，也是别人最先看见的那一批。',
+    ids:['engineer','union','gov','customer','finance'] }
+];
+
+const TaskDeck=(function(){
+  let pages=[], idx=0, timer=null, open=false, autoTimer=null;
+  const DUR=4200; // 每页停留
+  const st=()=>el('tdStage'), dots=()=>el('tdDots'), cnt=()=>el('tdCount');
+  const fc={'总部':['#2f9e5f','rgba(47,158,95,.14)'],'当地':['#5ab84a','rgba(90,184,74,.14)'],'外部':['#e08a3a','rgba(224,138,58,.14)']};
+
+  function build(){
+    const role=ROLES[currentRoleId]||ROLES.integrator;
+    const ps=[];
+    // 1) 任务：一句话定位
+    ps.push({kind:'cover', icon:'🎯', eyebrow:'你的任务',
+      h:'让新的治理方式<em>真正落地。</em>',
+      p:`在 <b>${TOTAL_RESOURCES} 个资源</b>内，让并购后的 <b>12 位关键人物</b>从"知道"走到"完全配合"。资源省、回合少、人心稳，才算做到。`});
+    // 2) 背景
+    ps.push({kind:'text', icon:'🌍', eyebrow:'并购之后',
+      h:'并购完成，<em>整合才开始。</em>',
+      p:'公司刚完成欧洲并购，新的治理和协同方式要在当地组织里落地——不推，就停在纸面上。'});
+    // 3) 角色
+    ps.push({kind:'text', icon:'🧭', eyebrow:'受命整合 · 你到场',
+      h:'你是<em>海外整合负责人。</em>',
+      p:role.briefing||''});
+    // 4) 目标：三数字
+    ps.push({kind:'stats', icon:'🏁', eyebrow:'你的目标',
+      h:'看懂这<em>三个数字。</em>',
+      stats:[
+        {n:`${TOTAL_RESOURCES}`, l:'可用资源'},
+        {n:'12', l:'关键人物'},
+        {n:'≥50%', l:'转化目标'}
+      ]});
+    // 5) 12 位关键人物：按高层 / 中层 / 前线三批介绍，一层一页
+    ps.push({kind:'section', icon:'👥', eyebrow:'认识他们',
+      h:'<em>12 个人</em>：分三层看。',
+      p:'他们不是一个一个单摆浮搁的，而是分三层：高层定方向，中层管落地，前线动手干。三层的人，说服的方法不一样。'});
+    ORG_TIERS.forEach(t=>{
+      const list=t.ids
+        .filter(id=>state.people[id] && !state.people[id].removed)
+        .map(id=>({id, p:state.people[id]}));
+      if(!list.length) return;
+      ps.push({kind:'group', tier:t, list, eyebrow:'关键人物'});
+    });
+    // 6) 机制：一页一条。整句一个文本节点——词典按整句存，<b> 切断会只有半句能翻。
+    const mech=[
+      {icon:'📊',t:'接受度是分档的',x:'每个人 0-100 分，50 分是分水岭：不到 50 每回合会自己冷掉，站上 50 才稳得住，85 分进入完全配合。同一个动作，推谁很关键。'},
+      {icon:'🕸',t:'网络会替你干活',x:'一个人完全配合，会向邻居扩散影响——未来 3 回合内他们被推动的效果放大。先打穿一个桥梁人物，比在十个人身上各加一点更划算。'},
+      {icon:'🔍',t:'底牌要打探才看得见',x:'每个人吃哪一套、隐藏目标、跟谁有私交、是不是阻力，开局都是隐藏的，而且每局随机——用信息打探摸清，再选对路的工具。打探过的人，网络图上会直接标出接受度。'},
+      {icon:'🤝',t:'私交会累积',x:'同一个动作里被你点名的那几个人，信任会累积，之后再推他们效果更好。全体动作不产生私交——一起收到一封邮件不叫一起做事。'},
+      {icon:'🏛',t:'制度是放大器不是发动机',x:'调整奖惩、动汇报关系能推穿人际说服推不动的硬骨头——但只对已经动起来的人有效，推不动还没开始的人。代价是组织压力，压力到顶会反弹。'},
+      {icon:'🎲',t:'每局重新洗牌',x:'偏好组合、隐藏目标、阻力者、台面下的关系，每局开局都不一样。上一局的经验是方法，不是答案——这一局先打谁、用什么打，还得重新打探、重新判断。'}
+    ];
+    ps.push({kind:'section', icon:'🧩', eyebrow:'记住六件事',
+      h:'这个模拟器<em>在教什么。</em>',
+      p:'六个机制互相咬合。不用背，玩两轮自然会感觉到。'});
+    mech.forEach(m=>ps.push({kind:'text', icon:m.icon, eyebrow:'机制', h:`<em>${m.t}</em>`, p:m.x}));
+    // 7) 结尾
+    ps.push({kind:'end', icon:'🚀', eyebrow:'准备好了吗',
+      h:'轮到你了，<em>去推动他们。</em>',
+      p:'记住：先打探摸清底牌，找桥梁人物打穿，管好压力。'});
+    return ps;
+  }
+
+  function pageHTML(p){
+    if(p.kind==='group'){
+      const t=p.tier;
+      const cards=p.list.map(({id, p:pp})=>{
+        const c=fc[pp.faction]||['#888','rgba(255,255,255,.06)'];
+        return `<div class="td-pcard" data-id="${id}" role="button" tabindex="0">
+          ${AVATARS[id]?`<img class="td-pcard-av" src="${AVATARS[id]}" alt="">`:'<div class="td-pcard-av"></div>'}
+          <div class="td-pcard-txt">
+            <div class="td-pcard-name">${pp.name}</div>
+            <div class="td-pcard-role">${pp.role||''}</div>
+          </div>
+          <span class="td-pcard-chip" style="color:${c[0]};background:${c[1]};border-color:${c[0]}60">${pp.faction||''}</span>
+        </div>`;
+      }).join('');
+      return `<div class="td-slide on td-group" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-tier">
+          <span class="td-tier-ico">${t.icon}</span>
+          <span class="td-tier-name">${t.label}</span>
+          <span class="td-tier-n">本层 ${p.list.length} 人</span>
+          <span class="td-tier-who">${t.who}</span>
+        </div>
+        <h2 class="td-h">${t.h}</h2>
+        <div class="td-p">${t.p}</div>
+        <div class="td-people">${cards}</div>
+        <div class="td-hint">点卡片看完整介绍 · 偏好要打探后才揭晓</div>
+      </div>`;
+    }
+    if(p.kind==='person'){
+      const c=p.color;
+      const stLabel=(typeof statusLabelFor==='function')?statusLabelFor(p.id,p.status):'';
+      const glyph=(typeof GLYPHS!=='undefined')?GLYPHS[p.status]:'◯';
+      return `<div class="td-slide on" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-person">
+          ${AVATARS[p.id]?`<img class="td-avatar" src="${AVATARS[p.id]}" alt="" data-id="${p.id}">`:'<div class="td-avatar"></div>'}
+          <div class="td-person-info">
+            <div class="td-person-name">${p.name}</div>
+            <div class="td-person-role">${p.role}</div>
+            <div class="td-chips">
+              <span class="td-chip" style="color:${c[0]};background:${c[1]};border-color:${c[0]}60">${p.faction}</span>
+              <span class="td-chip" style="color:${c[0]};background:${c[1]};border-color:${c[0]}60">${glyph} ${stLabel}</span>
+              <span class="td-chip" style="color:var(--muted);background:rgba(255,255,255,.04);border-color:var(--border)">接受度 ${p.score}</span>
+            </div>
+            <div class="td-desc">${p.desc}</div>
+            <div class="td-hint">点卡片看完整介绍 · 偏好要打探后才揭晓</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    if(p.kind==='stats'){
+      return `<div class="td-slide on" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-icon">${p.icon}</div>
+        <h2 class="td-h">${p.h}</h2>
+        <div class="td-3stats">${p.stats.map(s=>`<div class="td-stat"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join('')}</div>
+      </div>`;
+    }
+    if(p.kind==='end'){
+      return `<div class="td-slide on" data-i="${idx}">
+        <div class="td-eyebrow">${p.eyebrow}</div>
+        <div class="td-icon">${p.icon}</div>
+        <h2 class="td-h">${p.h}</h2>
+        <div class="td-p">${p.p}</div>
+        <div style="margin-top:30px"><button type="button" class="td-next" id="tdEnter">进入模拟 →</button></div>
+      </div>`;
+    }
+    // text / cover / section
+    return `<div class="td-slide on" data-i="${idx}">
+      <div class="td-eyebrow">${p.eyebrow}</div>
+      <div class="td-icon">${p.icon}</div>
+      <h2 class="td-h">${p.h}</h2>
+      <div class="td-p">${p.p||''}</div>
+    </div>`;
+  }
+
+  function render(){
+    const S=st(); if(!S) return;
+    S.innerHTML=pageHTML(pages[idx]);
+    // dots
+    const D=dots();
+    if(D && D.children.length!==pages.length){
+      D.innerHTML=pages.map((_,i)=>`<button type="button" class="td-dot" data-i="${i}"></button>`).join('');
+      D.querySelectorAll('.td-dot').forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();go(+d.dataset.i);}));
+    }
+    D&&D.querySelectorAll('.td-dot').forEach((d,i)=>d.classList.toggle('on',i===idx));
+    cnt()&&(cnt().textContent=(idx+1)+' / '+pages.length);
+    const enter=el('tdEnter'); if(enter) enter.addEventListener('click',e=>{e.stopPropagation();close(true);});
+    // 人物详情：点卡片开全屏介绍，同时暂停自动翻页
+    S.querySelectorAll('.td-pcard[data-id]').forEach(c=>{
+      const openPf=()=>{ pauseAuto(); if(typeof openFullProfile==='function') openFullProfile(c.dataset.id); };
+      c.addEventListener('click',e=>{ e.stopPropagation(); openPf(); });
+      c.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); openPf(); }
+      });
+    });
+    restartAuto();
+  }
+  function restartAuto(){
+    clearTimeout(timer);
+    if(!open) return;
+    timer=setTimeout(()=>{ if(idx<pages.length-1) go(idx+1); }, DUR);
+  }
+  function go(i){ idx=Math.max(0,Math.min(i,pages.length-1)); render(); }
+  function next(){ if(idx<pages.length-1) go(idx+1); else close(true); }
+  function pauseAuto(){ clearTimeout(timer); }
+
+  function onKey(e){
+    if(!open) return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'||e.key==='PageDown'){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(idx-1); }
+    else if(e.key==='Escape'){ e.preventDefault(); close(true); }
+  }
+
+  function show(){
+    pages=build(); idx=0; open=true;
+    const deck=el('taskDeck'); if(!deck) return;
+    deck.classList.add('open');
+    document.body.style.overflow='hidden';
+    render();
+    document.addEventListener('keydown',onKey);
+  }
+  function close(toDecision){
+    open=false; pauseAuto();
+    const deck=el('taskDeck'); if(deck) deck.classList.remove('open');
+    document.body.style.overflow='';
+    document.removeEventListener('keydown',onKey);
+    if(toDecision){ try{ showScreen('decision'); render(); }catch(_){} }
+  }
+  function boot(){
+    const deck=el('taskDeck'); if(!deck) return;
+    deck.addEventListener('click',e=>{ if(e.target.id==='taskDeck'||e.target.closest('.td-slide')) next(); });
+    const nx=el('tdNext'); if(nx) nx.addEventListener('click',e=>{e.stopPropagation();next();});
+    const sk=el('tdSkip'); if(sk) sk.addEventListener('click',e=>{e.stopPropagation();close(true);});
+    deck.addEventListener('mouseenter',pauseAuto,{passive:true});
+    /* 看人物详情时暂停自动翻页，关掉详情再继续——不然人还在读，页已经翻走了 */
+    document.addEventListener('sim:profile-close',()=>{ if(open) restartAuto(); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  return {show,close};
+})();
+
 /* v17：startBtn = 「开始模拟」（揭示顶栏/HUD + 进入 task 回顾页） */
 el('startBtn').addEventListener('click',()=>{
   // 保障：如果用户直接跳过姓名页（如利用 URL），也尝试读存储
@@ -7437,6 +7963,8 @@ el('startBtn').addEventListener('click',()=>{
   revealSimulationChrome();
   showScreen('task');
   render();
+  /* v39：进入任务回顾时先播全屏任务简报 deck，看完（或跳过）直接进决策页 */
+  try{ TaskDeck.show(); }catch(_){}
 });
 
 /* v17：startBtn2 = 从「任务回顾」进入社会网络 */
