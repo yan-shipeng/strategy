@@ -401,6 +401,8 @@ function applyLang(next, first){
   if(introBtn) introBtn.textContent = (lang === 'en') ? '中文' : 'EN';
   /* v115：语言切换会改变标签栏按钮的字体与折行，高度可能变——复测量再定位推进栏 */
   try{ if(typeof syncTabbarMetrics === 'function') setTimeout(syncTabbarMetrics, 60); }catch(_){}
+  /* v163：语言切换后重画决策页（网络图/图例是程序生成的，MutationObserver 覆盖不全） */
+  try{ window.dispatchEvent(new CustomEvent('i18n:changed')); }catch(_){}
 }
 
 /* ── toggle button (persistent, fixed top-right) ───────────────── */

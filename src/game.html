@@ -59,82 +59,95 @@
     .section{padding:28px}
 
     .landing{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-    .layout{display:grid;grid-template-columns:1fr 260px;gap:16px}
-    #screen-network .layout{grid-template-columns:1fr 1fr;gap:24px}
-    #screen-network .svg-wrapper{height:560px !important;width:100%;max-width:none}
-    #screen-network .sidebar{width:auto;max-width:none;padding:0}
-    #screen-network .legend{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px}
-    #screen-network .people-quicklist{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:10px;max-height:360px;overflow-y:auto;padding-right:4px}
-    #screen-network .people-quicklist .qp-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);cursor:pointer;font-size:13px;transition:all var(--transition)}
-    #screen-network .people-quicklist .qp-item:hover{border-color:var(--primary);background:var(--primary-light)}
-    #screen-network .people-quicklist .qp-item.active{border-color:var(--primary);background:var(--primary-light)/* v149：选中只变色不加粗——加粗会改变文字宽度，整行重排 */}
-    #screen-network .people-quicklist .qp-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
-    #screen-network .people-quicklist .qp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-    @media (max-width:1200px){#screen-network .layout{grid-template-columns:1fr}#screen-network .svg-wrapper{height:460px !important}
-      /* v137：单列布局下"人物信息"侧栏取消吸顶——否则滚动时网络图会从钉住的
-         介绍栏下面滑过，两者重叠；改为整列随页面一起滚动 */
-      #screen-network .sidebar .panel{position:static !important}}
-    .sidebar{display:grid;gap:16px;align-content:start;width:260px}
-    .sticky{position:sticky;top:20px}
-    /* v43：右栏不再自己滚动——面板按内容自然撑开，整页只留一条滚动条 */
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2){position:static;align-self:start}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:auto !important;aspect-ratio:500/450}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2{max-height:none !important;overflow:visible !important}
-    /* v135：右栏取消 v132 的"吸顶小窗+内部滚动"——网络图按内容完整铺开（aspect-ratio
-       保持 viewBox 比例），人物介绍全部一次显示，整页只留一条滚动条。 */
-    @media (min-width:1100px){
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2){
-        position:static!important;align-self:start;
-        max-height:none!important;overflow:visible!important;
-      }
-      /* v137：整个右栏（标题+网络图+人物介绍）作为一个整体吸顶——地图和介绍
-         永远一起动，介绍不会从固定地图下面滑过去造成重叠。吸顶的包含块是整行
-         网格（高度=左栏动作列表），所以选动作滚列表的全过程右栏都钉在旁边。
-         地图限高（给标题+介绍预留约 500px），视口太矮装不下整栏时吸顶自动失效，
-         整栏随页面滚动（同样不重叠） */
-      /* v141：桌面端没有吸顶条（吸顶 hudBar 只存在于 ≤820px 手机版）——sticky 用 top:12
-         即可，比原来的 64 释放出 52px 纵向空间：800px 上下的视口（含 1366×768 教室本）
-         也能吸顶对齐；右栏随之收紧（padding 15、地图下限 210） */
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2){position:sticky!important;top:calc(12px + var(--panel-boost,0px));z-index:6;align-self:start;padding-top:15px;padding-bottom:15px;
-        /* v139：吸顶的包含块是"网格区域"——默认 stretch 时右栏会被左栏拉高到整行高，
-           面板底被网格底钉死，吸顶行程≈0，看起来就是"右栏从不跟手"。
-           改 start 后面板保持自身高度（851px），网格区域留出行高差做吸顶行程 */
-        height:max-content;box-sizing:border-box;will-change:transform;}
-      /* v137b：右栏内容比视口还高时禁用吸顶（JS 加 .no-stick）——钉住反而会把
-         人物介绍底部永远挡在视口外且无法滚动查看；此时整栏随页面滚动，两全 */
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2).no-stick{position:static!important;top:auto;z-index:auto}
-      /* v138：收紧右栏纵向开销（提示语字号、面板留白），地图按"视口减 628px"限高——
-         让 950px 上下的常见笔记本视口也能整体吸顶：选任何动作时网络图+人物介绍
-         都钉在动作旁边可见 */
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2) > .small.muted{font-size:11.5px;line-height:1.5;margin-top:2px}
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{
-        height:auto!important;aspect-ratio:500/450;
-        max-height:max(210px,min(400px,calc(100vh - 660px)));
-      }
-      /* v143：人物介绍收起（默认）时，把省下的空间给网络图 */
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2):not(.pf2-open) .svg-wrapper{max-height:min(480px,calc(100vh - 330px))}
-      /* v142：矮视口（≤950px 高，含 1366×768 教室本与 1440×900 笔记本）紧凑模式——
-         右栏总高须 ≤ 视口-余量 才能吸顶，否则 v137b 直接 no-stick，对齐整体失效
-         （用户实测"展开介绍后对齐消失"：展开态在 900px 视口正好卡在吸顶阈值上，
-         EN 文案更长时更容易翻过去，v145 起紧凑模式覆盖到 950px 高）。
-         压缩项：隐藏提示语、收紧留白、头像/状态胶囊缩小、正文行距收紧、地图下限降到 170。
-         只影响矮视口，正常桌面版式不变 */
-      @media (max-height:950px){
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2){padding-top:8px;padding-bottom:8px}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) > h2{font-size:16px;margin:0 0 4px}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) > .small.muted{display:none}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{margin-top:8px!important;max-height:max(170px,calc(100vh - 700px))}
-        /* v143：矮视口下人物介绍收起时地图放到 380px 上下（默认收起，空间全给地图） */
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2):not(.pf2-open) .svg-wrapper{max-height:min(380px,calc(100vh - 280px))}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2{margin-top:8px!important;padding:10px 12px;font-size:12.5px;line-height:1.45}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2 .pf2-body img{height:40px!important;width:40px!important}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2 .status{padding:3px 10px;font-size:11px}
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2 .status .glyph{font-size:15px}
-      }
-      /* v145：840-950px 中高视口单独一档——收起态地图给到 440，避免直接落到 380 */
-      @media (max-height:950px) and (min-height:841px){
-        #screen-decision > div[data-decision-grid] > .panel:nth-child(2):not(.pf2-open) .svg-wrapper{max-height:min(440px,calc(100vh - 300px))}
-      }
+    /* v163：.layout/.sidebar 随网络页一起删除（单图结构） */
+    /* ═══ v163：单图结构（移植 ESG v117-v131）═══
+       决策页 = 一张大网络图（主舞台）+ 底部动作抽屉。桌面手机同一套交互。 */
+    .decision-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+    /* 决策页子块被极光铺底规则统一抬成层叠上下文，会把抽屉的 fixed 锁在里面——放回 auto */
+    #screen-decision > .decision-grid{z-index:auto;background:none}
+    #decisionStage{margin-bottom:0;background:linear-gradient(180deg,rgba(13,30,42,.97),rgba(13,30,42,.93));border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px 8px}
+    #decisionStage .stage-map{position:relative}
+    #decisionStage .stage-map .svg-wrapper{height:max(296px, calc(100dvh - 478px));max-width:none;margin:0 auto}
+    /* 读图工具 / 重播：图上方，右对齐 */
+    .stage-tools{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:wrap}
+    .stage-tool{padding:5px 10px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(6,17,26,.78);color:#b9d5e0;font:700 11.5px/1.2 'Noto Sans SC',sans-serif;transition:border-color .15s ease,background .15s ease,color .15s ease}
+    .stage-tool:hover{border-color:#0d8b96;background:rgba(13,139,150,.3);color:#fff}
+    .stage-tool[aria-expanded="true"]{border-color:#0d8b96;background:rgba(13,139,150,.32);color:#fff}
+    /* 读图说明：图下面的流内块（不压节点） */
+    .map-help{position:static;width:100%;max-height:none;margin:8px 0 0;box-sizing:border-box;padding:12px 14px 13px;border-radius:12px;border:1px solid rgba(13,139,150,.48);background:rgba(8,22,32,.975);box-shadow:none;color:#cfe3ec;font-size:12px;line-height:1.55}
+    .map-help[hidden]{display:none}
+    .map-help .mh-title{font-weight:900;color:#fff;font-size:13px;margin-bottom:8px;letter-spacing:.2px}
+    .map-help .mh-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+    .map-help .mh-list li{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+    .map-help .mh-list li>span:last-child{flex:1 1 150px;min-width:0}
+    .map-help b{color:#fff}
+    .mh-halo{flex:0 0 auto;width:13px;height:13px;border-radius:50%;margin-top:2px;border:2.5px solid #ff3ea5;box-shadow:0 0 8px rgba(255,62,165,.55)}
+    .mh-q{flex:0 0 auto;width:15px;height:15px;border-radius:50%;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;background:#e0a03a;color:#241704;font-size:10px;font-weight:900}
+    .mh-line{flex:0 0 auto;width:22px;height:0;border-top:2px solid #7f93a3;margin-top:8px}
+    .mh-line.dash{border-top-style:dashed;border-top-color:#e0a03a}
+    .mh-line.spread{border-top-style:dashed;border-top-color:#3ecf9a}
+    .mh-snow{flex:0 0 auto;color:#8fb9d4;font-size:13px}
+    .mh-tap{flex:0 0 auto;color:#8fb9d4;font-size:13px;font-weight:800}
+    /* 展开读图时图例让位 */
+    #decisionStage.help-open .stage-legend,
+    #decisionStage.help-open .map-slot-hint{display:none}
+    .stage-legend{margin:4px 0 5px;font-size:11px;gap:5px 12px;color:#8fb2c2}
+    .map-slot-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.45}
+    /* 动作抽屉：停在推进栏之上，收起彻底出屏 */
+    .action-rail{position:fixed;left:0;right:0;top:auto;bottom:var(--footer-h,56px);z-index:1250;max-height:min(72dvh, calc(100dvh - var(--footer-h,56px) - 18px));overflow:auto;overscroll-behavior:contain;transform:translateY(calc(100% + var(--footer-h,56px) + 28px));transition:transform .26s ease;border-radius:18px 18px 0 0;padding:0 14px 14px;border-bottom:none;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+    .action-rail.panel{overflow:auto}
+    .action-rail.open{transform:translateY(0)}
+    .action-rail .as-grab{display:flex}
+    .action-rail .rail-title{display:none}
+    @media (min-width:820px){.action-rail{max-width:780px;margin:0 auto;left:0;right:0}}
+    body:not(.decision-active) .action-rail{display:none}
+    .as-backdrop{display:block;position:fixed;top:0;left:0;right:0;bottom:var(--footer-h,56px);z-index:1240;background:rgba(4,10,16,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}
+    .as-backdrop.open{opacity:1;pointer-events:auto}
+    .as-grab{display:flex;align-items:center;gap:10px;padding:2px 2px 10px;cursor:pointer;position:sticky;top:0;z-index:3;background:var(--surface)}
+    .as-bar{flex:0 0 44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25)}
+    .as-glabel{flex:1;font-size:13px;font-weight:800;color:var(--text);text-align:center}
+    .as-gclose{flex:0 0 auto;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:13px}
+    /* 抽屉顶部「怎么选人」提示 */
+    .rail-guide{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(13,139,150,.10);border:1px solid rgba(13,139,150,.32)}
+    .rail-guide[hidden]{display:none}
+    .rail-guide .target-selector{padding:0;background:none;border:none;margin:0;border-radius:0}
+    .rail-guide .target-selector-title{font-size:12.5px}
+    .rail-guide .target-selector-count{font-size:11.5px;color:#8fb9d4;font-weight:700}
+    /* 动作简介浮窗 */
+    .act-info{position:fixed;inset:0;z-index:1320;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,10,16,.66);backdrop-filter:blur(3px)}
+    .act-info[hidden]{display:none}
+    .act-info-card{width:100%;max-width:520px;max-height:82dvh;overflow:auto;background:linear-gradient(180deg,#0d1e2a,#0b1a24);border:1px solid rgba(13,139,150,.5);border-radius:16px;padding:16px 18px 14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+    .act-info .ai-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .act-info .ai-title{flex:1;font-size:16px;font-weight:900;color:#fff;line-height:1.35}
+    .act-info .ai-x{flex:0 0 auto;width:28px;height:28px;border-radius:9px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#b9d5e0;font-size:13px}
+    .act-info .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .act-info .ai-desc{font-size:13px;line-height:1.75;color:#cfe3ec;white-space:pre-wrap}
+    .act-info .ai-btns{display:flex;gap:8px;margin-top:14px}
+    .act-info .ai-btns .btn{flex:1 1 0;height:40px;font-size:13px}
+    /* 全屏人物介绍（双击头像） */
+    .full-profile{position:fixed;inset:0;z-index:12050;background:rgba(4,10,16,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s ease}
+    .full-profile.open{opacity:1;pointer-events:auto}
+    .fp-card{position:relative;width:min(640px,100%);max-height:86vh;overflow:auto;background:#0e2230;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.55);color:var(--text);font-size:13px;transform:translateY(12px);transition:transform .2s ease}
+    .full-profile.open .fp-card{transform:translateY(0)}
+    .fp-close{position:sticky;top:0;float:right;margin:-4px -4px 0 0;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:var(--text);font-size:15px;line-height:1;cursor:pointer;z-index:3}
+    .fp-close:hover{background:rgba(255,255,255,.14)}
+    /* 桌面压顶 chrome——省下的纵向全归网络图 */
+    @media (min-width:821px){
+      body.sim-active .app{padding-top:12px}
+      body.sim-active .topbar{margin-bottom:8px;padding-bottom:7px}
+      body.sim-active .title{font-size:17px;line-height:1.2}
+      body.sim-active #hudBar{display:flex;gap:6px;margin-bottom:8px}
+      body.sim-active #hudBar .kpi{flex:1 1 0;min-width:0;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.045);box-shadow:none;border-color:rgba(255,255,255,.07);display:flex;align-items:baseline;justify-content:center;gap:7px;text-align:center}
+      body.sim-active #hudBar .kpi .small{font-size:10.5px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      body.sim-active #hudBar .kpi .num{font-size:16px;line-height:1.2;margin:0;letter-spacing:-.2px}
+      body.sim-active #hudBar #convertedKpiSub{display:none}
+      body.sim-active #hudBar .resources-bar-wrap{display:none}
+      body.sim-active #tabsBar{margin-bottom:8px;gap:6px}
+      body.sim-active #tabsBar .btn{padding:4px 12px;font-size:11.5px;border-radius:9px}
+    }
+    @media (max-width:820px){
+      #decisionStage{padding:8px 8px 6px !important}
+      .map-slot-hint{display:none}
     }
 
     .cards{display:grid;gap:12px}
@@ -200,13 +213,9 @@
     .legend-svg{width:22px;height:22px;flex-shrink:0}
 
     .detail{margin-top:14px;padding:18px;border-radius:16px;background:rgba(13,139,150,.06);border:1px solid rgba(13,139,150,.2);min-height:160px}
-    /* v143：决策页人物介绍折叠标题条——像动作卡一样点一下才展开 */
-    #detailBox2{min-height:0}
-    .pf2-head{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;user-select:none;border-radius:12px;background:rgba(13,139,150,.08);border:1px solid rgba(13,139,150,.25);transition:background .15s}
     .pf2-head:hover{background:rgba(13,139,150,.18)}
     .pf2-head .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
     .pf2-head.open .chev{transform:rotate(180deg)}
-    .pf2-body{margin-top:10px}
     .pf2-body[hidden]{display:none!important}
     .status{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;gap:6px}
     .status.s0{background:var(--s0-light);color:var(--s0);border:1px dashed var(--s0)}
@@ -330,14 +339,11 @@
     /* v61：全局推进栏——固定底部，贯穿任务 / 网络 / 决策 / 日志 / 结算
        v62：按钮居中；左侧不再挂「预计影响」，只留回合与下一步提示 */
     .decision-footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--primary);padding:9px 16px 10px;border-radius:0;display:none;z-index:1200;box-shadow:0 -6px 20px rgba(26,24,21,.12)}
-    .decision-footer-inner{max-width:1240px;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .decision-footer-inner{max-width:1240px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px}
     body.sim-active .decision-footer{display:block}
     body.sim-active .app{padding-bottom:104px}
-    /* v152：网络页上推进栏不固定——固定栏会盖住地图下沿并吃掉点击，
-       这是"社会网络图上点头像没反应"的元凶（地图中下部恰好在栏的横带里）。
-       网络页以看图点人为主，推进栏随内容流放在页尾即可，不会遮任何东西 */
-    body[data-screen="network"] .decision-footer{position:static;margin-top:18px;box-shadow:none}
-    .fb-status{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%}
+    body.sim-active.decision-active .app{padding-bottom:0}
+    .fb-status{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
     .fb-chip{
       flex:0 0 auto;padding:3px 9px;border-radius:999px;white-space:nowrap;
       background:rgba(13,139,150,.16);border:1px solid rgba(13,139,150,.35);
@@ -346,7 +352,13 @@
     .decision-footer .hint-strip{display:none;font-size:12px;text-align:center;line-height:1.45;white-space:normal;min-width:0}
     .decision-footer .hint-strip.show{display:block;color:var(--muted)}
     .decision-footer .hint-strip.warn{display:block;color:var(--danger);font-weight:600}
-    .decision-footer #runBtn{width:min(520px,100%);min-width:280px;margin:0 auto;font-size:15px;padding:0 28px;height:50px;display:flex;align-items:center;justify-content:center}
+    .fb-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+    .fb-actions #runBtn{width:auto;min-width:200px;font-size:15px;padding:0 24px;height:50px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .fb-pick{display:none;flex:0 0 auto;max-width:54%;min-width:0;height:50px;padding:0 14px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(47,158,95,.55);background:rgba(47,158,95,.14);color:#8ff0c4;font-size:14px;font-weight:800;cursor:pointer;transition:all var(--transition)}
+    .fb-pick.open{border-color:rgba(143,178,194,.5);background:rgba(143,178,194,.12);color:#cfe3ec}
+    .fb-pick:active{transform:scale(.97)}
+    /* v163：决策页才显示「选动作」——其他页推进栏只有一个主按钮 */
+    body.decision-active .fb-pick{display:block}
     #runBtn:disabled{box-shadow:none;background:rgba(255,255,255,.07);color:#9fb3bd;opacity:1;border:1px solid var(--border)}
     .predict-box-footer textarea{width:100%;min-height:48px;max-height:48px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:13px;resize:none;background:#0d1e2a !important;color:var(--text) !important;transition:border-color 0.2s ease,box-shadow 0.2s ease;line-height:1.6;color-scheme:dark}
     /* v30：手机上预估条改成可横滑——原来 nowrap + ellipsis 只显示得下第一个人 */
@@ -453,21 +465,16 @@
     .swipe-host{position:relative;overflow-x:clip;overflow-y:visible}
     @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 
-    @media (max-width:1200px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr;width:100%;margin-top:20px}}
     @media (max-width:980px){
       .landing{grid-template-columns:1fr}
-      .layout{grid-template-columns:1fr}
-      .sidebar{display:grid;grid-template-columns:1fr;width:100%;margin-top:20px}
-      .sticky{position:static}
       .decision-footer{padding:10px 12px}
-      .decision-footer-inner{grid-template-columns:1fr}
-      .decision-footer-inner button{width:100%}
+      .decision-footer-inner{flex-wrap:nowrap}
+      .fb-actions{flex:1 1 auto}
+      .fb-actions #runBtn{flex:1 1 auto;min-width:0}
+      .fb-pick{height:42px;font-size:13px;max-width:46%}
       body.decision-active #screen-decision{padding-bottom:130px}
-      /* 决策页双栏 → 单栏堆叠；v60：动作列表排第一，网络图可折叠放后面 */
-      #screen-decision > div[data-decision-grid]{grid-template-columns:1fr !important}
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(1){order:1}
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2){order:2;position:static;max-height:none;overflow:visible}
-      #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:260px !important}
+      /* v163：决策页单栏——主舞台（图）在上，动作走底部抽屉 */
+      #screen-decision > .decision-grid{grid-template-columns:1fr !important}
       #screen-decision > div[data-decision-grid] > .panel:nth-child(2) #detailBox2{max-height:none !important;overflow:visible !important}
       .swipe-hint{display:flex !important}
     }
@@ -502,26 +509,6 @@
     .swipe-hint .dot{width:6px;height:6px;border-radius:50%;background:var(--border);display:inline-block}
     .swipe-hint .dot.active{background:var(--primary)}
 
-    /* v20: 移动端网络图/列表视图切换 */
-    .mobile-view-toggle{display:none}
-    .mobile-list-panel{display:none}
-    @media (max-width:980px){
-      .mobile-view-toggle{display:flex;gap:8px;margin-bottom:12px;background:rgba(255,255,255,.05);border-radius:10px;padding:4px;border:1px solid var(--border)}
-      .mvt-btn{flex:1;padding:8px 12px;border:none;border-radius:8px;background:transparent;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all var(--transition)}
-      .mvt-btn.active{background:rgba(13,139,150,.2);color:#3ecfdc;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-      /* 在列表视图模式下隐藏 SVG，显示列表 */
-      #screen-network.list-view .svg-wrapper{display:none !important}
-      #screen-network.list-view .legend{display:none !important}
-      #screen-network.list-view .mobile-list-panel{display:block !important}
-      /* 在网络视图模式下隐藏列表面板 */
-      #screen-network.network-view .mobile-list-panel{display:none !important}
-      /* 默认隐藏连线，点击节点后才高亮 */
-      #screen-network.network-view .svg-wrapper .edge:not(.hot):not(.spread){opacity:0.3}
-      /* v36：手机端私交必须看得见，不能被上面那条压到 0.2 */
-      #screen-network.network-view .svg-wrapper .edge.informal{opacity:.9}
-      #screen-network.network-view .svg-wrapper .edge.hidden-edge{opacity:.5}
-      .mobile-list-panel{display:none;margin-top:0}
-    }
   
   /* Proposal A: Stubborn character visual markers */
   .stubborn-marker {
@@ -621,7 +608,6 @@
      v25 · 手机优先：一屏一页 → 线性推进
      看一页 → 进入决策 → 立刻看到结果 → 再点一下看网络结构 → 回到决策
      ═══════════════════════════════════════════════════════════════════ */
-  .net-toggle{display:none}
   #netCta{display:none}
   /* 开场页盖住顶栏 / HUD / 标签栏，避免从缝隙里透出来 */
   /* v29：开场是全屏 overlay，底下三块chrome必须彻底不渲染——
@@ -698,21 +684,6 @@
     .detail{overflow-wrap:break-word;min-width:0;max-width:100%}
     /* 英文标签（状态徽章/回冷提示）nowrap 过长时允许折行，不再撑破容器 */
     html[lang="en"] .detail .status,html[lang="en"] .detail .decay-tag{white-space:normal}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2){position:static!important;max-height:none!important;overflow:visible!important;order:2}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2) .svg-wrapper{height:300px!important}
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed .svg-wrapper,
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed #detailBox2,
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed > h2,
-    #screen-decision > div[data-decision-grid] > .panel:nth-child(2).net-collapsed > .small{display:none!important}
-    .net-toggle{
-      display:flex;align-items:center;justify-content:space-between;gap:8px;
-      width:100%;margin-top:10px;padding:11px 12px;border-radius:10px;
-      border:1px solid rgba(13,139,150,.35);background:rgba(13,139,150,.12);
-      color:#3ecfdc;font-size:13px;font-weight:700;text-align:left;
-    }
-    .net-collapsed .net-toggle{margin-top:0}
-    .net-toggle .chev{transition:transform .2s ease;font-size:15px}
-    .net-collapsed .net-toggle .chev{transform:rotate(-90deg)}
 
     /* v61：推进栏在所有阶段都贴着底部导航之上 */
     /* v116→v117：手机端把推进栏和标签栏做成一个连续的整体——同底色、去阴影去分界线。
@@ -735,7 +706,6 @@
 
     /* ── 网络页：v61 起由全局推进栏接管，旧 CTA 不再显示 ── */
     #netCta{display:none!important}
-    body[data-screen="network"] .app{padding-bottom:calc(var(--tabbar-h) + 84px + env(safe-area-inset-bottom,0px))}
 
     /* ── 结果弹窗：全屏，底部让给推进栏 ── */
     .modal{padding:0;align-items:stretch}
@@ -806,7 +776,6 @@
 
   <div class="tabs" id="tabsBar" style="display:none">
     <button class="btn active" data-screen="task">任务</button>
-    <button class="btn" data-screen="network">社会网络</button>
     <button class="btn" data-screen="decision">进入决策</button>
     <button class="btn" data-screen="log">回合日志</button>
     <button class="btn" id="endingTabBtn" style="display:none;background:#fffbf0;border-color:#e8c884;color:#9a6510;font-weight:600">📜 查看结局</button>
@@ -2223,91 +2192,105 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <section class="screen" id="screen-network">
-      <!-- v20: 移动端视图切换按钮 -->
-      <div class="mobile-view-toggle" id="mobileViewToggle">
-        <button class="mvt-btn active" id="mvtNetworkBtn" onclick="setMobileNetworkView('network')">&#127760; 网络视图</button>
-        <button class="mvt-btn" id="mvtListBtn" onclick="setMobileNetworkView('list')">&#9776; 列表视图</button>
-      </div>
-      <!-- v20: 移动端列表面板（默认隐藏，切换到列表视图时显示） -->
-      <div class="mobile-list-panel panel section" id="mobileListPanel">
-        <h2>人物列表</h2>
-        <div class="small muted">点击任意人物查看详情。选择后可切换到网络视图查看其关系网络。</div>
-        <div id="mobileListPeople" class="people-quicklist" style="max-height:none;margin-top:12px"></div>
-      </div>
-      <div class="layout">
-        <div class="panel section">
-          <h2>社会网络</h2>
-          <div class="small muted">点击节点查看信息，拖拽节点重新排列。正式关系是组织图上的汇报与协作；非正式关系是一起做事长出来的私交，合作越多线越粗，扩散时越省力。</div>
-          <div class="netview-bar" id="netViewBar" role="tablist" aria-label="网络视图">
-            <button class="nv-btn" data-view="all" role="tab" aria-selected="true">全部网络</button>
-            <button class="nv-btn" data-view="formal" role="tab" aria-selected="false">正式网络</button>
-            <button class="nv-btn" data-view="informal" role="tab" aria-selected="false">非正式网络</button>
-            <span class="nv-note" id="netViewNote"></span>
-          </div>
-          <div class="svg-wrapper" style="margin-top:10px">
-            <svg id="networkSvg"></svg>
-          </div>
-          <div class="legend" id="legendBox"></div>
-        </div>
-        <div class="sidebar">
-          <div class="panel section sticky">
-            <h2>人物信息</h2>
-            <div class="small muted">点击节点或下方列表查看详情。</div>
-            <div id="detailBox" class="detail"></div>
-            <h3 style="margin:16px 0 6px;font-size:15px">人物速览</h3>
-            <div class="small muted">共 13 人</div>
-            <div id="peopleQuickList" class="people-quicklist"></div>
-          </div>
-        </div>
+      <div class="panel section" style="margin-top:16px">
+        <h2>人物速览</h2>
+        <div class="small muted">单击聚焦，双击看完整介绍；立场与分数随回合更新。</div>
+        <div id="peopleQuickList" class="people-quicklist" style="max-height:none;margin-top:12px"></div>
       </div>
     </section>
-
-    <!-- v25 手机端：看完网络结构，一步进入决策 -->
-    <div id="netCta" role="region" aria-label="进入决策">
-      <button class="btn btn-primary" id="netToDecisionBtn">进入第 <span id="netCtaRound">1</span> 轮决策 →</button>
-    </div>
 
     <section class="screen" id="screen-decision">
-      <div data-decision-grid style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
-        <div class="panel section">
+      <!-- v163：决策页 = 一张大网络图（主舞台）+ 底部动作抽屉（移植 ESG v117-v131）。
+           桌面手机同一份 DOM、同一套交互；独立的「社会网络」页已删——决策页本身就是网络图。 -->
+      <div class="decision-grid" id="decisionGrid">
+        <div class="panel section" id="decisionStage">
+          <div class="stage-map" id="decisionMapSlot">
+            <div class="stage-tools">
+              <button type="button" class="stage-tool" id="mapHelpBtn" aria-expanded="false" aria-controls="mapHelp">? 读图</button>
+              <button type="button" class="stage-tool" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播</button>
+            </div>
+            <div class="netview-bar" id="netViewBar" role="tablist" aria-label="网络视图">
+              <button class="nv-btn" data-view="all" role="tab" aria-selected="true">全部网络</button>
+              <button class="nv-btn" data-view="formal" role="tab" aria-selected="false">正式网络</button>
+              <button class="nv-btn" data-view="informal" role="tab" aria-selected="false">非正式网络</button>
+              <span class="nv-note" id="netViewNote"></span>
+            </div>
+            <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
+            <div class="map-help" id="mapHelp" hidden>
+              <div class="mh-title">这张图怎么读</div>
+              <ul class="mh-list">
+                <li><span class="mh-halo"></span><span><b>高亮红圈</b>＝这次选中的目标。点一下选、再点一下取消；选满后要先点掉一个才能换人。</span></li>
+                <li><b class="mh-q">?</b><span>＝还没打探过：不知道他吃哪一套。节点上的<b>数字徽章</b>＝打探后看到的当前接受度。</span></li>
+                <li><b class="mh-snow">❄</b><span>＝还在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。名字右边的状态环颜色＝当前档位。</span></li>
+                <li><i class="mh-line solid"></i><span><b>实线</b>＝正式汇报 / 协作关系。</span></li>
+                <li><i class="mh-line dash"></i><span><b>橙色虚线</b>＝打探才发现的私交，合作越多线越粗、扩散越省力。</span></li>
+                <li><i class="mh-line spread"></i><span><b>绿色虚线</b>＝完全配合者正在向邻居扩散。</span></li>
+                <li><b class="mh-tap">⚡</b><span>＝扩散影响圈：处于圈内的人本轮抵抗力较低。</span></li>
+                <li><b class="mh-tap">🔒</b><span>＝此人藏着没有明说的目标——做一次一对一的「深度打探」才问得出来。</span></li>
+                <li><b class="mh-tap">ⓘ</b><span>点一下头像＝选人 / 聚焦；<b>双击</b>头像＝完整人物介绍。</span></li>
+              </ul>
+            </div>
+            <div class="legend stage-legend" id="legendBox"></div>
+            <div class="map-slot-hint">
+              <span>点「🎯 选动作」挑一张动作卡，再点图上的人选目标；双击头像看完整人物介绍。</span>
+            </div>
+          </div>
+        </div>
+        <aside class="action-rail panel section" id="actionRail" aria-hidden="true">
+          <div class="as-grab" id="asGrab" role="button" tabindex="0" aria-label="收起动作列表">
+            <span class="as-bar"></span>
+            <span class="as-glabel">本轮可选动作 · 点卡片选择</span>
+            <span class="as-gclose" id="asClose">✕</span>
+          </div>
+          <div class="rail-title">本轮可选动作</div>
           <div class="flow-steps" id="flowSteps">
             <span class="fs on" data-fs="1">① 选动作</span><span class="arrow">›</span>
             <span class="fs" data-fs="2">② 选目标</span><span class="arrow">›</span>
             <span class="fs" data-fs="3">执行</span>
           </div>
-          <h2>本轮可选动作</h2>
-          <div class="small muted">点一张动作卡，再点要推动的人。下面那条按钮会跟着你的进度变。</div>
           <div id="situationLine" style="margin-top:12px"></div>
+          <!-- v163：选中动作后的「怎么选人」提示放抽屉顶部，不塞进卡片（卡片高度才一致） -->
+          <div class="rail-guide" id="railGuide" hidden></div>
           <div id="actionList" class="cards" style="margin-top:14px"></div>
-        </div>
-        <div class="panel section">
-          <h2>决策时同步查看网络</h2>
-          <div class="small muted">高亮节点表示选择对象；浅光圈节点处于"扩散影响圈"内，本轮抵抗力较低。</div>
-          <div class="svg-wrapper" style="margin-top:12px">
-            <svg id="networkSvg2"></svg>
-          </div>
-          <div id="detailBox2" class="detail" style="margin-top:12px"></div>
-        </div>
-        <!-- v142d：隐形撑高器——吸顶的包含块是网格区域（行高=两栏较高的那个），
-             只开一个组时左栏可能比右栏矮，行高=右栏高度，吸顶行程=0，sticky 完全不生效
-             （面板跟着页面跑，看起来像"静止不动"）。这个 1px 隐形 item 占第 1 列，
-             由 JS 把行高撑到"右栏高+最深卡片的相对距离"，保证任意动作都有吸顶行程。 -->
-        <div id="gridSizer" aria-hidden="true" style="grid-column:1;width:1px;visibility:hidden;pointer-events:none"></div>
+        </aside>
       </div>
-  
+      <div class="as-backdrop" id="asBackdrop"></div>
     </section>
 
-    <!-- v61：全局推进栏——从第一回合到结算，所有推进都走这一条 -->
-    <!-- v62：去掉「预计影响」，栏里只留"这是第几回合、现在该做什么"，效果交给执行后的反馈 -->
+    <!-- v163：动作简介浮窗——点卡片上的「ⓘ 说明」弹出来，不选中动作，「选这个动作」才真的选 -->
+    <div class="act-info" id="actInfo" hidden>
+      <div class="act-info-card" role="dialog" aria-modal="true" aria-labelledby="actInfoTitle">
+        <div class="ai-top">
+          <b class="ai-title" id="actInfoTitle"></b>
+          <button type="button" class="ai-x" id="actInfoX" aria-label="关闭">✕</button>
+        </div>
+        <div class="ai-chips" id="actInfoChips"></div>
+        <div class="ai-desc" id="actInfoDesc"></div>
+        <div class="ai-btns">
+          <button type="button" class="btn" id="actInfoCancel">再看看</button>
+          <button type="button" class="btn btn-primary" id="actInfoPick">选这个动作</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- v163：双击头像 = 完整人物介绍（浮层） -->
+    <div class="full-profile" id="fullProfile" aria-hidden="true">
+      <div class="fp-card" role="dialog" aria-modal="true">
+        <button type="button" class="fp-close" id="fpClose" aria-label="关闭">✕</button>
+        <div id="fpBody"></div>
+      </div>
+    </div>
+
+    <!-- v163：推进栏——左边挑动作（开抽屉），右边确定，同一行 -->
     <div class="decision-footer" id="decisionFooter" role="region" aria-label="推进流程">
       <div class="decision-footer-inner">
         <div class="fb-status">
           <span class="hint-strip show" id="hintText">先选一个动作</span>
         </div>
-        <button class="btn btn-primary" id="runBtn">① 先选一个动作</button>
+        <div class="fb-actions">
+          <button type="button" class="btn fb-pick" id="actionSheetBtn" aria-label="选择动作" aria-expanded="false" aria-controls="actionRail">🎯 选动作</button>
+          <button class="btn btn-primary" id="runBtn">② 确定</button>
+        </div>
       </div>
     </div>
 
@@ -4010,7 +3993,7 @@ function renderTabs(){
   // v35：任务页只是开场导览，做完第一轮决策后就不再占底栏
   const taskTab = document.querySelector('#tabsBar [data-screen="task"]');
   if(taskTab) taskTab.style.display = (state.round>1 ? 'none' : '');
-  const order=['task','network','decision','log'];
+  const order=['task','decision','log'];
   document.querySelectorAll('#swipeHint .dot').forEach(d=>{
     d.classList.toggle('active', order[parseInt(d.dataset.i)]===state.currentScreen);
   });
@@ -4035,9 +4018,8 @@ function showScreen(name){
   try{ syncTabbarMetrics(); }catch(_){}
   if(name==='log') renderLogScreen();
   if(name==='ending') renderEndingScreen();
-  // v25：网络页 CTA 文案跟随回合数
-  const ctaRound = el('netCtaRound');
-  if(ctaRound) ctaRound.textContent = state.round;
+  // v163：离开决策页时收起动作抽屉，避免回来时盖着图
+  if(name!=='decision'){ try{ closeActionSheet(); }catch(_){} }
   // 滚动到顶部，避免转场景时滑出浮动条后面
   window.scrollTo({top:0,behavior:'instant'});
   /* v60：回到决策页时，让动作列表轻轻亮一下——视线自然落到"该从这里开始" */
@@ -4152,54 +4134,8 @@ function renderDetail(id, boxId){
   ${hiddenTiesSection}
   ${hiddenSection}
   ${softenInfo}`;
-  /* v143：决策页右栏（detailBox2）把整个人物介绍收成一条标题——头像+姓名+状态+箭头，
-     点击才展开全文（toggleProfile2），省下的纵向空间全部让给网络图。
-     网络页（detailBox）维持全文显示不变。 */
-  if(boxId==='detailBox2'){
-    const open=!!state.profileOpen;
-    const headAvatar = (id==='pm')
-      ? `<div style="width:30px;height:30px;border-radius:50%;background:#0d9488;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:bold;">你</div>`
-      : AVATARS[id]
-        ? `<img src="${AVATARS[id]}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid ${factionColor};flex-shrink:0" alt=""/>`
-        : `<div style="width:30px;height:30px;border-radius:50%;background:${factionColor};flex-shrink:0"></div>`;
-    box.innerHTML=`<div class="pf2-head${open?' open':''}" onclick="toggleProfile2()" role="button" title="点击展开人物介绍 / Click to expand profile">
-      ${headAvatar}
-      <strong style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</strong>
-      <span class="status s${p.status}" style="white-space:nowrap;padding:2px 8px;font-size:11px;flex-shrink:0"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span>
-      <span class="chev">▾</span>
-    </div>
-    <div class="pf2-body"${open?'':' hidden'}>${bodyHtml}</div>`;
-  } else {
-    box.innerHTML=bodyHtml;
-  }
-}
-
-/* v143：切换决策页人物介绍的收起/展开——展开后面板高度大变，
-   重判吸顶（可能从 no-stick 恢复吸顶），布局稳定后再校一次对齐 */
-function toggleProfile2(){
-  state.profileOpen=!state.profileOpen;
-  const box=document.getElementById('detailBox2'); if(!box) return;
-  const head=box.querySelector('.pf2-head'), body=box.querySelector('.pf2-body');
-  if(head) head.classList.toggle('open',!!state.profileOpen);
-  if(body) body.hidden=!state.profileOpen;
-  const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
-  if(panel) panel.classList.toggle('pf2-open',!!state.profileOpen);
-  fitDecisionSticky();
-  setTimeout(fixAlignResidual,350);
-}
-
-/* v136：点人物后，把当前页面的详情盒滚进视线（手机版详情在地图下方，不滚就像没反应） */
-function revealDetail(){
-  try{
-    const active=document.querySelector('.screen.active'); if(!active) return;
-    const boxId = active.id==='screen-decision' ? 'detailBox2' : 'detailBox';
-    const box=document.getElementById(boxId); if(!box) return;
-    const r=box.getBoundingClientRect();
-    const vh=window.innerHeight||0;
-    if(r.top<70 || r.bottom>vh-80){
-      box.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-  }catch(_){}
+  /* v163：所有详情盒（任务页 detailBox / 全屏介绍 fpBody）都是全文显示 */
+  box.innerHTML=bodyHtml;
 }
 
 /* =========================================================
@@ -4489,36 +4425,32 @@ function drawNetwork(svgId, forceView){
     nodeG.addEventListener('touchstart',(e)=>{ if(e.touches.length!==1) return; beginDrag(e.touches[0].clientX, e.touches[0].clientY); },{passive:true});
 
     nodeG.addEventListener('click',()=>{
-      /* v137：只有真拖拽（位移>10px）才吞掉 click；轻微手滑（5-10px）仍算点选——
-         手机上手指点按很容易超过旧的 5px 阈值，导致"点头像没反应" */
+      /* v137：只有真拖拽（位移>10px）才吞掉 click */
       if(state.draggedNode===id && state.draggedStarted && (state.draggedMoved||0)>10) return;
-      /* v148：决策页正在给动作选人时，点地图人物=直接选/取消目标——
-         与选人区按钮同一套逻辑（权限限制、讲师规则、最多人数全都生效），
-         同时保持 v144 的"点谁看谁介绍" */
+      /* v163（ESG v39 模型）：单击=选人/聚焦——决策页正在选人时等同点选人区；
+         完整介绍走双击（openFullProfile），单击不再弹介绍 */
       const _act=(state.selectedAction!=null&&state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
-      if(_act && _act.need>0 && id!=='pm'){
-        toggleTarget(id);
-        state.focusedNode=id;
-        state.profileOpen=true;
-        renderDetail(id,'detailBox');
-        renderDetail(id,'detailBox2');
-        fitDecisionSticky();   // 介绍展开改变面板高度，重判吸顶/地图尺寸
-        return;
+      if(_act && _act.need>0 && id!=='pm'){ toggleTarget(id); return; }
+      state.focusedNode=id;
+      focusPerson(id);
+    });
+    nodeG.addEventListener('dblclick',(e)=>{
+      /* v163：双击=完整人物介绍。两次 click 已经把目标选上又取消了，
+         这里补回来（ESG v39 同款补丁） */
+      e.preventDefault();
+      if((state.draggedMoved||0)>10) return;
+      if(id!=='pm' && state.selectedAction!=null && state.currentScreen==='decision'){
+        const _a=ACTIONS[state.selectedAction];
+        if(_a && _a.need>0 && !state.selectedTargets.includes(id)) toggleTarget(id);
       }
       state.focusedNode=id;
-      /* v144：人物介绍默认收起（v143），只换标题条上的名字等于"点了没反应"——
-         点人物的本意就是看介绍，这里直接帮他展开 */
-      state.profileOpen=true;
       focusPerson(id);
-      /* v136：点完人物，把他/她的介绍滚到视线里——尤其手机版，详情在地图下方，
-         不滚一下就像"点了没反应" */
-      revealDetail();
+      openFullProfile(id);
     });
     nodeG.addEventListener('keydown',(e)=>{
       if(e.key==='Enter' || e.key===' '){
         e.preventDefault();
         state.focusedNode=id;
-        state.profileOpen=true;
         focusPerson(id);
       }
     });
@@ -4716,16 +4648,11 @@ function renderActions(){
     // v42：点开一组就把其他组收起；点当前组则收起自己
     const toggleGroup = ()=>{
       const willOpen = state.groupOpen[group.key] !== true;
-      const tBefore = header.getBoundingClientRect().top;   // 点击前标题在屏幕上的位置
       ACTION_GROUPS.forEach(g=>{ state.groupOpen[g.key] = false; });
       state.groupOpen[group.key] = willOpen;
-      /* v155：分组开合只重建动作表（状态在 groupOpen 里，renderActions 全尊重），
-         跳过网络图/详情/顶栏——这些状态没变。意外退回全量 render()。 */
-      try{ renderActions(); updateRunButton(); fitDecisionSticky(); }catch(_){ render(); }
-      /* v80：展开时把标题摆到吸顶条下面（视线从这一组开头往下看）；
-         收起时页面会变短，标题会被顶跑，这里把它按回原来的位置。
-         v139：桌面吸顶时对齐基准换成"网络图顶部"——分组标题和网络图同高并排。 */
-      placeGroupHeader(group.key, willOpen ? (desktopAlignTop() ?? 96) : tBefore);
+      /* v163：分组开合只重建动作表与执行按钮（状态在 groupOpen 里），
+         意外退回全量 render()。不再做页面摆位——单图结构下抽屉即动作区。 */
+      try{ renderActions(); updateRunButton(); }catch(_){ render(); }
     };
     header.addEventListener('click', toggleGroup);
     header.addEventListener('keydown',(e)=>{
@@ -4737,8 +4664,7 @@ function renderActions(){
 
 function buildActionCard(a, idx){
     const card=document.createElement('div');
-    card.className='action'+(state.selectedAction===idx?' selected':'')
-      +((state.descOpen&&state.descOpen.has(a.id))?' desc-open':'');
+    card.className='action'+(state.selectedAction===idx?' selected':'');
     card.setAttribute('tabindex','0');
     card.dataset.i = String(idx);   // v78：选中后要靠它把卡片钉回原来的位置
     card.setAttribute('role','button');
@@ -4925,16 +4851,11 @@ function buildActionCard(a, idx){
     </div>`;
     card.addEventListener('click',(e)=>{
       if(e.target.classList.contains('target')) return;
-      /* v70：整张卡都算选中。
-         原来点「查看详细参数」「ⓘ 说明」只展开、不选中，学生以为要「先点开看看、再点才选上」，
-         白点两下。现在卡片上任何一处（除了人名）点下去都等于选它，说明区只是顺手摊开。 */
       if(isHardDisabled){ whyDisabled(a, wait, noTeacher); return; }
-      const isDesc = !!e.target.closest('.desc-toggle');
-      if(isDesc){
-        if(!state.descOpen) state.descOpen=new Set();
-        if(state.descOpen.has(a.id)) state.descOpen.delete(a.id); else state.descOpen.add(a.id);
-      }
-      chooseAction(idx, isDesc ? {noReveal:true} : null);
+      /* v163：「ⓘ 说明」弹出动作简介浮窗——只读介绍，不选中动作；
+         卡片其余任何一处点下去都等于选它（沿用 v70）。 */
+      if(e.target.closest('.desc-toggle')){ openActionInfo(idx); return; }
+      chooseAction(idx);
     });
     // v45：把展开状态记进 state，选目标人物时重渲染也不会被关掉
     const det=card.querySelector('.action-details');
@@ -4991,15 +4912,18 @@ function updateFlowBar(){
     return;
   }
   /* ③ 非决策页：按钮负责把人送回决策 */
-  if(scr==='task'){ btn.disabled=false; btn.textContent='先看社会网络 →'; say('第一步：认识这 12 个人，再决定先动谁'); return; }
-  if(scr==='network'){ btn.disabled=false; btn.textContent='进入决策 →'; say('看清人，再动手'); return; }
+  if(scr==='task'){ btn.disabled=false; btn.textContent='进入决策 →'; say('决策页就是那张网络图——点「🎯 选动作」开始这一回合'); return; }
   if(scr==='log'){ btn.disabled=false; btn.textContent='回到决策 →'; say('复盘完就继续'); return; }
   /* ④ 决策页：三步 */
   if(state.selectedAction===null){
-    btn.disabled=true; btn.textContent='① 先选一个动作'; setStep(1);
-    say('从上面挑一张动作卡，开始这一回合。'); return;
+    btn.disabled=true; btn.textContent='② 确定'; setStep(1);
+    say('点「🎯 选动作」挑一张动作卡，开始这一回合。');
+    const pb0=el('actionSheetBtn'); if(pb0) pb0.textContent='🎯 选动作';
+    return;
   }
   const a=ACTIONS[state.selectedAction];
+  const pickBtn=el('actionSheetBtn');
+  if(pickBtn) pickBtn.textContent='🎯 '+a.label;
   const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
   const credOk=state.credibility>=a.reqCred;
   // v20: 可信度不足时仍允许执行（强行模式），但显示警告
@@ -5030,6 +4954,119 @@ function updateFlowBar(){
 }
 /* 兼容旧调用点 */
 function updateRunButton(){ updateFlowBar(); }
+
+/* ═══ v163：动作抽屉 / 动作简介浮窗 / 全屏人物介绍 / 读图面板（移植 ESG v117-v131）═══ */
+function railIsPersistent(){ return false; }
+function railOpen(){ const r=el('actionRail'); return !!(r && r.classList.contains('open')); }
+function placeActionRail(){ /* v163：抽屉 fixed 在 body 层级，无需移动 */ }
+function syncFooterMetrics(){
+  const f=el('decisionFooter'); if(!f) return;
+  const h=Math.ceil(f.getBoundingClientRect().height)||56;
+  document.documentElement.style.setProperty('--footer-h',h+'px');
+}
+function observeFooter(){
+  const f=el('decisionFooter'); if(!f||!window.ResizeObserver) return;
+  new ResizeObserver(()=>{ syncFooterMetrics(); }).observe(f);
+}
+function syncStageSize(){
+  try{ drawNetwork('networkSvg2', state.netView||'all'); }catch(_){}
+}
+function openActionSheet(){
+  const rail=el('actionRail'), bd=el('asBackdrop'), btn=el('actionSheetBtn');
+  if(!rail) return;
+  try{ syncFooterMetrics(); }catch(_){}
+  rail.classList.add('open'); rail.setAttribute('aria-hidden','false');
+  if(bd) bd.classList.add('open');
+  if(btn){ btn.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+}
+function closeActionSheet(){
+  const rail=el('actionRail'), bd=el('asBackdrop'), btn=el('actionSheetBtn');
+  if(rail){ rail.classList.remove('open'); rail.setAttribute('aria-hidden','true'); }
+  if(bd) bd.classList.remove('open');
+  if(btn){ btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
+}
+function bindActionSheet(){
+  const btn=el('actionSheetBtn'), bd=el('asBackdrop'), grab=el('asGrab');
+  if(btn) btn.addEventListener('click',()=>{ railOpen()?closeActionSheet():openActionSheet(); });
+  if(bd) bd.addEventListener('click',closeActionSheet);
+  if(grab) grab.addEventListener('click',()=>closeActionSheet());
+}
+/* 动作简介浮窗：点卡片上的「ⓘ 说明」弹出——只读，不选中动作 */
+let _actInfoIdx=null;
+function openActionInfo(idx){
+  const a=ACTIONS[idx]; if(!a) return;
+  _actInfoIdx=idx;
+  const box=el('actInfo'); if(!box) return;
+  el('actInfoTitle').textContent=a.label;
+  el('actInfoChips').innerHTML=`<span class="chip">${a.type}</span><span class="chip">冷却${a.cooldown}轮</span><span class="chip">建议信誉${a.reqCred}</span><span class="chip">扰动${a.disrupt}</span>`;
+  el('actInfoDesc').textContent=a.desc||'';
+  box.hidden=false;
+}
+function closeActionInfo(){ const box=el('actInfo'); if(box) box.hidden=true; _actInfoIdx=null; }
+function bindActionInfo(){
+  const box=el('actInfo'); if(!box) return;
+  if(el('actInfoX')) el('actInfoX').addEventListener('click',closeActionInfo);
+  if(el('actInfoCancel')) el('actInfoCancel').addEventListener('click',closeActionInfo);
+  if(el('actInfoPick')) el('actInfoPick').addEventListener('click',()=>{ const idx=_actInfoIdx; closeActionInfo(); if(idx!=null) chooseAction(idx); });
+  box.addEventListener('click',(e)=>{ if(e.target===box) closeActionInfo(); });
+}
+/* 全屏人物介绍：双击头像弹出 */
+function openFullProfile(id){
+  const p=state.people[id]; if(!p) return;
+  state._fpNode=id;
+  renderDetail(id,'fpBody');
+  const fp=el('fullProfile'); if(!fp) return;
+  fp.classList.add('open'); fp.setAttribute('aria-hidden','false');
+}
+function closeFullProfile(){
+  const fp=el('fullProfile'); if(!fp) return;
+  fp.classList.remove('open'); fp.setAttribute('aria-hidden','true');
+  state._fpNode=null;
+}
+function bindFullProfile(){
+  const fp=el('fullProfile'); if(!fp) return;
+  if(el('fpClose')) el('fpClose').addEventListener('click',closeFullProfile);
+  fp.addEventListener('click',(e)=>{ if(e.target===fp) closeFullProfile(); });
+}
+function bindMapHelp(){
+  const btn=el('mapHelpBtn'), panel=el('mapHelp'), stage=el('decisionStage');
+  if(!btn||!panel) return;
+  btn.addEventListener('click',()=>{
+    const openNow=panel.hidden;
+    panel.hidden=!openNow;
+    btn.setAttribute('aria-expanded',openNow?'true':'false');
+    if(stage) stage.classList.toggle('help-open',openNow);
+  });
+}
+/* v163：一次性绑定 + 重播 + Esc */
+(function bindV163(){
+  bindActionSheet(); bindActionInfo(); bindFullProfile(); bindMapHelp();
+  observeFooter();
+  try{ syncFooterMetrics(); }catch(_){}
+  window.addEventListener('resize',()=>{ try{ syncStageSize(); }catch(_){} });
+  window.addEventListener('load',()=>{ try{ syncFooterMetrics(); syncStageSize(); }catch(_){} });
+  const rb=el('networkReplayBtn');
+  if(rb) rb.addEventListener('click',()=>{
+    const lc=state._lastCine;
+    if(!lc){ cheatToast('还没有可重播的动作——先执行一次动作。'); return; }
+    const a=ACTIONS.find(x=>x.id===lc.a); if(!a) return;
+    const ids=(lc.t||[]).filter(id=>state.people[id]);
+    const wasBusy=_cineBusy;
+    playActionCinematic(a, ids);
+    /* fx 网络过场约 6.4s（有快进按钮）；到点清浮层并解锁 */
+    setTimeout(()=>{
+      hideCinematic();
+      document.querySelectorAll('.fx-netcine').forEach(n=>n.remove());
+      if(!wasBusy) _cineBusy=false;
+    }, 6600);
+  });
+  document.addEventListener('keydown',(e)=>{
+    if(e.key!=='Escape') return;
+    closeActionInfo();
+    closeFullProfile();
+  });
+})();
+
 
 /* =========================================================
    弹窗 / 结局（v13 增强）
@@ -5881,33 +5918,15 @@ function chooseAction(idx, opts){
     ACTION_GROUPS.forEach(x=>{ state.groupOpen[x.key]=false; });
     state.groupOpen[g.key]=true;
   }
-  /* v78：render() 会把别的小组收起来，整页高度一变，视口里的内容就整体错位。
-     点「ⓘ 说明」是想读字（v70），这种时候只在 render 前后量一次卡片位置、把差值补回去，
-     页面一动不动；正常选动作则交给 focusSelectedCard 把它摆到视线中间（v79）。 */
-  const keepStill = !!(opts && opts.noReveal);   // 点「ⓘ 说明」：只想读字，页面不许动
-  if(keepStill) focusToken++;                     // 取消上一次点击还没跑完的摆位
-  const beforeCard=document.querySelector(`.action[data-i="${idx}"]`);
-  const anchorTop=beforeCard?beforeCard.getBoundingClientRect().top:null;
-  /* v155：选中动作只重建动作表/执行按钮/两张网络图（淡化高亮依赖 selectedAction）/
-     吸顶校准——顶栏、详情、快捷列表、图例、过线横幅全跳过，状态没变。
+  /* v163：单图结构——选中动作只重建动作表/执行按钮/网络图
+     （高亮与淡化依赖 selectedAction），不滚页面、不摆卡片。
      意外退回全量 render()。 */
   try{
     renderActions(); updateRunButton();
-    drawNetwork('networkSvg', state.netView||'all');
-    drawNetwork('networkSvg2','all');
-    fitDecisionSticky();
+    drawNetwork('networkSvg2', state.netView||'all');
   }catch(_){ render(); }
-  if(keepStill && anchorTop!==null){
-    const afterCard=document.querySelector(`.action[data-i="${idx}"]`);
-    if(afterCard){
-      const d=afterCard.getBoundingClientRect().top-anchorTop;
-      if(Math.abs(d)>1){
-        const cur=window.scrollY||window.pageYOffset||0;
-        try{ window.scrollTo(0, Math.max(0, cur+d)); }catch(_){ window.scrollBy(0, d); }
-      }
-    }
-  }
-  if(!keepStill) focusSelectedCard();
+  /* v163：选中动作后确保抽屉是开的——选人区在卡片里，抽屉关着没法选 */
+  try{ openActionSheet(); }catch(_){}
 }
 
 /* v67：不可用的动作被点到时，把卡在哪一步说出来。
@@ -5920,171 +5939,6 @@ function whyDisabled(a, wait, noTeacher){
   cheatToast(`⛔ 「${a.label}」现在用不了 —— ${why.length?why.join('；'):'条件不满足'}`);
 }
 
-/* v79：点了动作就把这张卡放到视线中间。
-   这一段前后试过三代：
-   v67 要求"整块选人区完整可见"——手机上一个动作展开后常比整屏还高，条件永远不成立，
-        于是每次都把选人区的顶推到吸顶条下面，页面从卡片头部一路滑到卡片底部；
-   v78 改成"只补看不见的那一段"——不再窜到底部，但落点仍是被动算出来的，
-        学生点完还是常看到半截卡片贴在屏幕边缘。
-   现在换成一个明确的目标：卡片落在吸顶条与推进栏之间那块可视区的正中间。
-   卡片比可视区还高时（手机上很常见）顶端对齐——标题和说明开头一定看得见，
-   再往下滑是学生自己的事。
-   说明区的展开有 0.22s 的高度动画，所以动画结束后再校一次位置。 */
-/* v80：点开一组之后，把这一组的标题摆到吸顶条下面，视线从这一组的开头往下看。
-   原来只调 render()：浏览器重建整张动作列表后找不到锚点，scrollY 基本不动，
-   可别的组一收起、整页变短，被点的那组标题就被顶到屏幕上方外面去了——
-   手机上看到的是这组最后一张卡，学生以为"展开后直接跳到了底部"。
-   只在这一组是"被展开"时摆位；点它自己收起时不抢镜头。 */
-let groupFocusToken=0;
-
-/* v142：残余对齐校正——前面对齐滚动结束后，量一次"卡片顶 vs 地图顶"的实际偏差，
-   若 >3px 先补滚一次；补滚后如果地图跟着动了（说明没吸住），立即撤回。
-   自校正，不受 sticky 实际吸附点与理论值之间神秘偏移（实测稳定差 10px）的影响。
-   v142b：补滚被页面底部 clamp（后面没有内容了，常见于矮视口+列表末尾的动作）时，
-   改为把吸顶面板整体下移 --panel-boost 补齐——sticky 的 top 本来就可以下沉，
-   面板在吸顶行程内跟着卡片走，对齐在物理上仍然成立。 */
-let panelTopBoost=0;   // v142b：当前右栏吸顶下沉量（px）
-/* v153：最近一次"对齐类操作"设定的滚动落点。 fixAlignResidual 的"最后一刀"
-   也遵守 focusSelectedCard 的"学生自己滑走了就别抢"原则——落点偏离 >40px
-   说明手在用户那边，不再把页面拽回去。 */
-const _lps={v:null};   // 包一层对象：暴露 reset 通道且不改调用点写法
-function setPanelTopBoost(v){
-  panelTopBoost=Math.max(0,Math.round(v));
-  const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
-  if(panel){
-    if(panelTopBoost>0) panel.style.setProperty('--panel-boost',panelTopBoost+'px');
-    else panel.style.removeProperty('--panel-boost');
-  }
-}
-function fixAlignResidual(sel){
-  try{
-    if(desktopAlignTop()===null){ setPanelTopBoost(0); return; }
-    /* v153：用户滑走了就别拽——最后一次落点偏离 >40px，本轮校正直接放弃 */
-    const cur0=window.scrollY||window.pageYOffset||0;
-    if(_lps.v!==null && Math.abs(cur0-_lps.v)>40) return;
-    const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
-    if(!panel) return;
-    /* v153：调用方可以点名要对齐的元素（如展开分组后对齐组标题），
-       默认才是"选中卡 → 打开中的组标题" */
-    const card=(sel && document.querySelector(sel)) || document.querySelector('#actionList .action.selected') || document.querySelector('#actionList .action-group.open .action-group-header');
-    const map=panel.querySelector('.svg-wrapper');
-    if(!card || !map) return;
-    /* v147：对齐基准=地图（社会网络图）上沿——选中动作卡与地图同高并排，
-       面板标题行不参与对齐；map.top 就是吸顶后地图的实际视口位置（含神秘偏移），直接量 */
-    let d=card.getBoundingClientRect().top - map.getBoundingClientRect().top;
-    if(Math.abs(d)<=3) return;
-    const mapBefore=map.getBoundingClientRect().top;
-    window.scrollBy(0, d);
-    _lps.v=cur0+d;   // v153：校正本身也产生新落点，保持守护判断一致
-    /* v142c：用 setTimeout 而非 rAF——后台/未绘制标签页里 rAF 会被冻结，校正永远不跑 */
-    setTimeout(()=>{
-      const d2=card.getBoundingClientRect().top - map.getBoundingClientRect().top;
-      if(Math.abs(d2)<=3) return;                       // 滚动已解决
-      const mapAfter=map.getBoundingClientRect().top;
-      if(Math.abs(mapAfter-mapBefore)>1){ window.scrollBy(0, -d); return; }   // 没吸住：撤销
-      /* 滚动被 clamp（页面到底）：吸顶面板下沉补齐 */
-      setPanelTopBoost(panelTopBoost + d2);
-    });
-  }catch(_){}
-}
-
-/* v139：桌面吸顶模式下，返回"社会网络图（地图）吸顶后的视口顶部"作为对齐基准——
-   用户明确（v147 例：选「制度→调整汇报关系」，是这张动作子卡的上沿与地图的上沿对齐，
-   不是与面板大标题对齐）：地图顶=基准，面板标题行在基准线上方，不参与。
-   关键：必须返回"吸顶后的位置"，而不是当前视口位置——未吸顶时地图随页面滚动，
-   拿它当前位置当基准，页面一滚两者就脱钩。
-   手机或右栏未吸顶（no-stick）时返回 null，走原有的居中等逻辑。 */
-function desktopAlignTop(){
-  try{
-    if(!window.matchMedia('(min-width:1100px)').matches) return null;
-    const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
-    if(!panel || panel.classList.contains('no-stick')) return null;
-    const map=panel.querySelector('.svg-wrapper');
-    if(!map) return null;
-    return 12 + panelTopBoost + map.offsetTop;
-  }catch(_){ return null; }
-}
-
-/* wantTop：想让这组的标题落在视口的哪个高度。
-   展开时传吸顶条的位置（96）——视线从这一组开头往下看；
-   收起时传它原来在屏幕上的位置——页面变短了，但标题别乱跑。 */
-function placeGroupHeader(key, wantTop){
-  const my=++groupFocusToken;
-  focusToken++;                 // 作废可能还在排队的卡片摆位
-  setPanelTopBoost(0);          // v142b：换组对齐从吸顶基准重新开始
-  const want=(typeof wantTop==='number')?wantTop:96;
-  const go=()=>{
-    if(my!==groupFocusToken) return;
-    const h=document.querySelector(`.action-group-header[data-gkey="${key}"]`);
-    if(!h) return;
-    const vh=window.innerHeight||document.documentElement.clientHeight||0;
-    const cur=window.scrollY||window.pageYOffset||0;
-    const r=h.getBoundingClientRect();
-    if(Math.abs(r.top-want)<=4) return;            // 已经在目标位置：不动
-    let target=cur+r.top-want;
-    const docH=Math.max(document.documentElement.scrollHeight||0, document.body.scrollHeight||0);
-    target=Math.max(0, Math.min(target, Math.max(0, docH-vh)));
-    window.scrollTo(0,target);
-    _lps.v=target;   // v153：记下落点，后续的残余校正以此判断是否用户滑走了
-  };
-  requestAnimationFrame(go);
-  setTimeout(go, 280);   // 组内卡片展开、文字换行会把高度定下来，再校一次
-  setTimeout(go, 600);   // v139：说明区 0.22s 展开动画结束后第三轮校正
-  /* v153：最后一刀对齐的是刚摆好的组标题（不是选中卡——否则展开分组 1 秒后
-     页面会从组标题跳回选中卡），并且它和重试轮一样遵守"用户滑走了就别抢" */
-  setTimeout(()=>fixAlignResidual(`.action-group-header[data-gkey="${key}"]`), 1000);
-}
-
-let focusToken=0;   // v79：每次摆位发一个号，后发的作废先发的
-function focusSelectedCard(){
-  const my=++focusToken;
-  groupFocusToken++;   // v80：点了卡片，就把可能还在排队的「组首摆位」作废
-  setPanelTopBoost(0); // v142b：新一次对齐从吸顶基准重新开始，下沉量由残余校正按需重算
-  let wanted=null;    // 上一次自己设定的落点
-  let tries=0;
-  /* 这里刻意不用平滑滚动。smooth 的动画时长由浏览器定，卡片高度又在展开后的
-     几十毫秒里还在变，两个变量叠在一起，落点就没法保证——之前"有时停在半截"就是这么来的。
-     直接对位：一帧之内卡片就在视线中间，落点算得准，也不会出现页面自己在滑的错觉。 */
-  const go=()=>{
-    if(my!==focusToken) return;   // 已经有更新的一次点击，这次作废
-    const card=document.querySelector('.action.selected');
-    if(!card) return;
-    const vh=window.innerHeight||document.documentElement.clientHeight||0;
-    const topPad=96, bottomPad=130;                       // 吸顶 HUD 与底部推进栏的高度
-    const avail=Math.max(220, vh-topPad-bottomPad);       // 真正能用来放卡片的高度
-    const cur=window.scrollY||window.pageYOffset||0;
-    // 学生自己滑走了就别抢：当前位置离上次设定的落点太远，说明手在他那边
-    if(wanted!==null && Math.abs(cur-wanted)>40) return;
-    const r=card.getBoundingClientRect();
-    let target;
-    /* v139：桌面吸顶时，把卡片对齐到网络图旁边——默认顶部与地图顶部同高并排；
-       卡片太长导致底部（选人区）伸到推进栏下面时，改为下移到选人区完整可见，
-       仍与地图大面积重叠。不再"视口居中"（居中会让动作高低不一，视觉上右栏像没跟着动） */
-    const alignTop=desktopAlignTop();
-    if(alignTop!==null){
-      const want=Math.max(96, Math.min(alignTop, vh-130-r.height));
-      target=cur+r.top-want;
-    }
-    else if(r.height>=avail-8) target=cur+r.top-topPad;                   // 比可视区高：顶端对齐
-    else                  target=cur+r.top-topPad-(avail-r.height)/2;     // 否则：可视区居中
-    const docH=Math.max(document.documentElement.scrollHeight||0, document.body.scrollHeight||0);
-    const maxY=Math.max(0, docH-vh);
-    target=Math.max(0, Math.min(target, maxY));
-    if(Math.abs(target-cur)<6){ wanted=target; _lps.v=target; return; }
-    wanted=target;
-    window.scrollTo(0,target);
-    _lps.v=target;   // v153：记录落点，+1000ms 的残余校正据此判断是否用户已滑走
-  };
-  requestAnimationFrame(go);
-  /* 卡片里的文字换行、说明区展开都会在几十毫秒内把高度定下来，
-     落点得跟着修正两次，否则手机上卡片顶会被吸顶条盖住一截。 */
-  /* v139：说明区展开 0.22s、选人区滑入 0.3s，高度会持续变——校正补两轮即可。
-     v148：从三轮减到两轮：v148 起选人不再整表重建，布局两次之后基本稳定，
-     多一轮只是白占主线程（悬停卡顿的观感有一半来自这 1 秒内的反复测量+滚动） */
-  const again=()=>{ go(); if(++tries<2) setTimeout(again, 300); };
-  setTimeout(again, 280);
-  setTimeout(fixAlignResidual, 1000);   // v141：布局彻底稳定后做最后一次残余校正
-}
 /* v148：选人后的手术式更新——只重建选中卡（buildActionCard 生成同构新元素原位替换），
    重画两张网络图（淡化/高亮态依赖 selectedTargets），刷新执行按钮与吸顶撑高。
    不再整表 render()：整表重建会让 14 张卡全部重排（按钮加 ✓/角色图标变宽→换行→
@@ -6095,11 +5949,9 @@ function focusSelectedCard(){
 function focusPerson(id){
   try{
     renderDetail(id,'detailBox');
-    renderDetail(id,'detailBox2');
+    if(state._fpNode) renderDetail(state._fpNode,'fpBody');
     renderPeopleQuickList();
-    drawNetwork('networkSvg', state.netView||'all');
-    drawNetwork('networkSvg2','all');
-    fitDecisionSticky();
+    drawNetwork('networkSvg2', state.netView||'all');
   }catch(_){ render(); }
 }
 function refreshTargetsUI(){
@@ -6112,11 +5964,9 @@ function refreshTargetsUI(){
       renderActions();   // 兜底：找不到卡片就退回全量重建
     }
     updateRunButton();
-    drawNetwork('networkSvg', state.netView||'all');
-    drawNetwork('networkSvg2','all');
+    drawNetwork('networkSvg2', state.netView||'all');
     renderDetail(state.focusedNode,'detailBox');
-    renderDetail(state.focusedNode,'detailBox2');
-    fitDecisionSticky();
+    if(state._fpNode) renderDetail(state._fpNode,'fpBody');
   }catch(_){ render(); }   // 任何意外都退回全量渲染，保证 UI 不卡在半更新状态
 }
 function toggleTarget(id){
@@ -6459,7 +6309,6 @@ function playActionCinematic(a, targetIds){
   if(cineDisabled()) return;
   const old = document.getElementById('cine');
   if(old) old.remove();
-  const ids = targetIds || [];
   const n = ids.length;
   const chips = ids.slice(0,6).map((id,i)=>{
     const p = state.people[id];
@@ -6711,6 +6560,7 @@ function runTurn(){
   /* v91：这里原来有一道「可信度 0 就不许动」的硬闸门，已撤掉。信誉只影响代价，不影响能不能做。 */
 
   // v51：先放节拍，再算账——过场结束才揭结果
+  try{ state._lastCine={a:a.id,t:state.selectedTargets.slice()}; }catch(_){}   // v163：供「↻ 重播」
   playActionCinematic(a, state.selectedTargets);
 
   // v41：预判输入框已移除，保留字段以兼容旧记录
@@ -7304,63 +7154,12 @@ function renderPeopleQuickList(){
       const pid = item.getAttribute('data-pid');
       state.focusedNode = pid;
       focusPerson(pid);
-      revealDetail();
     });
-  });
-}
-
-/* =========================================================
-   v20: 移动端网络/列表视图切换
-   ========================================================= */
-function setMobileNetworkView(mode){
-  const screen = document.getElementById('screen-network');
-  if(!screen) return;
-  screen.classList.remove('network-view','list-view');
-  screen.classList.add(mode === 'list' ? 'list-view' : 'network-view');
-  const netBtn = document.getElementById('mvtNetworkBtn');
-  const listBtn = document.getElementById('mvtListBtn');
-  if(netBtn) netBtn.classList.toggle('active', mode !== 'list');
-  if(listBtn) listBtn.classList.toggle('active', mode === 'list');
-  // 列表视图时渲染移动端列表
-  if(mode === 'list') renderMobileListPanel();
-}
-
-function renderMobileListPanel(){
-  const box = document.getElementById('mobileListPeople');
-  if(!box) return;
-  const order = Object.keys(state.people);
-  order.sort((a,b)=>{
-    const pa=state.people[a], pb=state.people[b];
-    if(pb.status!==pa.status) return pb.status-pa.status;
-    return pb.score-pa.score;
-  });
-  const focused = state.focusedNode;
-  const factionColors = {'总部':'#0d8b96','当地':'#7c6f5e','外部':'#6b7280'};
-  box.innerHTML = order.map(id=>{
-    const p = state.people[id];
-    const activeCls = (id===focused) ? ' active' : '';
-    const fc = factionColors[p.faction] || '#999';
-    const isStubborn = isKnownResistant(id);
-    const stubbornMarker = isStubborn ? '<span class="stubborn-marker" style="font-size:12px;margin-left:4px">🔒 阻力</span>' : '';
-    return `<div class="qp-item${activeCls}${isStubborn ? ' stubborn' : ''}" data-pid="${id}" title="${p.role||''}">
-      <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
-        <span class="qp-name" style="font-weight:600">${p.name}${stubbornMarker}</span>
-        <span style="font-size:11px;color:${fc}">${p.faction||''} · ${p.role||''}</span>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-        <span class="status s${p.status}" style="padding:2px 8px;font-size:11px">${STATUS_LABELS[p.status]}</span>
-        <span style="font-size:11px;color:var(--muted)">${p.score}分</span>
-      </div>
-    </div>`;
-  }).join('');
-  box.querySelectorAll('.qp-item').forEach(item=>{
-    item.addEventListener('click',()=>{
+    item.addEventListener('dblclick',()=>{
       const pid = item.getAttribute('data-pid');
       state.focusedNode = pid;
       focusPerson(pid);
-      revealDetail();
-      // 点击后切换到网络视图并高亮该节点
-      setMobileNetworkView('network');
+      openFullProfile(pid);
     });
   });
 }
@@ -7369,47 +7168,14 @@ function renderMobileListPanel(){
    全局渲染
    ========================================================= */
 function render(){
-  renderTop(); renderActions(); updateRunButton(); drawNetwork('networkSvg', state.netView||'all'); drawNetwork('networkSvg2','all'); renderLegend(); renderNetView();
+  renderTop(); renderActions(); updateRunButton();
+  drawNetwork('networkSvg2', state.netView||'all');
+  renderLegend(); renderNetView();
   try{ updatePassBanner(); }catch(_){}
   if(!state.focusedNode && Object.keys(state.people).length>0) state.focusedNode='pm';
-  renderDetail(state.focusedNode,'detailBox'); renderDetail(state.focusedNode,'detailBox2');
+  renderDetail(state.focusedNode,'detailBox');
   renderPeopleQuickList();
   if(state.currentScreen==='log') renderLogScreen();
-  fitDecisionSticky();
-}
-
-/* v137b：决策页右栏吸顶的自适应开关——右栏（标题+地图+人物介绍）整体高度
-   能放进视口（减 72px 余量）才吸顶，否则禁用，整栏随页面滚动。
-   内容高度会随语言/打探状态变化，所以在 render 里每次都校准（开销可忽略）。 */
-function fitDecisionSticky(){
-  try{
-    const panel=document.querySelector('#screen-decision > div[data-decision-grid] > .panel:nth-child(2)');
-    if(!panel) return;
-    const canStick=window.matchMedia('(min-width:1100px)').matches && panel.offsetHeight<=window.innerHeight-14;
-    panel.classList.toggle('no-stick', !canStick);
-    panel.classList.toggle('pf2-open', !!state.profileOpen);   // v143：人物介绍展开态同步（决定地图大小）
-    if(!canStick) setPanelTopBoost(0);   // v142b：不吸顶时下沉量无意义，清掉
-    /* v142d：撑高网格行，保证吸顶行程 ≥ 最深卡片相对右栏顶的距离——
-       否则只开一个组时行高不够，sticky 全程不生效（面板跟页面跑=用户看到的"静止不动"）。
-       依据：把卡片X对齐到吸顶地图旁需要 scrollY ≈ cardDocTop-对齐线，
-       吸顶能维持的区间长度 = 行高-面板高，所以行高 ≥ 面板高+最深卡片相对距离+余量。 */
-    const sizer=document.getElementById('gridSizer');
-    if(sizer){
-      if(!canStick){ sizer.style.height='0px'; }
-      else{
-        const pr=panel.getBoundingClientRect();
-        let maxRel=0;
-        const cands=document.querySelectorAll('#actionList .action, #actionList .action-group-header');
-        for(const c of cands){
-          const cr=c.getBoundingClientRect();
-          const rel=cr.top-pr.top;
-          if(rel>maxRel) maxRel=rel;
-        }
-        const need=panel.offsetHeight + maxRel + Math.round(window.innerHeight*0.15);
-        sizer.style.height=Math.max(0,need)+'px';
-      }
-    }
-  }catch(_){}
 }
 
 /* =========================================================
@@ -7497,7 +7263,6 @@ function syncTabbarMetrics(){
   document.documentElement.style.setProperty('--tabbar-h', Math.max(0, Math.round(h-sab))+'px');
 }
 window.addEventListener('resize', syncTabbarMetrics);
-window.addEventListener('resize', fitDecisionSticky);
 
 /* v144：删除 v140 的"悬停选人区人名→网络图节点高亮"特效——
    人物介绍收起后地图放大到 420-540px，每次 mouseover 都重绘整张大地图
@@ -7510,11 +7275,6 @@ window.addEventListener('load', ()=>{ syncTabbarMetrics(); setTimeout(syncTabbar
 function revealSimulationChrome(){
   // v61：进入模拟后，底部推进栏常驻
   document.body.classList.add('sim-active');
-  // v20: 初始化移动端网络视图
-  const netScreen = document.getElementById('screen-network');
-  if(netScreen && !netScreen.classList.contains('network-view') && !netScreen.classList.contains('list-view')){
-    netScreen.classList.add('network-view');
-  }
   const topbarActions = el('topbarActions');
   if(topbarActions) topbarActions.style.display = 'flex';
   const hudBar = el('hudBar');
@@ -7562,7 +7322,7 @@ document.querySelectorAll('#tabsBar [data-screen]').forEach(btn=>btn.addEventLis
 document.querySelectorAll('#netViewBar .nv-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     state.netView = btn.dataset.view || 'all';
-    drawNetwork('networkSvg', state.netView);
+    drawNetwork('networkSvg2', state.netView);
     renderLegend();
     renderNetView();
   });
@@ -7681,7 +7441,7 @@ el('startBtn').addEventListener('click',()=>{
 
 /* v17：startBtn2 = 从「任务回顾」进入社会网络 */
 if(el('startBtn2')){
-  el('startBtn2').addEventListener('click',()=>{ showScreen('network'); render(); });
+  el('startBtn2').addEventListener('click',()=>{ showScreen('decision'); render(); });
 }
 
 /* v17：本局导出状态标记（在绑定前声明） */
@@ -7714,8 +7474,7 @@ function primaryAdvance(){
     goNextRound(); return;
   }
   const scr=state.currentScreen;
-  if(scr==='task'){ showScreen('network'); render(); return; }
-  if(scr==='network'||scr==='log'){ showScreen('decision'); render(); return; }
+  if(scr==='task'||scr==='log'){ showScreen('decision'); render(); return; }
   runTurn();
 }
 el('runBtn').addEventListener('click',primaryAdvance);
@@ -7757,38 +7516,9 @@ if(el('nextDecisionBtn')){
   el('nextDecisionBtn').addEventListener('click', ()=>{
     closeModal();
     if(state.ended){ showScreen('ending'); return; }
-    showScreen('network'); render();
-  });
-}
-if(el('netToDecisionBtn')){
-  el('netToDecisionBtn').addEventListener('click', ()=>{
-    if(state.ended){ showScreen('ending'); return; }
     showScreen('decision'); render();
   });
 }
-/* v25：决策页网络图在手机上默认折叠，点一下展开 */
-(function bindDecisionNetToggle(){
-  const grid = document.querySelector('#screen-decision > div[data-decision-grid]');
-  if(!grid) return;
-  const panel = grid.querySelectorAll('.panel')[1];
-  if(!panel || panel.querySelector('.net-toggle')) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'net-toggle';
-  btn.innerHTML = '<span class="net-toggle-label">🌐 展开网络图（也可以直接在动作卡里点人名选对象）</span><span class="chev">⌄</span>';
-  const h2 = panel.querySelector('h2');
-  if(h2 && h2.parentNode) h2.parentNode.insertBefore(btn, h2.nextSibling);
-  else panel.insertBefore(btn, panel.firstChild);
-  btn.addEventListener('click', ()=>{
-    const collapsed = panel.classList.toggle('net-collapsed');
-    const label = btn.querySelector('.net-toggle-label');
-    if(label) label.textContent = collapsed
-      ? '🌐 展开网络图（也可以直接在动作卡里点人名选对象）'
-      : '🌐 收起网络图，专心看动作';
-  });
-  if(window.matchMedia('(max-width:820px)').matches) panel.classList.add('net-collapsed');
-})();
-
 /* v17：局终结算弹窗的专属按钮 — 避免误点「重新开始」 */
 if(el('finalViewLogBtn')){
   el('finalViewLogBtn').addEventListener('click', ()=>{ closeModal(); showScreen('log'); });
