@@ -228,6 +228,9 @@
     .node.faction-hq circle.bg{stroke-width:2.5;stroke:#0d8b96}
     .node.faction-local circle.bg{stroke-width:2.5;stroke:#2d8659}
     .node.faction-external circle.bg{stroke-width:2.5;stroke:#d97706}
+    /* v172：选中标识必须放在派系规则之后——原来写在前面，同特异性被派系描边整个覆盖，
+       选中的人看起来和没选一模一样（用户反馈"看不出谁选了谁没选"）。 */
+    .node.selected circle.bg{stroke:var(--primary);stroke-width:4.5;stroke-dasharray:none}
 
     .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
     .legend-item{display:inline-flex;align-items:center;gap:6px}
@@ -6443,6 +6446,10 @@ function refreshTargetsUI(){
         const cls=old.replace(/\s*(selected|faded)\s*/g,' ').trim()
           +(isFocused?' selected':'')+(isFaded?' faded':'');
         g.setAttribute('class',cls);
+        /* v172：头像亮度同步——原来只在 drawNetwork 全量重绘时设 opacity，
+           选人这种增量刷新不走重绘，选中的头像一直停在 0.18 的暗色，"看不出谁选了"。 */
+        const im=g.querySelector('image');
+        if(im) im.setAttribute('opacity', isFocused?'1':'0.18');
       });
       svg.querySelectorAll('line[data-edge]').forEach(l=>{
         const parts=l.getAttribute('data-edge').split('-');
@@ -6495,13 +6502,15 @@ function toggleTarget(id){
     }
   }
   state.targetHint='';
+  if(arr.length<tMax(a)) arr.push(id);
+  /* v172：选满了不许静默忽略——学生会觉得"点了没反应"。明确告诉他要先取消一个。 */
+  else { state.targetHint=`最多选 ${tMax(a)} 人——先点一下已选的人取消选择，才能换人。`; refreshTargetsUI(); return; }
   // v17: 表彰的误用预警
   if(a.id==='honor' && p.status===0){
-    if(!confirm(`⚠️ ${p.name} 尚未形成任何实际进展，公开表彰不仅会失当，还可能激起反感。确定仍然选择？`)) return;
+    if(!confirm(`⚠️ ${p.name} 尚未形成任何实际进展，公开表彰不仅会失当，还可能激起反感。确定仍然选择？`)) { arr.pop(); refreshTargetsUI(); return; }
   }
-  if(arr.length<tMax(a)) arr.push(id);
   /* v64：右侧「人物介绍」跟着你点的人走——选谁就看谁，不用再回网络图上找 */
-  state.focusedNode = id;
+  state.focusedNode=id;
   refreshTargetsUI();
   /* v157：选人完全不再触发自动对齐（v156 的"首次对齐"也去掉）——
      任何滚动都会在勾选过程中闪一下，用户反馈"闪来闪去难受"。
@@ -8099,7 +8108,9 @@ const TaskDeck=(function(){
     // 1) 任务：一句话定位
     ps.push({kind:'cover', icon:'🎯', eyebrow:'你的任务',
       h:'让新的治理方式<em>真正落地。</em>',
-      p:`在 <b>${TOTAL_RESOURCES} 个资源</b>内，让并购后的 <b>12 位关键人物</b>从"知道"走到"完全配合"。资源省、回合少、人心稳，才算做到。`});
+      /* v172：整句一个文本节点（去掉 <b>）——标签会把句子切成多个文本节点，
+         词典按整句/整模式存，切段后中段永远翻不出来（英文版漏中文的元凶）。 */
+      p:`在 ${TOTAL_RESOURCES} 个资源内，让并购后的 12 位关键人物从"知道"走到"完全配合"。资源省、回合少、人心稳，才算做到。`});
     // 2) 背景
     ps.push({kind:'text', icon:'🌍', eyebrow:'并购之后',
       h:'并购完成，<em>整合才开始。</em>',

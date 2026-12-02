@@ -733,5 +733,7 @@
  "（转化）、": "(Conversion),",
  "（资源）、": "(Resources),",
  "（系数）。过线之后每多走一回合，所有动作的效果都会打折（每回合 ×0.92，最低 ×0.55）——继续推转化率还能再高一点，但边际收益掉得很快：多推一个人要花的动作越来越多，烧掉的资源和涨起来的压力还会从系数里扣回去。用高压换来的转化会在系数里被扣回去，所以\"赢了但压力拉满\"的一局，总分通常不好看。": "(Multiplier). Every round past the line discounts all actions (×0.92 per round, floor ×0.55) — pushing conversion higher is still possible, but marginal returns decay fast: each extra person costs more actions, and the resources burned and pressure built are clawed back through the multiplier. Conversions bought with heavy pressure get discounted in the multiplier, so a \"win with maxed-out pressure\" usually scores ugly.",
- "执行后剩 ${a} · ${b}": "${a} left after · ${b}"
+ "执行后剩 ${a} · ${b}": "${a} left after · ${b}",
+ "在 ${a} 个资源内，让并购后的 12 位关键人物从\"知道\"走到\"完全配合\"。资源省、回合少、人心稳，才算做到。": "Within ${a} resources, move the 12 key people from \"aware\" to \"full commitment\". Winning means spending fewer resources, taking fewer rounds, and keeping morale steady.",
+ "他们不是一个一个单摆浮搁的，而是分三层：高层定方向，中层管落地，前线动手干。三层的人，说服的方法不一样。": "They are not twelve isolated individuals — they sit in three tiers: the top sets direction, the middle makes it land, and the frontline does the work. Each tier calls for a different approach."
 }
