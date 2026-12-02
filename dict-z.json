@@ -735,5 +735,22 @@
  "（系数）。过线之后每多走一回合，所有动作的效果都会打折（每回合 ×0.92，最低 ×0.55）——继续推转化率还能再高一点，但边际收益掉得很快：多推一个人要花的动作越来越多，烧掉的资源和涨起来的压力还会从系数里扣回去。用高压换来的转化会在系数里被扣回去，所以\"赢了但压力拉满\"的一局，总分通常不好看。": "(Multiplier). Every round past the line discounts all actions (×0.92 per round, floor ×0.55) — pushing conversion higher is still possible, but marginal returns decay fast: each extra person costs more actions, and the resources burned and pressure built are clawed back through the multiplier. Conversions bought with heavy pressure get discounted in the multiplier, so a \"win with maxed-out pressure\" usually scores ugly.",
  "执行后剩 ${a} · ${b}": "${a} left after · ${b}",
  "在 ${a} 个资源内，让并购后的 12 位关键人物从\"知道\"走到\"完全配合\"。资源省、回合少、人心稳，才算做到。": "Within ${a} resources, move the 12 key people from \"aware\" to \"full commitment\". Winning means spending fewer resources, taking fewer rounds, and keeping morale steady.",
- "他们不是一个一个单摆浮搁的，而是分三层：高层定方向，中层管落地，前线动手干。三层的人，说服的方法不一样。": "They are not twelve isolated individuals — they sit in three tiers: the top sets direction, the middle makes it land, and the frontline does the work. Each tier calls for a different approach."
+ "他们不是一个一个单摆浮搁的，而是分三层：高层定方向，中层管落地，前线动手干。三层的人，说服的方法不一样。": "They are not twelve isolated individuals — they sit in three tiers: the top sets direction, the middle makes it land, and the frontline does the work. Each tier calls for a different approach.",
+ "（右上角）＝还没打探过：不知道他吃哪一套；打探后同一位置变成": "(top-right) = not profiled yet: you don't know what works on him; after profiling, the same spot shows ",
+ "当前接受度": "current acceptance",
+ "。选了动作以后，": ". Once you pick an action, ",
+ "左下 ▲/▼": "the ▲/▼ at bottom-left ",
+ "＝他对这类动作是偏好还是抵触（打探过才显示）。": "= whether he likes or dislikes that action category (shown only after profiling).",
+ "人物底部三格": "the three cells under each person",
+ "＝三阶段进度：初步理解 → 有限认同 → 完全配合，亮几格走到哪。": "= three-stage progress: Initial Understanding → Limited Buy-in → Full Commitment — lit cells show how far along he is.",
+ "实线箭头": "solid arrow line",
+ "＝正式汇报关系，箭头指向下级（谁向谁汇报一目了然）。": "= formal reporting line; the arrow points at the direct report (who reports to whom, at a glance).",
+ "红色外圈": "red outer ring",
+ "正式汇报关系（箭头指向被管理者）": "formal reporting line (arrow points at the direct report)",
+ "「初步理解」的人每回合会自己冷掉，越冷掉得越快；进了「有限认同」就站得住，不再自然掉分。人物底部三格＝走到哪一阶段。": "People at \"Initial Understanding\" cool down on their own every round — the colder, the faster. Once they reach \"Limited Buy-in\" they hold steady and no longer decay. The three cells under each person show the current stage.",
+ "还没打探过：不知道他吃哪一套。": "not yet profiled: you don't know what works on him.",
+ "双击": "double-tap",
+ "橙色虚线": "orange dashed line",
+ "绿色虚线": "green dashed line",
+ "＝还在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。": "= still at \"Initial Understanding\": leave him alone and he slides back on his own every round; only \"Limited Buy-in\" holds steady."
 }

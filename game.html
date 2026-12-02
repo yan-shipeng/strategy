@@ -228,9 +228,13 @@
     .node.faction-hq circle.bg{stroke-width:2.5;stroke:#0d8b96}
     .node.faction-local circle.bg{stroke-width:2.5;stroke:#2d8659}
     .node.faction-external circle.bg{stroke-width:2.5;stroke:#d97706}
-    /* v172：选中标识必须放在派系规则之后——原来写在前面，同特异性被派系描边整个覆盖，
-       选中的人看起来和没选一模一样（用户反馈"看不出谁选了谁没选"）。 */
-    .node.selected circle.bg{stroke:var(--primary);stroke-width:4.5;stroke-dasharray:none}
+    /* v173：选中＝红色外圈（user 指定，原来用主题青色）；规则保持在派系规则之后 */
+    .node.selected circle.bg{stroke:#e5484d;stroke-width:4.5;stroke-dasharray:none}
+
+    /* v173：节点四角标识——右上 ?/接受度、左下 喜恶、底部三格阶段。
+       全部 pointer-events:none，不挡点选。 */
+    .nd-badge-bg,.nd-like-bg{pointer-events:none}
+    .nd-badge-txt,.nd-like{pointer-events:none;user-select:none}
 
     .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
     .legend-item{display:inline-flex;align-items:center;gap:6px}
@@ -2291,10 +2295,10 @@
             <div class="map-help" id="mapHelp" hidden>
               <div class="mh-title">这张图怎么读</div>
               <ul class="mh-list">
-                <li><span class="mh-halo"></span><span><b>高亮红圈</b>＝这次选中的目标。点一下选、再点一下取消；选满后要先点掉一个才能换人。</span></li>
-                <li><b class="mh-q">?</b><span>＝还没打探过：不知道他吃哪一套。节点上的<b>数字徽章</b>＝打探后看到的当前接受度。</span></li>
-                <li><b class="mh-snow">❄</b><span>＝还在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。名字右边的状态环颜色＝当前档位。</span></li>
-                <li><i class="mh-line solid"></i><span><b>实线</b>＝正式汇报 / 协作关系。</span></li>
+                <li><span class="mh-halo"></span><span><b>红色外圈</b>＝这次选中的目标。点一下选、再点一下取消；选满后要先点掉一个才能换人。</span></li>
+                <li><b class="mh-q">?</b><span>（右上角）＝还没打探过：不知道他吃哪一套；打探后同一位置变成<b>当前接受度</b>。选了动作以后，<b>左下 ▲/▼</b>＝他对这类动作是偏好还是抵触（打探过才显示）。</span></li>
+                <li><b class="mh-snow">❄</b><span>＝还在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。<b>人物底部三格</b>＝三阶段进度：初步理解 → 有限认同 → 完全配合，亮几格走到哪。</span></li>
+                <li><i class="mh-line solid"></i><span><b>实线箭头</b>＝正式汇报关系，箭头指向下级（谁向谁汇报一目了然）。</span></li>
                 <li><i class="mh-line dash"></i><span><b>橙色虚线</b>＝打探才发现的私交，合作越多线越粗、扩散越省力。</span></li>
                 <li><i class="mh-line spread"></i><span><b>绿色虚线</b>＝完全配合者正在向邻居扩散。</span></li>
                 <li><b class="mh-tap">⚡</b><span>＝扩散影响圈：处于圈内的人本轮抵抗力较低。</span></li>
@@ -2486,54 +2490,54 @@ const safeStorage = (function(){
 // 类型：示范/政治/对话/沟通/培训/试点/规则（v73：随段名一起换词——原「赋能/验证/制度」与段名撞车，
 //       改成「培训/试点/规则」；偏好键必须与动作类型一一对应）
 const PEOPLE={
-  ceo:{name:'总部CEO',role:'总部最高决策者',desc:'总部最高决策者，能提供公开背书，也决定这个项目的预算与时间表。',faction:'总部',score:18,status:0,x:40,y:30,ties:['pm','cfo'],hidden_ties:[],
+  ceo:{name:'总部CEO',role:'总部最高决策者',desc:'总部最高决策者，能提供公开背书，也决定这个项目的预算与时间表。',faction:'总部',ladder:0,score:18,status:0,x:40,y:30,ties:['pm','cfo'],hidden_ties:[],
     hidden_goal:'快速实现ROI，维持股价，避免重大失误',
     goals:[{t:'快速实现ROI，维持股价，避免重大失误',cat:'制度'},{t:'想在董事会上拿得出整合的公开进展',cat:'沟通'},{t:'先看到一个区域真正跑通的数据，再决定投入力度',cat:'验证'}],
     prefs:{'试点':0.25,'政治':0.20,'对话':-0.15,'沟通':-0.05}},
-  pm:{name:'你',role:'海外整合负责人',desc:'跨总部与当地组织协调推进，是整个变革的发起者。',score:100,status:4,x:140,y:75,ties:['ceo','region'],hidden_ties:[],
+  pm:{name:'你',role:'海外整合负责人',desc:'跨总部与当地组织协调推进，是整个变革的发起者。',ladder:0,score:100,status:4,x:140,y:75,ties:['ceo','region'],hidden_ties:[],
     hidden_goal:'在总部要求与当地合法性之间找到平衡',
     prefs:{}},
-  cfo:{name:'总部CFO',role:'总部资源把关人',desc:'总部资源把关人，掌管预算与财务口径。',faction:'总部',score:12,status:0,x:40,y:120,ties:['ceo'],hidden_ties:['region'],
+  cfo:{name:'总部CFO',role:'总部资源把关人',desc:'总部资源把关人，掌管预算与财务口径。',faction:'总部',ladder:0,score:12,status:0,x:40,y:120,ties:['ceo'],hidden_ties:['region'],
     hidden_goal:'控制成本，确保财务指标达成',
     goals:[{t:'控制成本，确保财务指标达成',cat:'制度'},{t:'任何新投入都要先有小范围试点的回报测算',cat:'验证'},{t:'希望团队先具备新流程的操作能力，别推倒重来',cat:'赋能'}],
     prefs:{'规则':0.25,'试点':0.15,'沟通':-0.20,'对话':-0.10}},
-  region:{name:'当地区域总经理',role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',score:16,status:0,x:240,y:30,ties:['pm','plant','ops'],hidden_ties:[],
+  region:{name:'当地区域总经理',role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',ladder:1,score:16,status:0,x:240,y:30,ties:['pm','plant','ops'],hidden_ties:[],
     hidden_goal:'维持当地团队稳定，保护既得利益',
     goals:[{t:'维持当地团队稳定，保护既得利益',cat:'沟通'},{t:'想先确认变革不耽误交付、不伤客户',cat:'验证'},{t:'借整合把区域的自主权写进正式章程',cat:'制度'}],
     prefs:{'对话':0.25,'培训':0.15,'规则':-0.15}},
-  plant:{name:'当地厂长',role:'生产运营部主管',desc:'生产运营部主管，管现场排产与执行节奏。',faction:'当地',score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
+  plant:{name:'当地厂长',role:'生产运营部主管',desc:'生产运营部主管，管现场排产与执行节奏。',faction:'当地',ladder:2,score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
     hidden_goal:'保护现场工艺和工人信任，避免生产中断',
     goals:[{t:'保护现场工艺和工人信任，避免生产中断',cat:'赋能'},{t:'先在小范围试跑成功，他才好跟工人交代',cat:'验证'},{t:'最烦上面只喊话不下场——想看到负责人亲自到一线',cat:'沟通'}],
     prefs:{'培训':0.25,'试点':0.20,'规则':-0.20}},
-  hr:{name:'当地HR总监',role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
+  hr:{name:'当地HR总监',role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',ladder:3,score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
     hidden_goal:'防止关键人才流失，维持组织稳定',
     goals:[{t:'防止关键人才流失，维持组织稳定',cat:'赋能'},{t:'整合的事要让大家先充分理解，别让谣言满天飞',cat:'沟通'},{t:'希望新考核和汇报线一次定清楚，别反复折腾',cat:'制度'}],
     prefs:{'对话':0.20,'培训':0.20,'沟通':0.15}},
-  sales:{name:'当地销售主管',role:'销售客户部主管',desc:'销售客户部主管，管客户关系，向运营主管汇报。',faction:'当地',score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
+  sales:{name:'当地销售主管',role:'销售客户部主管',desc:'销售客户部主管，管客户关系，向运营主管汇报。',faction:'当地',ladder:3,score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
     hidden_goal:'维持客户关系，保护销售团队独立性',
     goals:[{t:'维持客户关系，保护销售团队独立性',cat:'沟通'},{t:'最好有新的成功案例帮他稳住大客户',cat:'验证'},{t:'别让培训占用拜访客户的时间',cat:'赋能'}],
     prefs:{'沟通':0.20,'对话':0.15,'规则':-0.20}},
-  ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',score:8,status:0,x:240,y:120,ties:['region','hr','sales'],hidden_ties:[],
+  ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',ladder:2,score:8,status:0,x:240,y:120,ties:['region','hr','sales'],hidden_ties:[],
     hidden_goal:'保护现有流程权力，维持运营自主权',
     goals:[{t:'保护现有流程权力，维持运营自主权',cat:'制度'},{t:'先跑通一个小流程验证，再谈全面推广',cat:'验证'},{t:'希望跨部门的事有人坐下来跟他把话说透',cat:'沟通'}],
     prefs:{'试点':0.25,'培训':0.15,'规则':-0.15,'沟通':-0.10}},
-  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ties:['plant','union'],hidden_ties:[],
+  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ladder:3,ties:['plant'],hidden_ties:[],
     hidden_goal:'保护自己的权力和职位，维持老团队利益',
     goals:[{t:'保护自己的权力和职位，维持老团队利益',cat:'制度'},{t:'只信自己亲手试出来的数据',cat:'验证'},{t:'想先学会新工具新流程，别让他蒙头干',cat:'赋能'}],
     prefs:{'规则':-0.25,'对话':0.20,'培训':0.20}},
-  union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ties:['plant','engineer'],hidden_ties:['gov','hr'],
+  union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ladder:3,ties:['plant'],hidden_ties:['gov','hr'],
     hidden_goal:'防止裁员，保护薪酬和工作条件',
     goals:[{t:'防止裁员，保护薪酬和工作条件',cat:'制度'},{t:'工人的诉求必须有人认真听、公开回应',cat:'沟通'},{t:'希望工人先得到实实在在的培训，再谈改流程',cat:'赋能'}],
     prefs:{'规则':-0.25,'培训':0.25,'沟通':0.15}},
-  gov:{name:'当地骨干工人',role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['engineer'],hidden_ties:['union'],
+  gov:{name:'当地骨干工人',role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['plant'],hidden_ties:['union'],ladder:3,
     hidden_goal:'维护工人利益，确保工资和福利不下降，防止裁员',
     goals:[{t:'维护工人利益，确保工资和福利不下降，防止裁员',cat:'制度'},{t:'想先学会新技能，别到时候跟不上被边缘化',cat:'赋能'},{t:'眼见为实——先看身边人试点成了再跟',cat:'验证'}],
     prefs:{'培训':0.25,'对话':0.20,'规则':-0.25}},
-  customer:{name:'大客户销售',role:'销售客户部下属',desc:'销售客户部下属，对接大客户。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales','finance'],hidden_ties:['ceo'],
+  customer:{name:'大客户销售',role:'销售客户部下属',desc:'销售客户部下属，对接大客户。',faction:'当地',score:12,status:0,x:340,y:210,ladder:4,ties:['sales'],hidden_ties:['ceo'],
     hidden_goal:'维持客户满意度，确保订单稳定，保护销售团队的提成',
     goals:[{t:'维持客户满意度，确保订单稳定，保护销售团队的提成',cat:'沟通'},{t:'希望看到流程改变后交付更快更稳',cat:'验证'},{t:'别动他的提成规则——要动也得写成明文',cat:'制度'}],
     prefs:{'试点':0.25,'规则':0.15,'沟通':0.10}},
-  finance:{name:'当地数据分析师',role:'销售客户部下属',desc:'销售客户部下属，负责数据、成本与风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales','customer'],hidden_ties:['cfo'],
+  finance:{name:'当地数据分析师',role:'销售客户部下属',desc:'销售客户部下属，负责数据、成本与风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ladder:4,ties:['sales'],hidden_ties:['cfo'],
     hidden_goal:'确保财务安全，跟随强势方',
     goals:[{t:'确保财务安全，跟随强势方',cat:'沟通'},{t:'数据口径要先统一清楚，别两边报表对不上',cat:'制度'},{t:'想先拿到培训，学会新系统再上岗',cat:'赋能'}],
     prefs:{'规则':0.20,'政治':0.15,'沟通':-0.10}}
@@ -2725,25 +2729,29 @@ function isKnownResistant(id){ return isResistant(id) && knowsSecret(id); }
 /* v167(user)：每局开局随机 2 条「高层 ↔ 中/基层」台面下连线（照 ESG v106）。
    无方向；不打探出来（信息打探任一端）就不在图上显示，也不产生扩散加成。
    在固定的 hidden_ties 之上叠加，不替换。 */
+/* v173(user)：每局固定埋下 5 条台面下关系——2 条同级 + 3 条跨级，位置随机。
+   不打探不发挥作用：打探出任一端，这条线才在图上显形、推动才顺着它传。 */
 function rollSeedHidden(people){
   const out=[];
   const ids=Object.keys(people).filter(id=>id!=='pm' && !people[id].removed);
-  const TOP=['ceo','cfo','region'];
-  const hi=ids.filter(id=>TOP.includes(id));
-  const lo=ids.filter(id=>!TOP.includes(id));
+  const lvl=id=>(people[id]&&people[id].ladder!=null)?people[id].ladder:0;
   const linked=(a,b)=>{
     const pa=people[a],pb=people[b];
     return (pa.ties||[]).includes(b)||(pb.ties||[]).includes(a)
         || (pa.hidden_ties||[]).includes(b)||(pb.hidden_ties||[]).includes(a);
   };
-  let guard=0;
-  while(out.length<2 && guard++<80){
-    const a=hi[(Math.random()*hi.length)|0], b=lo[(Math.random()*lo.length)|0];
-    if(!a||!b||a===b) continue;
-    if(linked(a,b)) continue;
-    if(out.some(pr=>pairKey(pr.a,pr.b)===pairKey(a,b))) continue;
-    out.push({a,b});
+  const samePairs=[], crossPairs=[];
+  for(let i=0;i<ids.length;i++){
+    for(let j=i+1;j<ids.length;j++){
+      const a=ids[i], b=ids[j];
+      if(linked(a,b)) continue;
+      (lvl(a)===lvl(b)?samePairs:crossPairs).push([a,b]);
+    }
   }
+  /* Fisher–Yates 洗牌后各取固定数量：同级 2、跨级 3 */
+  const shuf=arr=>{ for(let i=arr.length-1;i>0;i--){ const k=(Math.random()*(i+1))|0; [arr[i],arr[k]]=[arr[k],arr[i]]; } return arr; };
+  shuf(samePairs).slice(0,2).forEach(([a,b])=>out.push({a,b}));
+  shuf(crossPairs).slice(0,3).forEach(([a,b])=>out.push({a,b}));
   return out;
 }
 /* v167：隐藏目标随机化（照 ESG v111）——每人 3 条目标池，每局开局抽 1 条写入 hidden_goal。
@@ -4572,6 +4580,58 @@ function renderDetail(id, boxId){
   box.innerHTML=bodyHtml;
 }
 
+/* v173（照 ESG v106）：正式线方向——按 ladder 职级定上下级 */
+function tieDir(a,b){
+  const la=(state.people[a]&&state.people[a].ladder!=null)?state.people[a].ladder:0;
+  const lb=(state.people[b]&&state.people[b].ladder!=null)?state.people[b].ladder:0;
+  return la<lb?'down':(la>lb?'up':'lat');
+}
+/* v173：节点四角标识同步——右上 ?/接受度、左下 喜恶、选中红圈、底部三格阶段。
+   drawNetwork 建元素时调一次，refreshTargetsUI 选人增量刷新也调，
+   所有标识只有这一个出口，不会出现"重绘有、增量没有"的不同步。 */
+function syncNodeDecor(g,id){
+  if(!g) return;
+  const p=state.people[id];
+  const isTargeted=(state.selectedTargets||[]).includes(id);
+  const isFocused=state.focusedNode===id||isTargeted;
+  const isFaded=state.selectedAction!==null && (state.selectedTargets||[]).length===0 && !isFocused;
+  const old=g.getAttribute('class')||'';
+  const cls=old.replace(/\s*(selected|faded)\s*/g,' ').trim()
+    +(isFocused?' selected':'')+(isFaded?' faded':'');
+  g.setAttribute('class',cls);
+  const im=g.querySelector('image');
+  if(im) im.setAttribute('opacity', isFocused?'1':'0.18');
+  if(!p||id==='pm') return;
+  /* 右上：没访谈过 = 灰色"?"；打探过 = 当前接受度 */
+  const rev=!!state.revealed[id];
+  const bbg=g.querySelector('.nd-badge-bg'), btx=g.querySelector('.nd-badge-txt');
+  if(bbg&&btx){
+    bbg.setAttribute('fill', rev?'#0d8b96':'#5a6a78');
+    btx.textContent=rev?String(Math.round(p.score)):'?';
+  }
+  /* 左下：访谈过且选了动作 → 对该动作类别的喜（▲）/恶（▼） */
+  const lk=g.querySelector('.nd-like'), lkBg=g.querySelector('.nd-like-bg');
+  if(lk){
+    let show=false, txt='○', col='#8a97a3';
+    const a=(state.selectedAction!=null)?ACTIONS[state.selectedAction]:null;
+    if(rev && a && a.type){
+      const m=(p.prefs&&p.prefs[actionCat(a.type)])||0;
+      if(m>=0.15){ show=true; txt='▲'; col='#2f9e5f'; }
+      else if(m<=-0.15){ show=true; txt='▼'; col='#d0453e'; }
+    }
+    lk.style.display=show?'':'none';
+    if(lkBg) lkBg.style.display=show?'':'none';
+    lk.setAttribute('fill',col);
+    lk.textContent=txt;
+  }
+  /* 底部三格：初步理解（≥s1）/ 有限认同（≥s3）/ 完全配合（≥s4） */
+  const cells=g.querySelectorAll('.nd-cell');
+  if(cells.length===3){
+    const lit=[p.status>=1, p.status>=3, p.status>=4];
+    const cols=['#2c5f99','#0d8b96','#2a6f28'];
+    cells.forEach((c,i)=>c.setAttribute('fill', lit[i]?cols[i]:'rgba(255,255,255,.14)'));
+  }
+}
 /* =========================================================
    网络图：增量重绘（v13）
    ========================================================= */
@@ -4579,6 +4639,10 @@ function drawNetwork(svgId, forceView){
   const svg = el(svgId);
   if(!svg) return;
   svg.innerHTML='';
+  /* v173（照 ESG v106）：正式线箭头 marker——指向职级低的一端（上级→下级） */
+  const _defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  _defs.innerHTML=`<marker id="arr-${svgId}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,.8 L9.2,5 L0,9.2 z" fill="rgba(255,255,255,.45)"/></marker>`;
+  svg.appendChild(_defs);
   /* v162：动态视野（移植 ESG v25/v126）——按容器宽高比与活人分布算 viewBox：
      横屏拉宽 X 向间距，竖屏调 Y 向缩放，人物和名字不再挤成一团 */
   const _narrow = (window.innerWidth < 821);
@@ -4648,7 +4712,23 @@ function drawNetwork(svgId, forceView){
       line.setAttribute('stroke-dasharray','5,5');
       line.style.opacity='0.55';
     } else {
+      /* v173（照 ESG v106）：正式线带方向——箭头指向下级（ladder 高的一端） */
+      const dir=tieDir(a,b);
       line.setAttribute('class','edge'+(hot?' hot':'')+(spread?' spread':''));
+      if(dir!=='lat'){
+        const senior = dir==='down' ? p : q;
+        const junior = dir==='down' ? q : p;
+        const AR=24;   // 让箭头露在节点圆圈外
+        const jx=XF(junior.x), jy=YF(junior.y), sx=XF(senior.x), sy=YF(senior.y);
+        const dx=jx-sx, dy=jy-sy, len=Math.hypot(dx,dy)||1;
+        line.setAttribute('x1',sx); line.setAttribute('y1',sy);
+        line.setAttribute('x2',jx-dx/len*AR); line.setAttribute('y2',jy-dy/len*AR);
+        line.setAttribute('marker-end',`url(#arr-${svgId})`);
+      } else {
+        /* 同级横向线（正常不会出现——正式关系只保留上下级）：虚线区分 */
+        line.setAttribute('stroke-dasharray','7,5');
+        line.style.opacity='0.6';
+      }
     }
     g.appendChild(line);
   }
@@ -4742,24 +4822,45 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(glyph);
     }
 
-    // Status indicator badge (bottom-right corner)
-    const statusColors=['#8a7a6e','#2c5f99','#0d8b96','#5e2db0','#2a6f28'];
-    const statusRing=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    statusRing.setAttribute('cx',XF(p.x)+17); statusRing.setAttribute('cy',YF(p.y)+17);
-    statusRing.setAttribute('r','8');
-    statusRing.setAttribute('fill',statusColors[p.status]);
-    statusRing.setAttribute('stroke','#fff'); statusRing.setAttribute('stroke-width','2');
-    statusRing.setAttribute('pointer-events','none');
-    statusRing.setAttribute('class','status-ring');
-    const statusGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
-    statusGlyph.setAttribute('x',XF(p.x)+17); statusGlyph.setAttribute('y',YF(p.y)+17);
-    statusGlyph.setAttribute('text-anchor','middle'); statusGlyph.setAttribute('dominant-baseline','central');
-    statusGlyph.setAttribute('font-size','9'); statusGlyph.setAttribute('font-weight','800');
-    statusGlyph.setAttribute('fill','#fff'); statusGlyph.setAttribute('pointer-events','none');
-    statusGlyph.setAttribute('class','status-glyph');
-    statusGlyph.textContent=GLYPHS[p.status];
-    nodeG.appendChild(statusRing);
-    nodeG.appendChild(statusGlyph);
+    /* v173：节点四角标识（元素在此创建，内容由 syncNodeDecor 填）——
+       右上 ?/接受度、左下 喜恶（选动作后）、底部三格阶段。
+       旧版右下「状态环+glyph」「右下接受度徽章」全部退役。 */
+    const _cx=XF(p.x), _cy=YF(p.y);
+    if(id!=='pm'){
+      const bbg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      bbg.setAttribute('class','nd-badge-bg');
+      bbg.setAttribute('cx',_cx+19); bbg.setAttribute('cy',_cy-19);
+      bbg.setAttribute('r','8.5');
+      bbg.setAttribute('stroke','#fff'); bbg.setAttribute('stroke-width','1.5');
+      const btx=document.createElementNS('http://www.w3.org/2000/svg','text');
+      btx.setAttribute('class','nd-badge-txt');
+      btx.setAttribute('x',_cx+19); btx.setAttribute('y',_cy-19);
+      btx.setAttribute('text-anchor','middle'); btx.setAttribute('dominant-baseline','central');
+      btx.setAttribute('font-size','9'); btx.setAttribute('font-weight','800');
+      btx.setAttribute('fill','#fff');
+      nodeG.appendChild(bbg); nodeG.appendChild(btx);
+      const lkBg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      lkBg.setAttribute('class','nd-like-bg');
+      lkBg.setAttribute('cx',_cx-19); lkBg.setAttribute('cy',_cy+19);
+      lkBg.setAttribute('r','7.5');
+      lkBg.setAttribute('fill','rgba(6,17,26,.85)');
+      lkBg.setAttribute('stroke','rgba(255,255,255,.35)'); lkBg.setAttribute('stroke-width','1');
+      const lk=document.createElementNS('http://www.w3.org/2000/svg','text');
+      lk.setAttribute('class','nd-like');
+      lk.setAttribute('x',_cx-19); lk.setAttribute('y',_cy+19);
+      lk.setAttribute('text-anchor','middle'); lk.setAttribute('dominant-baseline','central');
+      lk.setAttribute('font-size','10'); lk.setAttribute('font-weight','800');
+      lk.setAttribute('style','display:none');
+      nodeG.appendChild(lkBg); nodeG.appendChild(lk);
+      for(let k=0;k<3;k++){
+        const cell=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        cell.setAttribute('class','nd-cell');
+        cell.setAttribute('x',_cx-10.5+k*8); cell.setAttribute('y',_cy+21.5);
+        cell.setAttribute('width','6.5'); cell.setAttribute('height','4.5');
+        cell.setAttribute('rx','1.5');
+        nodeG.appendChild(cell);
+      }
+    }
 
     // Stubborn character indicator (top-left corner)
     const stubbornChars = ['union','ops','engineer'];
@@ -4780,25 +4881,7 @@ function drawNetwork(svgId, forceView){
       nodeG.appendChild(stubbornText);
     }
 
-    /* v134：打探过的人，节点右下挂一个小数字徽章 = 当前接受度 */
-    if(state.revealed[id] && id!=='pm'){
-      const badge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      badge.setAttribute('cx',XF(p.x)+20); badge.setAttribute('cy',YF(p.y)+20);
-      badge.setAttribute('r','8.5');
-      badge.setAttribute('class','revealed-badge');
-      badge.setAttribute('fill','#0d8b96');
-      badge.setAttribute('stroke','#fff'); badge.setAttribute('stroke-width','1.5');
-      badge.setAttribute('pointer-events','none');
-      const badgeTxt=document.createElementNS('http://www.w3.org/2000/svg','text');
-      badgeTxt.setAttribute('class','revealed-badge-txt');
-      badgeTxt.setAttribute('x',XF(p.x)+20); badgeTxt.setAttribute('y',YF(p.y)+20);
-      badgeTxt.setAttribute('text-anchor','middle'); badgeTxt.setAttribute('dominant-baseline','central');
-      badgeTxt.setAttribute('font-size','9'); badgeTxt.setAttribute('font-weight','800');
-      badgeTxt.setAttribute('fill','#fff'); badgeTxt.setAttribute('pointer-events','none');
-      badgeTxt.textContent=Math.round(p.score);
-      nodeG.appendChild(badge);
-      nodeG.appendChild(badgeTxt);
-    }
+    syncNodeDecor(nodeG,id);
 
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('class','label');
@@ -4891,30 +4974,32 @@ function updateNodePosition(svgId, personId){
 function renderLegend(){
   const box=el('legendBox'); if(!box) return;
   const view=state.netView||'all';
-  // v47：四档，并把「会不会掉分」直接写在图例上——这是学生最容易漏掉的一条
+  // v173：三阶段用「底部三格」同款样式做图例；并把「会不会掉分」直接写在图例上
+  const CELL_COLS=['#2c5f99','#0d8b96','#2a6f28'];
   const statusItems = [0,3,4].map(i=>{
     const inf=statusInfo(i);
     const mark = inf.decay<0
       ? '<span style="color:#e05068;font-weight:700">会掉分</span>'
       : '<span style="color:#5ab84a;font-weight:700">不掉分</span>';
+    const cells=[0,1,2].map(k=>
+      `<rect x="${-11+k*8}" y="6" width="6.5" height="4.5" rx="1.5" fill="${i>=[1,3,4][k]?CELL_COLS[k]:'rgba(255,255,255,.14)'}"></rect>`
+    ).join('');
     return `
     <div class="legend-item" title="${inf.what}">
       <svg class="legend-svg" viewBox="-12 -12 24 24" aria-hidden="true">
-        <g class="node s${i}">
-          <circle class="bg" cx="0" cy="0" r="10"></circle>
-          <text class="glyph" x="0" y="0" text-anchor="middle" dominant-baseline="central" style="font-size:12px;font-weight:800">${GLYPHS[i]}</text>
-        </g>
+        <circle cx="0" cy="0" r="9" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)" stroke-width="1.5"></circle>
+        ${cells}
       </svg>
       <span>${STATUS_LABELS[i]} · ${mark}</span>
     </div>`;
   }).join('')
   + `<div class="legend-item" style="grid-column:1/-1;margin-top:2px;opacity:.85">
-      <span style="font-size:11px;line-height:1.45">「初步理解」的人每回合会自己冷掉，越冷掉得越快；进了「有限认同」就站得住，不再自然掉分。</span>
+      <span style="font-size:11px;line-height:1.45">「初步理解」的人每回合会自己冷掉，越冷掉得越快；进了「有限认同」就站得住，不再自然掉分。人物底部三格＝走到哪一阶段。</span>
     </div>`;
 
   let edgeItems='';
   if(view!=='informal'){
-    edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="#7f93a3" stroke-width="1.6"/></svg><span>正式汇报 / 协作关系</span></div>`;
+    edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><defs><marker id="lg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,.8 L9.2,5 L0,9.2 z" fill="#7f93a3"/></marker></defs><line x1="2" y1="12" x2="19" y2="12" stroke="#7f93a3" stroke-width="1.6" marker-end="url(#lg-arr)"/></svg><span>正式汇报关系（箭头指向被管理者）</span></div>`;
   }
   if(view!=='formal'){
     edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="#e0a03a" stroke-width="1.4" stroke-dasharray="2 4"/></svg><span>私交（刚建立）</span></div>`;
@@ -6432,24 +6517,15 @@ function refreshTargetsUI(){
           : `⏱ ${a.weeks} 资源`;
       }
     }
-    /* 地图：节点圈（selected/faded）+ 连线 hot，增量改 class 不重建 SVG */
+    /* 地图：节点四角标识（选中圈/头像亮度/?·分数/喜恶/三格）+ 连线 hot，
+       全走 syncNodeDecor 增量同步，不重建 SVG */
     const svg=el('networkSvg2');
     if(svg){
       Object.keys(state.people).forEach(id=>{
         const p=state.people[id];
         const g=svg.querySelector(`g.node[data-id="${id}"]`);
         if(!g||!p||p.removed) return;
-        const isTargeted=state.selectedTargets.includes(id);
-        const isFocused=state.focusedNode===id||isTargeted;
-        const isFaded=state.selectedAction!==null && state.selectedTargets.length===0 && !isFocused;
-        const old=g.getAttribute('class')||'';
-        const cls=old.replace(/\s*(selected|faded)\s*/g,' ').trim()
-          +(isFocused?' selected':'')+(isFaded?' faded':'');
-        g.setAttribute('class',cls);
-        /* v172：头像亮度同步——原来只在 drawNetwork 全量重绘时设 opacity，
-           选人这种增量刷新不走重绘，选中的头像一直停在 0.18 的暗色，"看不出谁选了"。 */
-        const im=g.querySelector('image');
-        if(im) im.setAttribute('opacity', isFocused?'1':'0.18');
+        syncNodeDecor(g,id);
       });
       svg.querySelectorAll('line[data-edge]').forEach(l=>{
         const parts=l.getAttribute('data-edge').split('-');
