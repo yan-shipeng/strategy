@@ -382,19 +382,8 @@ function applyView(entry){
 
 function setupNetInput(entry){
   const { wrap, svg } = entry;
-  /* 滚轮缩放（以指针为锚） */
-  wrap.addEventListener('wheel', e => {
-    if(REDUCE) return;
-    e.preventDefault();
-    const r = wrap.getBoundingClientRect();
-    if(r.width < 2 || r.height < 2) return;   /* v162：隐藏容器（非当前屏）不缩放 */
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    const before = netUnmap(entry, mx, my);
-    entry.k = Math.min(2.6, Math.max(.6, entry.k * (e.deltaY < 0 ? 1.12 : 1/1.12)));
-    const after = netUnmap(entry, mx, my);
-    entry.tx += before[0] - after[0]; entry.ty += before[1] - after[1];
-    applyView(entry);
-  }, {passive:false});
+  /* v170（照 ESG）：地图视图固定——滚轮缩放/拖拽平移/惯性全部移除，
+     人物点位固定后视图也不允许漂移，点选才可靠。 */
   /* 拖拽平移 + 惯性 */
   /* v161 修复：pointerdown 不再立即 setPointerCapture——捕获会把后续
      mouseup/click 全部重定向到 wrap（一个 DIV），网络上点人物头像的 click
@@ -405,38 +394,9 @@ function setupNetInput(entry){
   const panStep = e => {
     const r = wrap.getBoundingClientRect();
     entry.ptr.x = e.clientX - r.left; entry.ptr.y = e.clientY - r.top; entry.ptr.inside = true;
-    if(!entry.panning) return;
-    const base = Math.min(r.width / VB.w, r.height / VB.h);
-    if(!isFinite(base) || base <= 0) return;   /* v162：隐藏容器防 ∞→NaN */
-    const dx = (e.clientX - entry.px) / (base * entry.k);
-    const dy = (e.clientY - entry.py) / (base * entry.k);
-    entry.tx -= dx; entry.ty -= dy;
-    entry.vx = -dx; entry.vy = -dy;
-    entry.moved += Math.abs(e.clientX - entry.px) + Math.abs(e.clientY - entry.py);
-    entry.px = e.clientX; entry.py = e.clientY;
-    if(!entry.captured && entry.moved > 4){ try{ wrap.setPointerCapture(e.pointerId); entry.captured = true; }catch(_){ } }
-    applyView(entry);
   };
-  wrap.addEventListener('pointerdown', e => {
-    if(e.target.closest('.net-toggle')) return;
-    entry.panning = true; entry.moved = 0; entry.captured = false;
-    entry.px = e.clientX; entry.py = e.clientY;
-    entry.vx = entry.vy = 0;
-    wrap.style.touchAction = 'none';    /* 仅本次手势拦截滚动，手势结束恢复 */
-  });
-  wrap.addEventListener('pointermove', panStep);
-  document.addEventListener('pointermove', e => { if(entry.panning && !entry.captured) panStep(e); }, {passive:true});
-  const endPan = () => {
-    if(!entry.panning) return;
-    entry.panning = false;
-    entry.captured = false;
-    wrap.style.touchAction = '';
-    if(entry.moved > 6) entry.inertia = true;   /* 惯性在帧循环里衰减 */
-  };
-  wrap.addEventListener('pointerup', endPan);
-  document.addEventListener('pointerup', endPan);
-  wrap.addEventListener('pointercancel', endPan);
-  wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; if(!entry.captured) endPan(); });
+  wrap.addEventListener('pointermove', panStep);   /* 仅保留 hover 定位 */
+  wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; });
 }
 
 /* 状态观察：状态变化 → 冲击波；新回合 → 脉冲；扩散圈 → 微脉冲 */
@@ -831,14 +791,6 @@ function netFrame(now){
     if(REDUCE) return;
     const P = (typeof state !== 'undefined') ? state.people : null;
     if(!P) return;
-
-    /* 惯性衰减 */
-    if(entry.inertia && !entry.panning){
-      entry.tx += entry.vx; entry.ty += entry.vy;
-      entry.vx *= .92; entry.vy *= .92;
-      if(Math.abs(entry.vx) + Math.abs(entry.vy) < .02) entry.inertia = false;
-      applyView(entry);
-    }
 
     netObserve(entry);
 
@@ -1301,22 +1253,13 @@ function setupEndingFx(){
       const sc = scoreBreakdown();
       const box = document.createElement('div');
       box.className = 'log-item fx-end-charts';
-      box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center">' +
-        '<div style="text-align:center"><canvas class="fx-gauge" width="' + Math.round(210*DPR) + '" height="' + Math.round(180*DPR) + '" style="width:210px;height:180px"></canvas>' +
-        '<div class="small muted" style="margin-top:4px">本局总积分 · 满分 100</div></div>' +
-        '<div style="text-align:center"><canvas class="fx-radar" width="' + Math.round(250*DPR) + '" height="' + Math.round(210*DPR) + '" style="width:250px;height:210px"></canvas></div>' +
-      '</div>';
+      /* v169：计分切成乘数制（转化/资源/组织系数）后，五维雷达没了对应维度——
+         删掉雷达，只留总积分表盘。 */
+      box.innerHTML = '<div style="text-align:center"><canvas class="fx-gauge" width="' + Math.round(210*DPR) + '" height="' + Math.round(180*DPR) + '" style="width:210px;height:180px"></canvas>' +
+        '<div class="small muted" style="margin-top:4px">本局总积分 · 满分 100<br>（转化 × 80 ＋ 资源 × 20）× 组织系数 ' + (sc.coef!=null?('×'+sc.coef.toFixed(2)):'') + '</div></div>';
       const anchor = body.querySelector('.panel.section') || body;
       anchor.appendChild(box);
-      const dims = [
-        { frac: sc.parts.outcome / 66, val: sc.parts.outcome, max: 66 },
-        { frac: sc.parts.efficiency / 8, val: sc.parts.efficiency, max: 8 },
-        { frac: sc.parts.pacing / 7, val: sc.parts.pacing, max: 7 },
-        { frac: sc.parts.org / 15, val: sc.parts.org, max: 15 },
-        { frac: sc.parts.milestone / 4, val: sc.parts.milestone, max: 4 }
-      ].map(d => ({ frac: Math.max(0, Math.min(1, isFinite(d.frac) ? d.frac : 0)), val: d.val, max: d.max }));
       requestAnimationFrame(() => {
-        drawRadar(box.querySelector('.fx-radar'), dims);
         drawGauge(box.querySelector('.fx-gauge'), sc.total, sc.grade);
         spawnConfetti();
       });

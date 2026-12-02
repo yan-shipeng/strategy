@@ -3513,8 +3513,6 @@ function initState(){
     passChoice:null,
     passFatigue:0,
     passFatigueRound:null,
-    draggedNode:null,
-    draggedStarted:false,     // 拖拽阈值
     softened:{},              // {personId: roundsRemaining}
     softenedOrigin:{},        // {personId: originId}   扩散路径可视化
     influencedSet:new Set(),
@@ -3564,22 +3562,8 @@ function clonePeople(){
   randomizePrefs(cloned);   // v169（照 ESG v109/v113）：非核心偏好每局抖动，防背答案
   // v167：每人从 3 条隐藏目标池抽 1 条（含「对症下药」类别）
   assignGoals(cloned);
-  // v17: 恢复用户拖拽过的节点坐标
-  try{
-    const saved = JSON.parse(safeStorage.getItem('co-v17-nodePos') || '{}');
-    Object.keys(saved).forEach(id=>{
-      if(cloned[id] && typeof saved[id].x==='number' && typeof saved[id].y==='number'){
-        cloned[id].x = saved[id].x;
-        cloned[id].y = saved[id].y;
-      }
-    });
-  }catch(_){}
+  /* v170（照 ESG）：点位固定为教学布局，不再恢复/保存用户拖拽坐标。 */
   return cloned;
-}
-function resetNodePositions(){
-  try{ safeStorage.removeItem('co-v17-nodePos'); }catch(_){}
-  state.people = clonePeople();
-  render();
 }
 function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
 function statusText(s){ return STATUS_LABELS[s]; }
@@ -4822,65 +4806,10 @@ function drawNetwork(svgId, forceView){
     text.textContent = p.name;
     nodeG.appendChild(text);
 
-    // 拖拽（带阈值）+ 触摸
-    const beginDrag=(clientX, clientY)=>{
-      state.draggedNode=id;
-      state.draggedStarted=false;
-      const startX=clientX, startY=clientY;
-      const startNodeX=p.x, startNodeY=p.y;
-      const threshold=5;
-      let maxD=0;   // v137：本次按下到松手的最大位移（区分真拖拽与手滑点选）
-      // 计算 SVG 视口坐标系到屏幕像素的比例（用于 viewBox 缩放补偿）
-      const rect=svg.getBoundingClientRect();
-      const vb=svg.viewBox.baseVal;
-      const sx=(vb&&rect.width?vb.width/rect.width:1)/(svg.__xsp||1);
-      const sy=(vb&&rect.height?vb.height/rect.height:1)/(svg.__ysp||1);
-      const onMove=(cx,cy)=>{
-        const dx=cx-startX, dy=cy-startY;
-        const dist=Math.hypot(dx,dy);
-        if(dist>maxD) maxD=dist;
-        if(!state.draggedStarted && dist<threshold) return;
-        state.draggedStarted=true;
-        svg.classList.add('grabbing');
-        p.x=startNodeX+dx*sx; p.y=startNodeY+dy*sy;
-        // 增量更新：只改此节点与其边
-        updateNodePosition(svgId, id);
-      };
-      const onUp=()=>{
-        svg.classList.remove('grabbing');
-        document.removeEventListener('mousemove',mm);
-        document.removeEventListener('mouseup',mu);
-        document.removeEventListener('touchmove',tm);
-        document.removeEventListener('touchend',tu);
-        // v17: 拖拽结束后持久化坐标
-        if(state.draggedStarted){
-          try{
-            const saved = JSON.parse(safeStorage.getItem('co-v17-nodePos') || '{}');
-            saved[id] = { x: p.x, y: p.y };
-            safeStorage.setItem('co-v17-nodePos', JSON.stringify(saved));
-          }catch(_){}
-        }
-        // v137：松手时记下总位移，click 里用它区分"真拖拽"和"带手滑的点选"
-        state.draggedMoved=maxD;
-        setTimeout(()=>{ state.draggedNode=null; state.draggedStarted=false; state.draggedMoved=0; }, 0);
-      };
-      const mm=(ev)=>onMove(ev.clientX, ev.clientY);
-      const mu=()=>onUp();
-      const tm=(ev)=>{ if(ev.touches[0]) onMove(ev.touches[0].clientX, ev.touches[0].clientY); };
-      const tu=()=>onUp();
-      document.addEventListener('mousemove',mm);
-      document.addEventListener('mouseup',mu);
-      document.addEventListener('touchmove',tm,{passive:false});
-      document.addEventListener('touchend',tu);
-    };
-    nodeG.addEventListener('mousedown',(e)=>{ e.preventDefault(); beginDrag(e.clientX, e.clientY); });
-    nodeG.addEventListener('touchstart',(e)=>{ if(e.touches.length!==1) return; beginDrag(e.touches[0].clientX, e.touches[0].clientY); },{passive:true});
-
     nodeG.addEventListener('click',()=>{
-      /* v137：只有真拖拽（位移>10px）才吞掉 click */
-      if(state.draggedNode===id && state.draggedStarted && (state.draggedMoved||0)>10) return;
       /* v163（ESG v39 模型）：单击=选人/聚焦——决策页正在选人时等同点选人区；
-         完整介绍走双击（openFullProfile），单击不再弹介绍 */
+         完整介绍走双击（openFullProfile），单击不再弹介绍。
+         v170：节点已固定（不可拖拽），click 不再需要做位移甄别 */
       const _act=(state.selectedAction!=null&&state.currentScreen==='decision')?ACTIONS[state.selectedAction]:null;
       if(_act && _act.need>0 && id!=='pm'){ toggleTarget(id); return; }
       state.focusedNode=id;
@@ -4890,7 +4819,6 @@ function drawNetwork(svgId, forceView){
       /* v163：双击=完整人物介绍。两次 click 已经把目标选上又取消了，
          这里补回来（ESG v39 同款补丁） */
       e.preventDefault();
-      if((state.draggedMoved||0)>10) return;
       if(id!=='pm' && state.selectedAction!=null && state.currentScreen==='decision'){
         const _a=ACTIONS[state.selectedAction];
         if(_a && _a.need>0 && !state.selectedTargets.includes(id)) toggleTarget(id);
@@ -9877,19 +9805,8 @@ function applyView(entry){
 
 function setupNetInput(entry){
   const { wrap, svg } = entry;
-  /* 滚轮缩放（以指针为锚） */
-  wrap.addEventListener('wheel', e => {
-    if(REDUCE) return;
-    e.preventDefault();
-    const r = wrap.getBoundingClientRect();
-    if(r.width < 2 || r.height < 2) return;   /* v162：隐藏容器（非当前屏）不缩放 */
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    const before = netUnmap(entry, mx, my);
-    entry.k = Math.min(2.6, Math.max(.6, entry.k * (e.deltaY < 0 ? 1.12 : 1/1.12)));
-    const after = netUnmap(entry, mx, my);
-    entry.tx += before[0] - after[0]; entry.ty += before[1] - after[1];
-    applyView(entry);
-  }, {passive:false});
+  /* v170（照 ESG）：地图视图固定——滚轮缩放/拖拽平移/惯性全部移除，
+     人物点位固定后视图也不允许漂移，点选才可靠。 */
   /* 拖拽平移 + 惯性 */
   /* v161 修复：pointerdown 不再立即 setPointerCapture——捕获会把后续
      mouseup/click 全部重定向到 wrap（一个 DIV），网络上点人物头像的 click
@@ -9900,38 +9817,9 @@ function setupNetInput(entry){
   const panStep = e => {
     const r = wrap.getBoundingClientRect();
     entry.ptr.x = e.clientX - r.left; entry.ptr.y = e.clientY - r.top; entry.ptr.inside = true;
-    if(!entry.panning) return;
-    const base = Math.min(r.width / VB.w, r.height / VB.h);
-    if(!isFinite(base) || base <= 0) return;   /* v162：隐藏容器防 ∞→NaN */
-    const dx = (e.clientX - entry.px) / (base * entry.k);
-    const dy = (e.clientY - entry.py) / (base * entry.k);
-    entry.tx -= dx; entry.ty -= dy;
-    entry.vx = -dx; entry.vy = -dy;
-    entry.moved += Math.abs(e.clientX - entry.px) + Math.abs(e.clientY - entry.py);
-    entry.px = e.clientX; entry.py = e.clientY;
-    if(!entry.captured && entry.moved > 4){ try{ wrap.setPointerCapture(e.pointerId); entry.captured = true; }catch(_){ } }
-    applyView(entry);
   };
-  wrap.addEventListener('pointerdown', e => {
-    if(e.target.closest('.net-toggle')) return;
-    entry.panning = true; entry.moved = 0; entry.captured = false;
-    entry.px = e.clientX; entry.py = e.clientY;
-    entry.vx = entry.vy = 0;
-    wrap.style.touchAction = 'none';    /* 仅本次手势拦截滚动，手势结束恢复 */
-  });
-  wrap.addEventListener('pointermove', panStep);
-  document.addEventListener('pointermove', e => { if(entry.panning && !entry.captured) panStep(e); }, {passive:true});
-  const endPan = () => {
-    if(!entry.panning) return;
-    entry.panning = false;
-    entry.captured = false;
-    wrap.style.touchAction = '';
-    if(entry.moved > 6) entry.inertia = true;   /* 惯性在帧循环里衰减 */
-  };
-  wrap.addEventListener('pointerup', endPan);
-  document.addEventListener('pointerup', endPan);
-  wrap.addEventListener('pointercancel', endPan);
-  wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; if(!entry.captured) endPan(); });
+  wrap.addEventListener('pointermove', panStep);   /* 仅保留 hover 定位 */
+  wrap.addEventListener('pointerleave', () => { entry.ptr.inside = false; entry.hover = null; });
 }
 
 /* 状态观察：状态变化 → 冲击波；新回合 → 脉冲；扩散圈 → 微脉冲 */
@@ -10326,14 +10214,6 @@ function netFrame(now){
     if(REDUCE) return;
     const P = (typeof state !== 'undefined') ? state.people : null;
     if(!P) return;
-
-    /* 惯性衰减 */
-    if(entry.inertia && !entry.panning){
-      entry.tx += entry.vx; entry.ty += entry.vy;
-      entry.vx *= .92; entry.vy *= .92;
-      if(Math.abs(entry.vx) + Math.abs(entry.vy) < .02) entry.inertia = false;
-      applyView(entry);
-    }
 
     netObserve(entry);
 
