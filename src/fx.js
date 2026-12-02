@@ -72,6 +72,11 @@ css.textContent = [
   /* 屏幕转场 */
   '.screen.active{animation:fxScreenIn .3s ease-out}',
   '@keyframes fxScreenIn{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}',
+  /* v117：决策页只用淡入。进场动画带 transform 时，这个 section 会成为 fixed 后代的包含块，
+     手机端动作抽屉（position:fixed）就被钉在 section 底部而不是视口底部——
+     收起后停在页面中间露出一截，展开后也贴不到屏幕下沿。去掉 transform 即可。 */
+  '#screen-decision.screen.active{animation-name:fxFadeInOnly}',
+  '@keyframes fxFadeInOnly{from{opacity:.35}to{opacity:1}}',
   /* KPI 数值弹跳与变色脉冲 */
   '.kpi .num.fx-pop{animation:fxPop .45s cubic-bezier(.2,1.6,.4,1)}',
   '@keyframes fxPop{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}',
@@ -111,11 +116,8 @@ css.textContent = [
   '@keyframes fxWipe{from{transform:scale(.04);opacity:1}to{transform:scale(3);opacity:0}}',
   /* 卡片 3D 倾斜 */
   '.fx-tilt{transition:transform .18s ease-out;will-change:transform}',
-  /* 网络图节点呼吸/漂浮 */
-  '.svg-wrapper .node{transform-box:fill-box;transform-origin:center;animation:fxDrift 7s ease-in-out infinite}',
-  '.svg-wrapper .node:nth-of-type(2n){animation-duration:8.4s;animation-delay:-2s}',
-  '.svg-wrapper .node:nth-of-type(3n){animation-duration:6.2s;animation-delay:-4s}',
-  '@keyframes fxDrift{0%,100%{transform:translate(0,0)}30%{transform:translate(1.3px,-1.8px)}65%{transform:translate(-1.5px,1.2px)}}',
+  /* 网络图节点呼吸/漂浮 —— v107 移除：亚像素位移让头像/名字一直发虚，
+     网络图以读得清为先，不要这层特效 */
   /* 网络图光晕层 */
   'canvas.fx-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}',
   /* 拖拽平移期间由 JS 动态设置 touch-action:none，平时不拦手机滚动 */
@@ -125,7 +127,12 @@ css.textContent = [
   /* 决策页极光宿主 */
   '#screen-decision{position:relative}',
   'canvas.fx-aurora{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}',
-  '#screen-decision > *:not(canvas.fx-aurora){position:relative;z-index:1;background:rgba(6,17,26,.52)}',
+  /* v117：这条是给「极光背景」铺底的——决策页所有子块都抬到 z-index:1 并压一层半透明底色。
+     但它顺手把所有直接子元素的 position 改成了 relative，v116 新加的底部抽屉
+     #actionSheet（position:fixed;inset:0）被它顶掉，变成一个高度 0 的普通 div：
+     遮罩没有高度（点空白关不掉）、面板挂在页面流末尾（手机上露出一条「本轮可选动作」的残条，
+     桌面端选完动作抽屉也不滑走，一直挡着网络图）。这里把抽屉排除掉。 */
+  '#screen-decision > *:not(canvas.fx-aurora):not(.action-sheet):not(.as-backdrop){position:relative;z-index:1;background:rgba(6,17,26,.52)}',
   /* 战局回放 */
   '.fx-replay{margin-bottom:14px}',
   '.fx-replay-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}',
@@ -142,26 +149,33 @@ css.textContent = [
   '.fx-netcine-action{font-size:20px;font-weight:800;color:#eaf6ef}',
   /* v128：相位提示改到屏幕中央大字弹出——遮住图是有意的：这一刻要的是强调 */
   '.fx-netcine-notes{position:absolute;top:calc(50% - 96px);left:0;right:0;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:none}',
+  '.fx-netcine-legend{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:22px;justify-content:center;align-items:center;font-size:12px;letter-spacing:.5px;color:rgba(196,222,232,.8);pointer-events:none}',
+  '.fx-netcine-legend span{display:inline-flex;align-items:center;gap:7px}',
+  '.fx-netcine-legend i{display:inline-block;width:22px;height:3px;border-radius:2px}',
+  '.fx-netcine-legend .lg-up i{background:#6ee2a5;height:3px}',
+  '.fx-netcine-legend .lg-down i{background:#e86060;height:3px}',
+  '.fx-netcine-legend .lg-tier{color:rgba(196,222,232,.62)}',
+  '.fx-netcine-legend .lg-tier b{display:inline-block;width:22px;height:6px;border-radius:3px;background:#6ee2a5;margin-right:2px}',
+  '@media (max-width:768px){.fx-end-charts > div{grid-template-columns:1fr!important}.fx-end-charts canvas{max-width:100%}}',
   '.fx-netcine-notes span{font-size:14px;font-weight:800;letter-spacing:4px;opacity:0;animation:fxNoteIn .45s forwards}',
-  '.fx-n-direct{color:#8ef0a8}',
-  '.fx-n-spread{color:#a6f4ff}',
+  /* v59：相位标签不再借用金/绿表示档位——直接推动用暖白，间接用绿，冷却用灰 */
+  '.fx-n-direct{color:#eaf6ef}',
+  '.fx-n-spread{color:#8ef0a8}',
   '.fx-n-decay{color:#9ab4c2}',
   '.fx-netcine-line{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;text-align:center;'+'font-size:clamp(26px,4.6vw,44px);font-weight:900;letter-spacing:5px;line-height:1.3;color:#ffffff;white-space:normal;pointer-events:none;'+'text-shadow:0 0 24px rgba(120,235,175,.8),0 0 52px rgba(120,235,175,.4),0 3px 4px rgba(0,0,0,.85);opacity:0}',
   '.fx-netcine-line.on{animation:fxBigIn .5s cubic-bezier(.2,1.4,.4,1) forwards}',
-  '.fx-netcine-line.fx-n-direct{color:#ffe9a8;text-shadow:0 0 26px rgba(255,217,102,.85),0 0 56px rgba(255,217,102,.45),0 3px 4px rgba(0,0,0,.85)}',
+  '.fx-netcine-line.fx-n-direct{color:#ffffff;text-shadow:0 0 26px rgba(120,235,175,.85),0 0 56px rgba(120,235,175,.45),0 3px 4px rgba(0,0,0,.85)}',
   '.fx-netcine-line.fx-n-spread{color:#a9f2cf;text-shadow:0 0 24px rgba(111,216,160,.8),0 0 52px rgba(111,216,160,.4),0 3px 4px rgba(0,0,0,.85)}',
   '.fx-netcine-line.fx-n-decay{color:#b9cdd8;text-shadow:0 0 20px rgba(143,178,194,.65),0 3px 4px rgba(0,0,0,.85)}',
-  '.fx-n-direct{color:#ffd966;font-weight:800}',
+  '.fx-n-direct{color:#eaf6ef;font-weight:800}',
   '.fx-n-spread{color:#6fd8a0}',
   '.fx-n-decay{color:#8fb2c2}',
   '.fx-netcine-skip{position:absolute;top:14px;right:14px;z-index:2600;padding:6px 13px;border-radius:999px;pointer-events:auto;'+'border:1px solid rgba(143,178,194,.35);background:rgba(10,24,33,.55);color:#cfe3ec;font:600 12px inherit;'+'cursor:pointer;letter-spacing:1px;opacity:.55;transition:all .2s ease}',
   '.fx-netcine-skip:hover,.fx-netcine-skip:focus-visible{border-color:rgba(166,244,255,.8);color:#fff;background:rgba(13,139,150,.45);opacity:1}',
   '@keyframes fxNoteIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
   '@keyframes fxBigIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}',
-  /* v133：手机端结局图表改单列堆叠——原来固定两列 210+250px 超出屏幕，雷达图被挤出视口 */
-  '@media (max-width:768px){.fx-end-charts > div{grid-template-columns:1fr!important}.fx-end-charts canvas{max-width:100%}}',
   /* 减少动态：全停 */
-  '@media (prefers-reduced-motion: reduce){.screen.active,.kpi .num.fx-pop,.fx-glass,.fx-holo,.svg-wrapper .node,.fx-ms,.fx-wipe i{animation:none!important}}'
+  '@media (prefers-reduced-motion: reduce){.screen.active,.kpi .num.fx-pop,.fx-glass,.fx-holo,.fx-ms,.fx-wipe i{animation:none!important}}'
 ].join('\n');
 document.head.appendChild(css);
 
@@ -294,8 +308,25 @@ function makeAurora(host, opts){
 const VB = { x:-60, y:-50, w:500, h:450 };
 const nets = new Map();   /* svgId -> entry */
 
+/* v25：viewBox 改为按人物分布动态收紧后，光晕层必须跟着实际 viewBox 走 */
+function readVB(entry){
+  try{
+    const b=entry.svg.viewBox.baseVal;
+    if(!b || b.width<=0) return;
+    /* v162：applyView 自己写回的 viewBox 不能再当新基准（否则每帧叠加漂移）。
+       只有与上次写入不同的 viewBox 才算外部（drawNetwork 重绘）重置——
+       此时清掉平移/缩放，让视野回到新布局。 */
+    const a=entry._applied;
+    if(a && Math.abs(a.x-b.x)<.01 && Math.abs(a.y-b.y)<.01 && Math.abs(a.w-b.w)<.01 && Math.abs(a.h-b.h)<.01) return;
+    entry.base={x:b.x,y:b.y,w:b.width,h:b.height};
+    entry.vb=entry.base;
+    entry.tx=entry.ty=entry.vx=entry.vy=0; entry.k=1; entry.inertia=false;
+  }catch(_){}
+}
+function evb(entry){ return entry.vb || VB; }
+
 function netEntry(svgId){
-  if(nets.has(svgId)) return nets.get(svgId);
+  if(nets.has(svgId)){ const e0=nets.get(svgId); readVB(e0); return e0; }
   const svg = elx(svgId);
   if(!svg) return null;
   const wrap = svg.closest('.svg-wrapper') || svg.parentElement;
@@ -309,11 +340,13 @@ function netEntry(svgId){
     k:1, tx:0, ty:0, vx:0, vy:0,       /* 缩放/平移（viewBox 单位） */
     panning:false, moved:0, px:0, py:0,
     ptr:{x:-999, y:-999, inside:false},
-    offsets:{},                        /* 斥力视觉偏移 */
+    vb:null,
+    offsets:{},                        /* v112：指针斥力已移除，保留字段兼容 */
     pulses:[], waves:[], seeds:{}, floats:[],
     hover:null, lastStatus:{}, lastHist:0, lastSoft:{},
     hasPulse:false, hasWave:false
   };
+  readVB(entry);
   setupNetInput(entry);
   nets.set(svgId, entry);
   addTask(netFrame);
@@ -322,20 +355,29 @@ function netEntry(svgId){
 
 /* 图坐标 → 屏幕坐标（含缩放平移） */
 function netMap(entry, gx, gy){
+  const v = evb(entry);
+  if(typeof window!=='undefined' && window.__netX) gx=window.__netX(gx);   /* v162：横向拉伸与 drawNetwork 同一变换 */
+  if(typeof window!=='undefined' && window.__netY) gy=window.__netY(gy);   /* v26：窄屏纵向拉伸，与 drawNetwork 同一变换 */
+  /* 注：netUnmap 目前无调用方（缩放/拖拽已删），hover 判定全走 netMap 正变换，保持一致即可 */
   const r = entry.wrap.getBoundingClientRect();
-  const bw = Math.min(r.width / VB.w, r.height / VB.h);
-  const cx = (r.width - VB.w * bw) / 2, cy = (r.height - VB.h * bw) / 2;
-  return [ cx + (gx - VB.x - entry.tx) * bw * entry.k,
-           cy + (gy - VB.y - entry.ty) * bw * entry.k ];
+  const bw = Math.min(r.width / v.w, r.height / v.h);
+  const cx = (r.width - v.w * bw) / 2, cy = (r.height - v.h * bw) / 2;
+  return [ cx + (gx - v.x - entry.tx) * bw * entry.k,
+           cy + (gy - v.y - entry.ty) * bw * entry.k ];
 }
 function netUnmap(entry, sx, sy){
+  const v = evb(entry);
   const r = entry.wrap.getBoundingClientRect();
-  const base = Math.min(r.width / VB.w, r.height / VB.h);
-  const cx = (r.width - VB.w * base) / 2, cy = (r.height - VB.h * base) / 2;
-  return [ VB.x + entry.tx + (sx - cx) / (base * entry.k), VB.y + entry.ty + (sy - cy) / (base * entry.k) ];
+  const base = Math.min(r.width / v.w, r.height / v.h);
+  const cx = (r.width - v.w * base) / 2, cy = (r.height - v.h * base) / 2;
+  return [ v.x + entry.tx + (sx - cx) / (base * entry.k), v.y + entry.ty + (sy - cy) / (base * entry.k) ];
 }
 function applyView(entry){
-  entry.svg.setAttribute('viewBox', `${VB.x + entry.tx} ${VB.y + entry.ty} ${VB.w / entry.k} ${VB.h / entry.k}`);
+  const b = entry.base || VB;
+  const nx=b.x+entry.tx, ny=b.y+entry.ty, nw=b.w/entry.k, nh=b.h/entry.k;
+  entry._applied={x:nx,y:ny,w:nw,h:nh};
+  entry.svg.setAttribute('viewBox', `${nx} ${ny} ${nw} ${nh}`);
+  entry.vb=entry._applied;
 }
 
 function setupNetInput(entry){
@@ -345,6 +387,7 @@ function setupNetInput(entry){
     if(REDUCE) return;
     e.preventDefault();
     const r = wrap.getBoundingClientRect();
+    if(r.width < 2 || r.height < 2) return;   /* v162：隐藏容器（非当前屏）不缩放 */
     const mx = e.clientX - r.left, my = e.clientY - r.top;
     const before = netUnmap(entry, mx, my);
     entry.k = Math.min(2.6, Math.max(.6, entry.k * (e.deltaY < 0 ? 1.12 : 1/1.12)));
@@ -364,6 +407,7 @@ function setupNetInput(entry){
     entry.ptr.x = e.clientX - r.left; entry.ptr.y = e.clientY - r.top; entry.ptr.inside = true;
     if(!entry.panning) return;
     const base = Math.min(r.width / VB.w, r.height / VB.h);
+    if(!isFinite(base) || base <= 0) return;   /* v162：隐藏容器防 ∞→NaN */
     const dx = (e.clientX - entry.px) / (base * entry.k);
     const dy = (e.clientY - entry.py) / (base * entry.k);
     entry.tx -= dx; entry.ty -= dy;
@@ -446,10 +490,11 @@ function netWave(entry, id, color, power){
 
 /* ═══ 回合触发动画：结算弹窗关闭后，立刻从网络角度回放这一回合 ═══
    能量从「你」错峰流向每个被触及的人，到达时冲击波 + 节点头顶浮出 ±N；
-   升档金环 / 降档红环。每个 lastImpact 只播一次；结局页有完整战局回放，不重复播。 */
+   v59：颜色只分绿（加分）/红（减分）/灰（没动），是否跨档改由线条粗细表达（跨档最粗）。
+   每个 lastImpact 只播一次；结局页有完整战局回放，不重复播。 */
 /* 网络推进过场：全屏播放本回合动作如何沿网络扩散（替代原全屏过场）。
    点击「执行决策」后铺满屏幕的大网络图上：能量从「你」错峰流向每个被触及的人，
-   到达时冲击波 + 头顶浮出 ±N，升档金环/降档红环。 */
+   到达时冲击波 + 头顶浮出 ±N。v59：绿＝加分、红＝减分；线越粗＝跨了档。 */
 const NETCINE_MS = 6400;
 function playNetCinematic(a){
   if(REDUCE || typeof state === 'undefined' || !state) return;
@@ -463,7 +508,12 @@ function playNetCinematic(a){
     '<span class="fx-netcine-action">' + (li.actionLabel || (a && a.label) || '') + '</span></div>' +
     '<canvas></canvas>' +
     '<div class="fx-netcine-notes"></div>' +
-    '<div class="fx-netcine-line"></div>';
+    '<div class="fx-netcine-line"></div>' +
+    '<div class="fx-netcine-legend">' +
+      '<span class="lg-up"><i></i>加分</span>' +
+      '<span class="lg-down"><i></i>减分</span>' +
+      '<span class="lg-tier"><b></b>线条越粗＝跨档（升档实心／降档虚线）</span>' +
+    '</div>';
   document.body.appendChild(d);
   /* v124：快进按钮——课堂节奏自主掌握；点了就立刻收尾并放结果进来 */
   const skip = document.createElement('button');
@@ -485,10 +535,23 @@ function playNetCinematic(a){
   const bw = Math.min(W / VB.w, H / VB.h);
   const ox = (W - VB.w * bw) / 2, oy = (H - VB.h * bw) / 2;
   const pos = id => { const p = P[id]; return [ox + (p.x - VB.x) * bw, oy + (p.y - VB.y) * bw]; };
-  const rowCol = row => row.to > row.from ? CLR.gold
-    : row.to < row.from ? CLR.danger
-    : row.delta > 0 ? CLR.bright
-    : row.delta < 0 ? CLR.warn : CLR.teal;
+  /* v59(user)：颜色只讲一件事——绿＝加分，红＝减分，灰＝没动。
+     「有没有升/降档」不再占用颜色，改成线条粗细：升档最粗（4 档厚）、降档最粗的另一种表达，
+     普通得分细。颜色是"好坏方向"，粗细是"这一步有多重"，两个维度互不抢戏。
+     原来五种颜色（金/绿/橙/红/灰）在深色背景上糊成一片，学生分不清哪个才是重点。 */
+  const GAIN = [110, 226, 165];      // 绿：加分
+  const LOSS = [232, 96, 96];        // 红：减分
+  const FLAT = [130, 156, 170];      // 灰：没动
+  const rowCol = row => row.delta > 0 ? GAIN : row.delta < 0 ? LOSS : FLAT;
+  /* 粗细三档：跨档 3.0 ／ 普通 ≈1.7 ／ 微量 1.2。档位变化一律加粗。 */
+  const tierMoved = row => row.to > row.from || row.to < row.from;
+  const rowW = row => {
+    const mag = Math.abs(row.delta || 0);
+    const base = mag >= 12 ? 2.0 : mag >= 6 ? 1.7 : 1.2;
+    return tierMoved(row) ? 3.0 : base;
+  };
+  /* 跨档节点再套一圈更粗的环（形状上也认得出，不只靠颜色） */
+  const rowRing = row => tierMoved(row) ? (row.to > row.from ? 3.4 : 3.0) : 1.6;
   const stCol = st => st === 4 ? CLR.green : st === 3 ? CLR.bright : st === 2 ? CLR.teal : [96, 116, 128];
   const pulses = [], waves = [], floats = [], cooling = [];
   const notes = d.querySelector('.fx-netcine-notes');
@@ -500,6 +563,8 @@ function playNetCinematic(a){
       notes.innerHTML = '';
       const el = document.createElement('span');
       el.className = 'fx-n-' + kind;
+      /* v59：相位标签只说「这是哪一段」，不再暗示颜色含义——
+         颜色已经收敛成绿/红两义，标签再掺一脚只会互相打脸。 */
       el.textContent = { direct:'直接推动', spread:'间接推动', decay:'自然冷却' }[kind];
       notes.appendChild(el);
     }
@@ -545,31 +610,32 @@ function playNetCinematic(a){
   const life = Math.max(directLast, spreadLast, decayLast, 2200) + 250;
   try{ _cineStart += (life - NETCINE_MS); }catch(_){ }
   setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 240); }, life - 320);
-  /* 第一波：直接推动——从「你」直线出击（粗重、金亮、一击即中） */
+  /* 第一波：直接推动——从「你」直线出击 */
   setTimeout(() => { if(d.parentNode) note('direct'); }, D0);
   direct.forEach((row, i) => {
     const delay = D0 + i * D_STEP;
-    setTimeout(() => { if(d.parentNode) pulses.push({ a:'pm', b:row.id, t:0, col:rowCol(row), power:Math.min(1.9, .95 + Math.abs(row.delta) / 7), kind:'direct' }); }, delay);
+    setTimeout(() => { if(d.parentNode) pulses.push({ a:'pm', b:row.id, t:0, col:rowCol(row), w:rowW(row), power:Math.min(1.9, .95 + Math.abs(row.delta) / 7), kind:'direct' }); }, delay);
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:rowCol(row), kind:'direct' });
-      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.9, col:rowCol(row), kind:'direct' });
+      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:rowCol(row), w:rowW(row), ring:rowRing(row), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'direct' });
+      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.9, col:rowCol(row), lw:rowRing(row), kind:'direct' });
     }, delay + 1050);
   });
-  /* 第二波：间接推动——沿网络边从邻居流过来（细、柔、层层渗透） */
+  /* 第二波：间接推动——沿网络边从邻居流过来 */
   if(spread.length) setTimeout(() => { if(d.parentNode) note('spread'); }, iBase);
   spread.forEach((row, i) => {
     const delay = iBase + i * 200;
     const src = srcOf(row);
-    const col = row.to > row.from ? CLR.gold : row.to < row.from ? CLR.danger
-      : row.delta > 0 ? CLR.mint : row.delta < 0 ? CLR.warn : CLR.teal;
-    setTimeout(() => { if(d.parentNode && P[src]) pulses.push({ a:src, b:row.id, t:0, col:col, power:Math.min(1.05, .4 + Math.abs(row.delta) / 12), kind:'spread' }); }, delay);
+    /* v59：间接推动统一降一档粗细——能量是"借来的"，比亲自出手轻 */
+    const col = rowCol(row);
+    const w = Math.max(1.1, rowW(row) * .68);
+    setTimeout(() => { if(d.parentNode && P[src]) pulses.push({ a:src, b:row.id, t:0, col:col, w:w, power:Math.min(1.05, .4 + Math.abs(row.delta) / 12), kind:'spread' }); }, delay);
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:col, kind:'spread' });
-      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.75, col:col, kind:'spread' });
+      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:col, w:w, ring:Math.max(1.2, rowRing(row)*.75), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'spread' });
+      waves.push({ x:s2[0], y:s2[1], r:5, alpha:.75, col:col, lw:Math.max(1.2, rowRing(row)*.75), kind:'spread' });
     }, delay + 1000);
   });
   /* 第三波：自然冷却——不发射脉冲、不点亮连线，只在节点上做向内收缩的降温环 */
@@ -579,7 +645,7 @@ function playNetCinematic(a){
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
-      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:STEEL });
+      if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:FLAT, w:1.2, ring:1.4, tier:'', kind:'decay' });
       cooling.push({ x:s2[0], y:s2[1], t:0 });
     }, delay + 200);
   });
@@ -632,14 +698,15 @@ function playNetCinematic(a){
         const hx = (1-tt)*(1-tt)*A[0] + 2*(1-tt)*tt*nx + tt*tt*B[0];
         const hy = (1-tt)*(1-tt)*A[1] + 2*(1-tt)*tt*ny + tt*tt*B[1];
         ctx.strokeStyle = rgba(pu.col, .3);
-        ctx.lineWidth = 2.6 * pu.power;
+        /* v59：线宽直接读这条记录自己的粗细——跨档的束最粗，看得见「这一步重」 */
+        ctx.lineWidth = (pu.w || 1.7) * pu.power * 1.35;
         ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.quadraticCurveTo(nx, ny, hx, hy); ctx.stroke();
       }
       for(let k = 3; k >= 0; k--){
         const tk = Math.max(0, tt - k * .05);
         const xk = (1-tk)*(1-tk)*A[0] + 2*(1-tk)*tk*nx + tk*tk*B[0];
         const yk = (1-tk)*(1-tk)*A[1] + 2*(1-tk)*tk*ny + tk*tk*B[1];
-        const rr = (4.5 - k) * pu.power * (dir ? 1.25 : .8);
+        const rr = (4.5 - k) * pu.power * (dir ? 1.25 : .8) * ((pu.w || 1.7) / 1.7);
         const g = ctx.createRadialGradient(xk, yk, 0, xk, yk, rr * 2.4);
         g.addColorStop(0, rgba(pu.col, (dir ? .66 : .42) - k * .11));
         g.addColorStop(1, rgba(pu.col, 0));
@@ -648,16 +715,18 @@ function playNetCinematic(a){
       }
       ctx.globalCompositeOperation = 'source-over';
     }
-    /* 冲击波 */
+    /* 冲击波 —— v59：粗细读记录里的 lw，跨档的环明显更厚 */
     for(let i = waves.length - 1; i >= 0; i--){
       const wv = waves[i];
       wv.r += (wv.kind === 'direct' ? 84 : 70) * dt; wv.alpha -= 1.2 * dt;
       if(wv.alpha <= .02){ waves.splice(i, 1); continue; }
+      const lw = wv.lw || (wv.kind === 'direct' ? 3 : (wv.kind === 'spread' ? 1.6 : 2));
       ctx.strokeStyle = rgba(wv.col, wv.alpha);
-      ctx.lineWidth = wv.kind === 'direct' ? 3 : (wv.kind === 'spread' ? 1.6 : 2);
+      ctx.lineWidth = lw;
       ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r, 0, TAU); ctx.stroke();
       if(wv.kind === 'direct'){
         ctx.strokeStyle = rgba(wv.col, wv.alpha * .4);
+        ctx.lineWidth = Math.max(1, lw * .5);
         ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r * .72, 0, TAU); ctx.stroke();
       }
     }
@@ -704,10 +773,22 @@ function playNetCinematic(a){
       if(f.t > life){ floats.splice(i, 1); continue; }
       const a = f.t < .12 ? f.t / .12 : 1 - (f.t - .12) / (life - .12);
       const fy = f.y - 16 - f.t * 30;
-      /* v124：直接推动的浮字最大最亮，间接细小，冷却居中 */
-      ctx.font = f.kind === 'direct' ? '800 18px sans-serif'
-        : f.kind === 'spread' ? '600 13.5px sans-serif' : '700 15px sans-serif';
+      /* v59：颜色只分绿/红/灰；「跨档」靠字号 + 描边厚度表示——
+         跨档的字最大、带着一圈同色粗描边；普通得分只是发光数字。 */
+      const tier = f.tier || '';
+      const base = f.kind === 'direct' ? 18 : f.kind === 'spread' ? 13.5 : 15;
+      const size = tier ? base * 1.22 : base;
+      const weight = tier ? 900 : (f.kind === 'direct' ? 800 : f.kind === 'spread' ? 600 : 700);
+      ctx.font = weight + ' ' + size.toFixed(1) + 'px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if(tier){
+        /* 跨档：同色描边当"加粗的条"，一眼看出这一步把人推进了下一档 */
+        ctx.lineWidth = tier === 'up' ? size * .30 : size * .22;
+        ctx.setLineDash(tier === 'down' ? [size * .26, size * .18] : []);
+        ctx.strokeStyle = rgba(f.col, .95 * a);
+        ctx.strokeText(f.txt, f.x, fy);
+        ctx.setLineDash([]);
+      }
       ctx.shadowColor = rgba(f.col, .85 * a); ctx.shadowBlur = f.kind === 'direct' ? 13 : 9;
       ctx.fillStyle = 'rgba(4,12,18,' + (.9 * a).toFixed(2) + ')';
       ctx.fillText(f.txt, f.x, fy);
@@ -761,12 +842,8 @@ function netFrame(now){
 
     netObserve(entry);
 
-    /* 斥力偏移（指针靠近推开节点） */
-    const offs = entry.offsets;
-    Object.keys(offs).forEach(id => {
-      offs[id][0] *= .86; offs[id][1] *= .86;
-      if(Math.abs(offs[id][0]) + Math.abs(offs[id][1]) < .3) delete offs[id];
-    });
+    /* v112：节点是选人目标，指针斥力会让头像「躲鼠标」、点不中——整段移除。
+       只保留 hover 判定（邻域高亮用），不再有位移。 */
     let hoverNode = null;
     if(entry.ptr.inside && !COARSE){
       let best = 42;
@@ -776,23 +853,8 @@ function netFrame(now){
         const d = Math.hypot(s[0] - entry.ptr.x, s[1] - entry.ptr.y);
         if(d < best){ best = d; hoverNode = id; }
       });
-      if(hoverNode){
-        const p = P[hoverNode];
-        const s = netMap(entry, p.x, p.y);
-        const dx = s[0] - entry.ptr.x, dy = s[1] - entry.ptr.y;
-        const d = Math.max(6, Math.hypot(dx, dy));
-        const f = Math.min(10, 90 / d) * .6;
-        offs[hoverNode] = [offs[hoverNode] ? offs[hoverNode][0] : 0, offs[hoverNode] ? offs[hoverNode][1] : 0];
-        offs[hoverNode][0] += (dx / d) * f; offs[hoverNode][1] += (dy / d) * f;
-      }
     }
     entry.hover = hoverNode;
-    /* 斥力视觉同步到 SVG 节点 */
-    $all('.node', entry.svg).forEach(g => {
-      const id = g.getAttribute('data-id');
-      const o = offs[id];
-      g.style.transform = o ? `translate(${o[0].toFixed(1)}px,${o[1].toFixed(1)}px)` : '';
-    });
 
     /* 邻域高亮数据 */
     const nbr = {};
@@ -869,8 +931,7 @@ function netFrame(now){
         const seed = entry.seeds[id] || (entry.seeds[id] = Math.random() * TAU);
         const breath = .5 + .5 * Math.sin(t * 1.4 + seed);
         const s = netMap(entry, p.x, p.y);
-        const ox = (offs[id] ? offs[id][0] : 0), oy = (offs[id] ? offs[id][1] : 0);
-        const x = s[0] + ox, y = s[1] + oy;
+        const x = s[0], y = s[1];   /* v112：斥力已移除，节点不再有位移 */
         const hot = (typeof state !== 'undefined') && (state.focusedNode === id || (state.selectedTargets || []).indexOf(id) >= 0);
         const influenced = state.softened && state.softened[id];
         let col = CLR.teal, base = .10 + breath * .06;
@@ -1139,6 +1200,7 @@ function setupAurora(){
 }
 
 /* ═══ 结局页：环形仪表 + 雷达图 ══════════════════════════════ */
+/* v108：drawGauge / drawRadar 已随结局页图表一并移除 */
 function drawGauge(cv, total, grade){
   const ctx = cv.getContext('2d');
   const w = cv.width, h = cv.height;
@@ -1798,6 +1860,12 @@ function boot(){
     }catch(_){ } };
   }
 }
+/* v118：把重播动画挂到 window——必须在 IIFE 内部赋值。
+   原来这行写在 IIFE 外面，playNetCinematic 是闭包内的局部函数，
+   外部那一行只会抛 ReferenceError 再被 try/catch 吞掉，
+   于是「↻ 重播」按钮从 v58 起一直是死的。 */
+try{ window.playNetCinematic = playNetCinematic; }catch(_){ }
+
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 })();

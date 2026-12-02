@@ -4209,11 +4209,39 @@ function drawNetwork(svgId, forceView){
   const svg = el(svgId);
   if(!svg) return;
   svg.innerHTML='';
-  // 使用 viewBox 让 SVG 自适应缩放（节点坐标 ~0-340x，0-320y；留出标签空间）
-  svg.setAttribute('viewBox', '-60 -50 500 450');
+  /* v162：动态视野（移植 ESG v25/v126）——按容器宽高比与活人分布算 viewBox：
+     横屏拉宽 X 向间距，竖屏调 Y 向缩放，人物和名字不再挤成一团 */
+  const _narrow = (window.innerWidth < 821);
+  const PADL = 48, PADR = 48;
+  const NAME_DY = 44;
+  let YSP = _narrow ? 1.12 : 1.06, YC = 165;
+  const YF = y => YC + (y - YC) * YSP;
+  window.__netY = YF;
+  const LABELBOT = NAME_DY + 30;   /* 名字底线以下留白（徽章区） */
+  const _wrap = svg.parentElement;
+  const _rect = (_wrap && _wrap.getBoundingClientRect) ? _wrap.getBoundingClientRect() : {width:560, height:420};
+  const _ar = (_rect.width > 4 && _rect.height > 4) ? _rect.width / _rect.height : 4 / 3;
+  const _alive = Object.values(state.people).filter(p => !p.removed);
+  const _AX = _alive.map(p => p.x), _AY = _alive.map(p => YF(p.y));
+  const _spanX = Math.max(120, Math.max(..._AX) - Math.min(..._AX));
+  const _spanY = Math.max(120, Math.max(..._AY) - Math.min(..._AY));
+  const _vbH0 = 450, _padY = LABELBOT + 48 + 62;
+  let XSP = 1;
+  if(_ar >= 1){
+    XSP = Math.min(2.6, Math.max(1, (_ar * _vbH0 - PADL - PADR) / _spanX));
+  } else {
+    YSP = Math.min(2.9, Math.max(1.02, ((_vbH0 / _ar) - _padY) / _spanY));
+  }
+  const XF = x => 170 + (x - 170) * XSP;
+  window.__netX = XF;
+  const _BX = _alive.map(p => XF(p.x));
+  const _mnx = Math.min(..._BX), _mxx = Math.max(..._BX);
+  const _mny = Math.min(..._AY), _mxy = Math.max(..._AY) + LABELBOT;
+  svg.setAttribute('viewBox', (_mnx - PADL) + ' ' + (_mny - 48) + ' ' + (_mxx - _mnx + PADL + PADR) + ' ' + (_mxy - _mny + 62));
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.removeAttribute('width');
   svg.removeAttribute('height');
+  svg.__xsp = XSP; svg.__ysp = YSP; svg.__xf = XF; svg.__yf = YF;
   const w = 400;
   const h = 360;
 
@@ -4237,8 +4265,8 @@ function drawNetwork(svgId, forceView){
     const line=document.createElementNS(NS,'line');
     const hot=state.selectedTargets.includes(a)||state.selectedTargets.includes(b)||state.focusedNode===a||state.focusedNode===b;
     const spread=(p.status===4&&state.softened[b])||(q.status===4&&state.softened[a]);
-    line.setAttribute('x1',p.x); line.setAttribute('y1',p.y);
-    line.setAttribute('x2',q.x); line.setAttribute('y2',q.y);
+    line.setAttribute('x1',XF(p.x)); line.setAttribute('y1',YF(p.y));
+    line.setAttribute('x2',XF(q.x)); line.setAttribute('y2',YF(q.y));
     line.setAttribute('data-edge',key);
     if(kind==='informal'){
       const d=Math.min(1, Math.max(0,(trust-40)/60));      // 40→0, 100→1
@@ -4291,8 +4319,8 @@ function drawNetwork(svgId, forceView){
 
     const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
     circle.setAttribute('class','bg');
-    circle.setAttribute('cx',p.x);
-    circle.setAttribute('cy',p.y);
+    circle.setAttribute('cx',XF(p.x));
+    circle.setAttribute('cy',YF(p.y));
     circle.setAttribute('r','26');
     nodeG.appendChild(circle);
 
@@ -4301,11 +4329,11 @@ function drawNetwork(svgId, forceView){
       if(id==='pm'){
         // "You" = plain teal circle with 你 label, no avatar
         const pmCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        pmCircle.setAttribute('cx',p.x); pmCircle.setAttribute('cy',p.y); pmCircle.setAttribute('r','22');
+        pmCircle.setAttribute('cx',XF(p.x)); pmCircle.setAttribute('cy',YF(p.y)); pmCircle.setAttribute('r','22');
         pmCircle.setAttribute('fill','#0d9488'); pmCircle.setAttribute('stroke','#fff'); pmCircle.setAttribute('stroke-width','3');
         nodeG.appendChild(pmCircle);
         const pmTxt=document.createElementNS('http://www.w3.org/2000/svg','text');
-        pmTxt.setAttribute('x',p.x); pmTxt.setAttribute('y',p.y+5);
+        pmTxt.setAttribute('x',XF(p.x)); pmTxt.setAttribute('y',YF(p.y)+5);
         pmTxt.setAttribute('text-anchor','middle'); pmTxt.setAttribute('font-size','13');
         pmTxt.setAttribute('fill','#fff'); pmTxt.setAttribute('font-weight','bold');
         pmTxt.textContent='你';
@@ -4315,13 +4343,13 @@ function drawNetwork(svgId, forceView){
       const clipPath=document.createElementNS('http://www.w3.org/2000/svg','clipPath');
       clipPath.setAttribute('id','clip-'+svgId+'-'+id);
       const clipCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      clipCircle.setAttribute('cx',p.x); clipCircle.setAttribute('cy',p.y); clipCircle.setAttribute('r','23');
+      clipCircle.setAttribute('cx',XF(p.x)); clipCircle.setAttribute('cy',YF(p.y)); clipCircle.setAttribute('r','23');
       clipPath.appendChild(clipCircle);
       defs.appendChild(clipPath);
       nodeG.appendChild(defs);
       const img=document.createElementNS('http://www.w3.org/2000/svg','image');
       img.setAttribute('href',AVATARS[id]);
-      img.setAttribute('x',p.x-23); img.setAttribute('y',p.y-23);
+      img.setAttribute('x',XF(p.x)-23); img.setAttribute('y',YF(p.y)-23);
       img.setAttribute('width','46'); img.setAttribute('height','46');
       img.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
       img.setAttribute('preserveAspectRatio','xMidYMid slice');
@@ -4334,8 +4362,8 @@ function drawNetwork(svgId, forceView){
     } else {
       const glyph=document.createElementNS('http://www.w3.org/2000/svg','text');
       glyph.setAttribute('class','glyph');
-      glyph.setAttribute('x',p.x);
-      glyph.setAttribute('y',p.y);
+      glyph.setAttribute('x',XF(p.x));
+      glyph.setAttribute('y',YF(p.y));
       glyph.textContent=GLYPHS[p.status];
       nodeG.appendChild(glyph);
     }
@@ -4343,14 +4371,14 @@ function drawNetwork(svgId, forceView){
     // Status indicator badge (bottom-right corner)
     const statusColors=['#8a7a6e','#2c5f99','#0d8b96','#5e2db0','#2a6f28'];
     const statusRing=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    statusRing.setAttribute('cx',p.x+17); statusRing.setAttribute('cy',p.y+17);
+    statusRing.setAttribute('cx',XF(p.x)+17); statusRing.setAttribute('cy',YF(p.y)+17);
     statusRing.setAttribute('r','8');
     statusRing.setAttribute('fill',statusColors[p.status]);
     statusRing.setAttribute('stroke','#fff'); statusRing.setAttribute('stroke-width','2');
     statusRing.setAttribute('pointer-events','none');
     statusRing.setAttribute('class','status-ring');
     const statusGlyph=document.createElementNS('http://www.w3.org/2000/svg','text');
-    statusGlyph.setAttribute('x',p.x+17); statusGlyph.setAttribute('y',p.y+17);
+    statusGlyph.setAttribute('x',XF(p.x)+17); statusGlyph.setAttribute('y',YF(p.y)+17);
     statusGlyph.setAttribute('text-anchor','middle'); statusGlyph.setAttribute('dominant-baseline','central');
     statusGlyph.setAttribute('font-size','9'); statusGlyph.setAttribute('font-weight','800');
     statusGlyph.setAttribute('fill','#fff'); statusGlyph.setAttribute('pointer-events','none');
@@ -4363,13 +4391,13 @@ function drawNetwork(svgId, forceView){
     const stubbornChars = ['union','ops','engineer'];
     if(stubbornChars.includes(id) && knowsSecret(id)){
       const stubbornBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      stubbornBadge.setAttribute('cx',p.x-17); stubbornBadge.setAttribute('cy',p.y-17);
+      stubbornBadge.setAttribute('cx',XF(p.x)-17); stubbornBadge.setAttribute('cy',YF(p.y)-17);
       stubbornBadge.setAttribute('r','7');
       stubbornBadge.setAttribute('fill','#c00');
       stubbornBadge.setAttribute('stroke','#fff'); stubbornBadge.setAttribute('stroke-width','1.5');
       stubbornBadge.setAttribute('pointer-events','none');
       const stubbornText=document.createElementNS('http://www.w3.org/2000/svg','text');
-      stubbornText.setAttribute('x',p.x-17); stubbornText.setAttribute('y',p.y-17);
+      stubbornText.setAttribute('x',XF(p.x)-17); stubbornText.setAttribute('y',YF(p.y)-17);
       stubbornText.setAttribute('text-anchor','middle'); stubbornText.setAttribute('dominant-baseline','central');
       stubbornText.setAttribute('font-size','8'); stubbornText.setAttribute('font-weight','800');
       stubbornText.setAttribute('fill','#fff'); stubbornText.setAttribute('pointer-events','none');
@@ -4381,7 +4409,7 @@ function drawNetwork(svgId, forceView){
     /* v134：打探过的人，节点右下挂一个小数字徽章 = 当前接受度 */
     if(state.revealed[id] && id!=='pm'){
       const badge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      badge.setAttribute('cx',p.x+20); badge.setAttribute('cy',p.y+20);
+      badge.setAttribute('cx',XF(p.x)+20); badge.setAttribute('cy',YF(p.y)+20);
       badge.setAttribute('r','8.5');
       badge.setAttribute('class','revealed-badge');
       badge.setAttribute('fill','#0d8b96');
@@ -4389,7 +4417,7 @@ function drawNetwork(svgId, forceView){
       badge.setAttribute('pointer-events','none');
       const badgeTxt=document.createElementNS('http://www.w3.org/2000/svg','text');
       badgeTxt.setAttribute('class','revealed-badge-txt');
-      badgeTxt.setAttribute('x',p.x+20); badgeTxt.setAttribute('y',p.y+20);
+      badgeTxt.setAttribute('x',XF(p.x)+20); badgeTxt.setAttribute('y',YF(p.y)+20);
       badgeTxt.setAttribute('text-anchor','middle'); badgeTxt.setAttribute('dominant-baseline','central');
       badgeTxt.setAttribute('font-size','9'); badgeTxt.setAttribute('font-weight','800');
       badgeTxt.setAttribute('fill','#fff'); badgeTxt.setAttribute('pointer-events','none');
@@ -4400,8 +4428,8 @@ function drawNetwork(svgId, forceView){
 
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('class','label');
-    text.setAttribute('x',p.x);
-    text.setAttribute('y',p.y+44);
+    text.setAttribute('x',XF(p.x));
+    text.setAttribute('y',YF(p.y)+44);
     text.setAttribute('text-anchor','middle');
     text.textContent = p.name;
     nodeG.appendChild(text);
@@ -4417,8 +4445,8 @@ function drawNetwork(svgId, forceView){
       // 计算 SVG 视口坐标系到屏幕像素的比例（用于 viewBox 缩放补偿）
       const rect=svg.getBoundingClientRect();
       const vb=svg.viewBox.baseVal;
-      const sx=vb&&rect.width?vb.width/rect.width:1;
-      const sy=vb&&rect.height?vb.height/rect.height:1;
+      const sx=(vb&&rect.width?vb.width/rect.width:1)/(svg.__xsp||1);
+      const sy=(vb&&rect.height?vb.height/rect.height:1)/(svg.__ysp||1);
       const onMove=(cx,cy)=>{
         const dx=cx-startX, dy=cy-startY;
         const dist=Math.hypot(dx,dy);
@@ -4504,6 +4532,7 @@ function drawNetwork(svgId, forceView){
 function updateNodePosition(svgId, personId){
   const svg=el(svgId); if(!svg) return;
   const p=state.people[personId];
+  const _xf=(svg.__xf)||(x=>x), _yf=(svg.__yf)||(y=>y);
   const nodeG = svg.querySelector(`g.node[data-id="${personId}"]`);
   if(nodeG){
     const circle = nodeG.querySelector('circle.bg');
@@ -4517,19 +4546,19 @@ function updateNodePosition(svgId, personId){
     // Status badge: use class selector instead of coordinate matching
     const statusRing = nodeG.querySelector('circle.status-ring');
     const statusGlyph = nodeG.querySelector('text.status-glyph');
-    if(circle){ circle.setAttribute('cx',p.x); circle.setAttribute('cy',p.y); }
-    if(glyph){ glyph.setAttribute('x',p.x); glyph.setAttribute('y',p.y); }
-    if(label){ label.setAttribute('x',p.x); label.setAttribute('y',p.y+44); }
-    if(img){ img.setAttribute('x',p.x-23); img.setAttribute('y',p.y-23); }
-    if(clipCircle){ clipCircle.setAttribute('cx',p.x); clipCircle.setAttribute('cy',p.y); }
-    if(pmCircle){ pmCircle.setAttribute('cx',p.x); pmCircle.setAttribute('cy',p.y); }
-    if(pmText){ pmText.setAttribute('x',p.x); pmText.setAttribute('y',p.y+5); }
-    if(statusRing){ statusRing.setAttribute('cx',p.x+17); statusRing.setAttribute('cy',p.y+17); }
-    if(statusGlyph){ statusGlyph.setAttribute('x',p.x+17); statusGlyph.setAttribute('y',p.y+17); }
+    if(circle){ circle.setAttribute('cx',_xf(p.x)); circle.setAttribute('cy',_yf(p.y)); }
+    if(glyph){ glyph.setAttribute('x',_xf(p.x)); glyph.setAttribute('y',_yf(p.y)); }
+    if(label){ label.setAttribute('x',_xf(p.x)); label.setAttribute('y',_yf(p.y)+44); }
+    if(img){ img.setAttribute('x',_xf(p.x)-23); img.setAttribute('y',_yf(p.y)-23); }
+    if(clipCircle){ clipCircle.setAttribute('cx',_xf(p.x)); clipCircle.setAttribute('cy',_yf(p.y)); }
+    if(pmCircle){ pmCircle.setAttribute('cx',_xf(p.x)); pmCircle.setAttribute('cy',_yf(p.y)); }
+    if(pmText){ pmText.setAttribute('x',_xf(p.x)); pmText.setAttribute('y',_yf(p.y)+5); }
+    if(statusRing){ statusRing.setAttribute('cx',_xf(p.x)+17); statusRing.setAttribute('cy',_yf(p.y)+17); }
+    if(statusGlyph){ statusGlyph.setAttribute('x',_xf(p.x)+17); statusGlyph.setAttribute('y',_yf(p.y)+17); }
     const revBadge = nodeG.querySelector('circle.revealed-badge');
     const revBadgeTxt = nodeG.querySelector('text.revealed-badge-txt');
-    if(revBadge){ revBadge.setAttribute('cx',p.x+20); revBadge.setAttribute('cy',p.y+20); }
-    if(revBadgeTxt){ revBadgeTxt.setAttribute('x',p.x+20); revBadgeTxt.setAttribute('y',p.y+20); }
+    if(revBadge){ revBadge.setAttribute('cx',_xf(p.x)+20); revBadge.setAttribute('cy',_yf(p.y)+20); }
+    if(revBadgeTxt){ revBadgeTxt.setAttribute('x',_xf(p.x)+20); revBadgeTxt.setAttribute('y',_yf(p.y)+20); }
   }
   // 更新关联边
   p.ties.forEach(t=>{
@@ -4540,8 +4569,8 @@ function updateNodePosition(svgId, personId){
     // 确定端点
     const [a,b] = key.split('-');
     const pa=state.people[a], pb=state.people[b];
-    line.setAttribute('x1',pa.x); line.setAttribute('y1',pa.y);
-    line.setAttribute('x2',pb.x); line.setAttribute('y2',pb.y);
+    line.setAttribute('x1',_xf(pa.x)); line.setAttribute('y1',_yf(pa.y));
+    line.setAttribute('x2',_xf(pb.x)); line.setAttribute('y2',_yf(pb.y));
   });
 }
 
