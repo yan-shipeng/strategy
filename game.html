@@ -4690,10 +4690,15 @@ function renderActions(){
     }).length;
     const groupWrap = document.createElement('div');
     groupWrap.className = 'action-group' + (isOpen?' open':'');
+    /* v133（仿 ESG）：「N/M 可用」没有意义——动作永远可选，只是有代价。
+       改成「几个动作」，顺手标出几张零代价的。 */
+    const _enG = !!(window.I18N && I18N.lang === 'en');
     groupWrap.innerHTML = `<div class="action-group-header" role="button" tabindex="0" aria-expanded="${isOpen}" data-gkey="${group.key}" title="${group.hint||''}">
         <span class="group-toggle" aria-hidden="true">${isOpen?'▼':'▶'}</span>
         <span class="group-label">${group.label}</span>
-        <span class="group-meta">${availCount}/${groupActions.length} 可用</span>
+        <span class="group-meta">${availCount===groupActions.length
+          ? (_enG?`${groupActions.length} action${groupActions.length>1?'s':''}`:`${groupActions.length} 个动作`)
+          : (_enG?`${groupActions.length} actions · ${availCount} no-cost`:`${groupActions.length} 个动作 · ${availCount} 个零代价`)}</span>
       </div>`;
     const body = document.createElement('div');
     body.className='action-group-body';
@@ -4720,6 +4725,20 @@ function renderActions(){
     });
     box.appendChild(groupWrap);
   });
+
+  /* v130（仿 ESG）：选中动作卡的选人区搬到抽屉顶部 railGuide——
+     卡片本身不再因为选中而变高，抽屉里所有卡尺寸一致。
+     必须在卡片都建好之后搬，否则 querySelector 找不到选中的那张。 */
+  try{
+    const guide=el('railGuide');
+    if(guide){
+      guide.innerHTML='';
+      const selCard=box.querySelector('.action.selected');
+      const ts=selCard && selCard.querySelector('.target-selector');
+      if(ts){ guide.appendChild(ts); ts.style.display='block'; guide.hidden=false; }
+      else guide.hidden=true;
+    }
+  }catch(_){}
 }
 
 function buildActionCard(a, idx){
@@ -5983,19 +6002,71 @@ function focusPerson(id){
     drawNetwork('networkSvg2', state.netView||'all');
   }catch(_){ render(); }
 }
+/* v166（仿 ESG refreshAfterTargetChange）：选人后只做增量刷新——
+   抽屉顶部选人区的计数/价格/提示、卡头 ⏱ 价格 chip、地图节点圈与连线高亮。
+   不再重建整张卡、不再重绘整张图（ rebuild 是动作页卡顿的主因之一）。 */
 function refreshTargetsUI(){
   try{
-    const idx=state.selectedAction;
-    const cardEl=(idx!=null)?document.querySelector(`#actionList .action[data-i="${idx}"]`):null;
-    if(cardEl&&cardEl.parentNode){
-      cardEl.parentNode.replaceChild(buildActionCard(ACTIONS[idx],idx),cardEl);
-    }else{
-      renderActions();   // 兜底：找不到卡片就退回全量重建
+    const a=(state.selectedAction!=null)?ACTIONS[state.selectedAction]:null;
+    /* v42(ESG)：只更新当前选中动作对应的选人区（它已搬进 #railGuide）。
+       旧版 querySelector('.target-selector') 会命中 DOM 里第一张动作卡。 */
+    const guide=el('railGuide');
+    const tsEl=(guide && guide.querySelector('.target-selector')) || (a!=null?document.querySelector(`.action[data-i="${state.selectedAction}"] .target-selector`):null);
+    if(tsEl && a){
+      const cnt=tsEl.querySelector('.target-selector-count');
+      if(cnt){
+        cnt.innerHTML = a.roleMode==='teacher'
+          ? (state.selectedTargets.length? `讲师 ${state.people[state.selectedTargets[0]].name} · 学员 ${Math.max(0,state.selectedTargets.length-1)}/3` : '还没选讲师') + ` · <b style="color:var(--warn)">消耗 ${actionCost(a,state.selectedTargets.length)} 资源</b>`
+          : `已选 ${state.selectedTargets.length} 人 · 需 ${tRangeText(a)} 人 · <b style="color:var(--warn)">消耗 ${actionCost(a,state.selectedTargets.length)} 资源</b>`;
+      }
+      /* targetHint：有就更新/创建，没有就删掉 */
+      let hintEl=tsEl.querySelector('.sit-line.warn');
+      if(state.targetHint){
+        if(!hintEl){
+          hintEl=document.createElement('div');
+          hintEl.className='sit-line warn';
+          hintEl.style.cssText='margin:-4px 0 10px;font-size:11.5px';
+          tsEl.appendChild(hintEl);
+        }
+        hintEl.textContent=state.targetHint;
+      } else if(hintEl){ hintEl.remove(); }
     }
-    updateRunButton();
-    drawNetwork('networkSvg2', state.netView||'all');
+    /* 卡头 ⏱ 价格 chip 跟着已选人数刷新（多人定向动作） */
+    const card=(state.selectedAction!=null)?document.querySelector(`.action[data-i="${state.selectedAction}"]`):null;
+    if(card && a && a.need){
+      const costChip=Array.from(card.querySelectorAll('.chips .chip')).find(e=>e.textContent.includes('⏱'));
+      if(costChip){
+        const multi=tMax(a)>tMin(a);
+        const n=state.selectedTargets.length;
+        costChip.textContent = multi
+          ? `⏱ ${n?actionCost(a,n):`${actionCostMin(a)}–${actionCost(a,tMax(a))}`} 资源`
+          : `⏱ ${a.weeks} 资源`;
+      }
+    }
+    /* 地图：节点圈（selected/faded）+ 连线 hot，增量改 class 不重建 SVG */
+    const svg=el('networkSvg2');
+    if(svg){
+      Object.keys(state.people).forEach(id=>{
+        const p=state.people[id];
+        const g=svg.querySelector(`g.node[data-id="${id}"]`);
+        if(!g||!p||p.removed) return;
+        const isTargeted=state.selectedTargets.includes(id);
+        const isFocused=state.focusedNode===id||isTargeted;
+        const isFaded=state.selectedAction!==null && state.selectedTargets.length===0 && !isFocused;
+        const old=g.getAttribute('class')||'';
+        const cls=old.replace(/\s*(selected|faded)\s*/g,' ').trim()
+          +(isFocused?' selected':'')+(isFaded?' faded':'');
+        g.setAttribute('class',cls);
+      });
+      svg.querySelectorAll('line[data-edge]').forEach(l=>{
+        const parts=l.getAttribute('data-edge').split('-');
+        const hot=state.selectedTargets.includes(parts[0])||state.selectedTargets.includes(parts[1])||state.focusedNode===parts[0]||state.focusedNode===parts[1];
+        l.classList.toggle('hot',!!hot);
+      });
+    }
     renderDetail(state.focusedNode,'detailBox');
     if(state._fpNode) renderDetail(state._fpNode,'fpBody');
+    updateRunButton();
   }catch(_){ render(); }   // 任何意外都退回全量渲染，保证 UI 不卡在半更新状态
 }
 function toggleTarget(id){
