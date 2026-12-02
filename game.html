@@ -26,6 +26,9 @@
     body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;line-height:1.6}
     button{font:inherit;cursor:pointer}
     .app{max-width:1520px;margin:0 auto;padding:24px}
+    /* v129（仿 ESG）：模拟页内容列宽钉 960——屏幕再宽也两边留空。
+       1440 屏左右各留 240，1700 各留 370。想改宽度只动这一个数。 */
+    body.sim-active .app{max-width:960px}
     .muted{color:var(--muted)}
     .small{font-size:13px}
     .small.muted{color:var(--muted)}
@@ -339,11 +342,11 @@
     /* v61：全局推进栏——固定底部，贯穿任务 / 网络 / 决策 / 日志 / 结算
        v62：按钮居中；左侧不再挂「预计影响」，只留回合与下一步提示 */
     .decision-footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--primary);padding:9px 16px 10px;border-radius:0;display:none;z-index:1200;box-shadow:0 -6px 20px rgba(26,24,21,.12)}
-    .decision-footer-inner{max-width:1240px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px}
+    .decision-footer-inner{max-width:1240px;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
     body.sim-active .decision-footer{display:block}
     body.sim-active .app{padding-bottom:104px}
     body.sim-active.decision-active .app{padding-bottom:0}
-    .fb-status{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+    .fb-status{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%}
     .fb-chip{
       flex:0 0 auto;padding:3px 9px;border-radius:999px;white-space:nowrap;
       background:rgba(13,139,150,.16);border:1px solid rgba(13,139,150,.35);
@@ -352,7 +355,7 @@
     .decision-footer .hint-strip{display:none;font-size:12px;text-align:center;line-height:1.45;white-space:normal;min-width:0}
     .decision-footer .hint-strip.show{display:block;color:var(--muted)}
     .decision-footer .hint-strip.warn{display:block;color:var(--danger);font-weight:600}
-    .fb-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+    .fb-actions{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;margin:0 auto}
     .fb-actions #runBtn{width:auto;min-width:200px;font-size:15px;padding:0 24px;height:50px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
     .fb-pick{display:none;flex:0 0 auto;max-width:54%;min-width:0;height:50px;padding:0 14px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(47,158,95,.55);background:rgba(47,158,95,.14);color:#8ff0c4;font-size:14px;font-weight:800;cursor:pointer;transition:all var(--transition)}
     .fb-pick.open{border-color:rgba(143,178,194,.5);background:rgba(143,178,194,.12);color:#cfe3ec}
@@ -1568,113 +1571,12 @@
           <button id="toIntroBtn" class="intro-hidden-btn" aria-hidden="true" tabindex="-1">下一步</button>
         </div>
 
-        <!-- ── Slide 2: Mission & Win/Lose ── -->
-        <div class="intro-slide" id="iSlide2">
-          <div class="intro-eyebrow">胜负条件</div>
-          <h1 class="intro-h1">赢得<em>人心</em>，<br>而非只是<em>服从</em>。</h1>
-          <div class="intro-goal-box win">
-            <strong>✅ 胜利条件</strong><br>
-            在 <span class="js-res-total">60</span> 个资源内让 ≥50% 的关键人物进入「完全配合」状态。<br>
-            <strong>过了 50% 就达标了——但你可以选择收工，也可以继续往深里推。</strong><br>
-            推得越深成果分还能再高一点，但过线之后每个动作都会打折——多推一个人越来越费劲，边际收益掉得很快。
-          </div>
-          <p class="intro-lead" style="margin-bottom:0;font-size:14px">
-            每个人物有 3 个状态：初步理解 → 有限认同 → <strong style="color:#6ba84a">完全配合</strong>。<strong>50 分是分水岭</strong>：以下每回合会自己冷掉，以上不再掉分。
-            你需要把他们一步步推进。
-          </p>
-        </div>
-
-        <!-- ── Slide 3: Mechanics ── -->
-        <div class="intro-slide" id="iSlide3">
-          <div class="intro-eyebrow">核心玩法</div>
-          <h1 class="intro-h1">每一轮，<br>一个<em>动作</em>，一个<em>选择</em>。</h1>
-          <div class="intro-cards">
-            <div class="intro-card">
-              <span class="intro-card-icon">🔄</span>
-              <div class="intro-card-title">每回合 = 1 个动作</div>
-              <div class="intro-card-body">从 13 个动作中选一，指定目标人物，执行决策。</div>
-            </div>
-            <div class="intro-card">
-              <span class="intro-card-icon">📊</span>
-              <div class="intro-card-title">四个关键指标</div>
-              <div class="intro-card-body">剩余资源 · 完全配合率 · 可信度 · 压力。压力过高会触发反弹。</div>
-            </div>
-            <div class="intro-card">
-              <span class="intro-card-icon">🔗</span>
-              <div class="intro-card-title">社会网络蔓延</div>
-              <div class="intro-card-body">一人转化 → 邻居被软化 3 回合。桥梁节点影响力更强。</div>
-            </div>
-            <div class="intro-card">
-              <span class="intro-card-icon">🔍</span>
-              <div class="intro-card-title">隐藏信息</div>
-              <div class="intro-card-body">每人的真实偏好和隐藏关系初始不可见，需通过访谈解锁。</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── Slide 4: Strategy + Pitfalls ── -->
-        <div class="intro-slide" id="iSlide4">
-          <div class="intro-eyebrow">策略与陷阱</div>
-          <h1 class="intro-h1">先<em>侦察</em>，再<em>出击</em>，<br>管好<em>压力</em>。</h1>
-          <div class="intro-steps">
-            <div class="intro-step">
-              <div class="intro-step-num">1</div>
-              <div class="intro-step-text"><strong>信息收集</strong>——优先访谈 2–3 个关键人物，解锁偏好与隐藏关系，避免踩雷。</div>
-            </div>
-            <div class="intro-step">
-              <div class="intro-step-num">2</div>
-              <div class="intro-step-text"><strong>锁定桥梁节点</strong>——高影响力人物一旦转化，变革浪会自动蔓延到更多人。</div>
-            </div>
-            <div class="intro-step">
-              <div class="intro-step-num">3</div>
-              <div class="intro-step-text"><strong>控制压力</strong>——动制度、下 KPI 见效快但代价高；压力接近上限时，用「休闲聚会」放气。</div>
-            </div>
-          </div>
-          <ul class="intro-warn-list">
-            <li><span class="wi">⚠️</span><div><strong>别只靠一种动作</strong>单一策略会遇到瓶颈，需要组合使用。</div></li>
-            <li><span class="wi">⚠️</span><div><strong>资源按人头算</strong>——定向动作带的人越多，占用的资源越多。只找关键的那两三个人，省下来的资源够你多走一步。</div></li>
-            <li><span class="wi">⚠️</span><div><strong>有些人的门槛比看上去高</strong>——他们的顾虑不会写在脸上。想少走弯路，先做一次「信息打探」（一对一只要 1 份资源）。</div></li>
-          </ul>
-        </div>
-
-        <!-- ── Slide 5: Launch ── -->
-        <div class="intro-slide" id="iSlide5" style="text-align:center;align-items:center">
-          <div class="intro-launch-ring">
-            <span class="intro-launch-icon">🚀</span>
-          </div>
-          <div class="intro-eyebrow" style="justify-content:center">准备就绪</div>
-          <h1 class="intro-h1" style="text-align:center">出发，<em id="introReadyName">出海负责人</em>。</h1>
-          <p class="intro-lead" style="text-align:center;margin-bottom:0">
-            第一次玩有挑战很正常。<br>
-            每一局都会让你更了解这 12 个人。
-          </p>
-          <!-- 兼容旧绑定：真正的「开始模拟」由底栏那颗按钮触发 -->
-          <button class="intro-hidden-btn" id="startBtn" aria-hidden="true" tabindex="-1">开始模拟</button>
-          <button class="intro-hidden-btn" id="backToNameBtn" aria-hidden="true" tabindex="-1">修改姓名</button>
-        </div>
-
-      </div><!-- /intro-slides -->
-
-      <!-- 底部一条（v63）：上行「第 N / 5 页 + 这页讲什么 + 进度点」，下行一颗宽按钮，最下一行是文字链接 -->
+      <!-- v41(仿 ESG)：旧版多页开场简报已删，统一由 TaskDeck 承担；这里只留一颗「开始模拟」 -->
       <div class="intro-foot" id="introNavBar" role="region" aria-label="介绍翻页">
-        <div class="intro-foot-status">
-          <span class="fb-chip" id="introChip">第 1 / 5 页</span>
-          <span class="intro-foot-hint" id="introHint">任务简报</span>
-          <div class="intro-dots" id="introDots">
-            <button class="intro-dot active" data-slide="1" aria-label="第 1 页"></button>
-            <button class="intro-dot" data-slide="2" aria-label="第 2 页"></button>
-            <button class="intro-dot" data-slide="3" aria-label="第 3 页"></button>
-            <button class="intro-dot" data-slide="4" aria-label="第 4 页"></button>
-            <button class="intro-dot" data-slide="5" aria-label="第 5 页"></button>
-          </div>
-        </div>
-        <button class="btn btn-primary" id="introNextBtn">下一步 →</button>
-        <div class="intro-links" id="introLinks">
-          <button id="introPrevBtn">← 上一步</button>
-          <span class="sep" id="introLinkSep">·</span>
-          <button id="introBackNameBtn" class="hide">修改姓名</button>
-        </div>
+        <button class="btn btn-primary" id="introNextBtn">开始模拟 →</button>
       </div>
+      <!-- 兼容旧绑定：真正的开始动作由这颗隐藏按钮触发（姓名校验通过后 toIntroBtn 代点） -->
+      <button id="startBtn" class="intro-hidden-btn" aria-hidden="true" tabindex="-1">开始模拟</button>
 
       <!-- hidden span kept for JS compat -->
       <span id="introLearnerTag" style="display:none"></span>
@@ -1684,8 +1586,8 @@
     <script>
     /* ── Intro slideshow controller ── */
     (function(){
-      const TOTAL = 5;
-      const TITLES = ['任务简报','胜负条件','核心玩法','策略要点','准备就绪'];
+      const TOTAL = 1;
+      const TITLES = ['准备就绪'];
       let cur = 1;
 
       function slide(n){ return document.getElementById('iSlide'+n); }
@@ -1719,9 +1621,9 @@
         setTimeout(()=>{
           outEl.classList.remove('active','anim-out');
           inEl.classList.add('active','anim-in');
-          dot(cur).classList.remove('active');
+          const dOld=dot(cur); if(dOld) dOld.classList.remove('active');
           cur = n;
-          dot(cur).classList.add('active');
+          const dNew=dot(cur); if(dNew) dNew.classList.add('active');
           paintBar();
         }, 280);
       }
@@ -1741,7 +1643,7 @@
         }
         goTo(cur+1);
       });
-      prevBtnEl.addEventListener('click',()=>{ if(cur>1) goTo(cur-1); });
+      if(prevBtnEl) prevBtnEl.addEventListener('click',()=>{ if(cur>1) goTo(cur-1); });
       const backNameEl = document.getElementById('introBackNameBtn');
       if(backNameEl) backNameEl.addEventListener('click',()=>{
         const b = document.getElementById('backToNameBtn');
@@ -1783,11 +1685,11 @@
             for(let i=1;i<=TOTAL;i++){
               const s=slide(i);
               s.classList.remove('active','anim-in','anim-out');
-              dot(i).classList.remove('active');
+              const d=dot(i); if(d) d.classList.remove('active');
             }
             cur=1;
             slide(1).classList.add('active','anim-in');
-            dot(1).classList.add('active');
+            const d1=dot(1); if(d1) d1.classList.add('active');
             const nav=document.getElementById('introNavBar');
             if(nav) nav.style.display='';
             paintBar();
@@ -4856,59 +4758,7 @@ function buildActionCard(a, idx){
         return cold.length ? `<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:#8fb9d4">❄ 标记的人还停在「初步理解」：这一轮不管他，每回合会自己往回掉；推到「有限认同」才站得住。</div>` : '';
       })()}
       ${a.id==='reorg'?`<div class="small" style="margin:-2px 0 10px;font-size:11.5px;color:var(--muted)">🏛 调整范围：总部 CEO / CFO 的汇报线不在你的权限内；区域总经理已经直接向你汇报，无需调整。</div>`:''}
-      <div class="targets">${(()=>{ 
-        /* v62：不再预演"这一下能推多少"。选人时只给观察得到的东西：
-           他现在的状态、分数、你访谈出来的偏好方向（▲/▼，不给倍数）。 */
-        return Object.entries(state.people).filter(([id])=>id!=='pm' && !(a.id==='reorg'&&['ceo','cfo','region'].includes(id))).map(([id,p])=>{
-        const soft = state.softened[id] ? '<span title="扩散圈" style="color:var(--success);font-weight:700">⚡</span>' : '';
-        const bridge = isBridge(id) ? '<span title="桥梁节点" style="color:var(--primary)">🌉</span>' : '';
-        /* v62：访谈解锁的是"他吃哪一套"这个判断，不是倍数。
-           只标方向（▲ 吃这套 / ▼ 反感这套），具体折扣留给执行后的结果页。 */
-        let prefMark='';
-        if(knowsSecret(id)){
-          const mul=preferenceMultiplier(id, a.type);
-          if(mul>=1.15) prefMark=`<span style="color:var(--success);font-weight:700" title="他吃「${a.type}」这一套：同类动作对他更有效">▲${a.type}</span>`;
-          else if(mul<=0.85) prefMark=`<span style="color:var(--danger);font-weight:700" title="他反感「${a.type}」这一套：同类动作对他效果打折">▼${a.type}</span>`;
-        }
-        /* v72：连「⚠️ 这个人现在不能表彰」也撤掉了——它是同一个判断的另一半。
-           误用表彰仍然有代价，但代价由执行后的结果页来教，不在点之前先告诉你答案。 */
-        // v39：内部培训——讲师位/学员位
-        let roleMark='';
-        let roleDim=false;
-        if(a.roleMode==='teacher'){
-          const sel=state.selectedTargets.indexOf(id);
-          if(sel===0) roleMark='<span title="讲师">🎓</span>';
-          else if(sel>0) roleMark='<span title="学员">👤</span>';
-          if(state.selectedTargets.length===0) roleDim = (p.status!==4);
-          else roleDim = (p.status===4);
-        }
-        /* v72：选人区不再预判「这个动作对他合不合适」。
-           v48 起每个人名后面挂着「正当时 / 时机偏早 / 时机偏晚」，等于把这一局最该练的判断
-           直接印在按钮上——学生照着标签点，练不到「先看他在哪一步，再挑工具」。
-           现在选人时只给观察得到的东西：他现在哪一档、多少分、你谈出来的偏好方向。
-           对路与否、能推多少，执行后在结果页逐人交代。 */
-        const riskStyle = roleDim ? `style="opacity:${roleDim?0.45:1}"` : '';
-        // Progress bar: score vs next threshold
-        const stubborn = ['union','ops','engineer'];
-        // v48：三档——初步理解(0-64) / 有限认同(65-84) / 完全配合(85+)
-        const thresholds = stubborn.includes(id) ? [55,90,100] : [50,85,100];
-        const nextThresh = thresholds.find(t => p.score < t) || 100;
-        const prevThresh = thresholds[thresholds.indexOf(nextThresh)-1] || 0;
-        const barPct = nextThresh > prevThresh ? Math.round((p.score - prevThresh) / (nextThresh - prevThresh) * 100) : 100;
-        const barColor = p.status===4 ? 'var(--success)' : p.score >= nextThresh*0.8 ? '#f59e0b' : 'var(--primary)';
-        const scoreLabel = `${p.score}分`;
-        const blocks = Math.round(barPct/20); // 0-5 filled blocks out of 5
-        const barBlocks = '█'.repeat(blocks) + '░'.repeat(5-blocks);
-        return `<button class="target ${state.selectedTargets.includes(id)?'on':''}" data-id="${id}" ${riskStyle} onclick="event.stopPropagation();toggleTarget('${id}')">
-          <span>${GLYPHS[p.status]} ${p.name} ${roleMark}${soft}${bridge}${prefMark}${p.status<2?'<span class="cold-mark" title="还在「初步理解」：这一轮不管他，每回合会自己往回掉">❄</span>':''}</span>
-          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:0">
-            <span style="color:${barColor};letter-spacing:-1px;font-size:10px">${barBlocks}</span>
-            <span style="color:var(--text);font-weight:600">${scoreLabel}</span>
-            ${(state.selectedAction===idx && a.need && !a.roleMode && !knowsSecret(id))?`<span style="color:var(--muted);font-weight:700" title="没打探过：你不知道他会怎么反应">?</span>`:''}
-          </span>
-        </button>`;
-        }).join('');
-      })()}</div></div>` : '';
+      <div class="small" style="margin:0;font-size:11.5px;color:var(--muted)">👆 在网络图上点选人物（单击选人，再点取消）；已选人数与消耗见上方。</div></div>` : ''
 
     const reasonChips = [];
     if(credBad) reasonChips.push('<span class="chip warn reason-chip">信誉 '+state.credibility+'/'+a.reqCred+' · 压力 +'+Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))+'</span>');
@@ -7723,11 +7573,13 @@ document.querySelectorAll('#netViewBar .nv-btn').forEach(btn=>{
     try{ safeStorage.setItem('co-v17-learnerName', name); }catch(_){}
     if(introTag) introTag.textContent = '' + name;
     if(window._refreshIntroName) window._refreshIntroName();
-    // Advance to slide 2 (mission)
-    if(window._introGoTo) window._introGoTo(2);
+    /* v41(仿 ESG)：旧版简报页已删——姓名一过，直接开始（startBtn 会拉起 TaskDeck） */
+    const sb=document.getElementById('startBtn');
+    if(sb) sb.click();
   });
 
-  el('backToNameBtn').addEventListener('click', ()=>{
+  const _backName = el('backToNameBtn');
+  if(_backName) _backName.addEventListener('click', ()=>{
     // Scroll slide 1 name input into view instead of going to a separate screen
     if(window._introGoTo) window._introGoTo(1);
     setTimeout(()=>{ if(nameInput){ nameInput.focus(); nameInput.scrollIntoView({behavior:'smooth',block:'center'}); } }, 320);
@@ -7955,7 +7807,8 @@ const TaskDeck=(function(){
 })();
 
 /* v17：startBtn = 「开始模拟」（揭示顶栏/HUD + 进入 task 回顾页） */
-el('startBtn').addEventListener('click',()=>{
+const _startBtn = el('startBtn');
+if(_startBtn) _startBtn.addEventListener('click',()=>{
   // 保障：如果用户直接跳过姓名页（如利用 URL），也尝试读存储
   if(!state.learnerName){
     try{ state.learnerName = safeStorage.getItem('co-v17-learnerName') || ''; }catch(_){}
