@@ -5286,13 +5286,13 @@ function updateFlowBar(){
   const needMore = a.need>0 ? Math.max(0, tMin(a)-state.selectedTargets.length) : 0;
   const costly = wait>0 || state.resources<costNow;
   btn.textContent = !ready
-    ? `② 还要再选 ${needMore} 人`
+    ? `② 还要在图上选 ${needMore} 人`
     : (costly ? '▶ 仍然执行' : `▶ 执行「${a.label}」`);
   setStep(ready ? 3 : 2);
   let h=`已选动作：${a.label}`;
   const problems=[];
   const warnings=[];
-  if(a.need>0 && state.selectedTargets.length<tMin(a)) problems.push(`还需选${tMin(a)-state.selectedTargets.length}人（最少 ${tMin(a)} 人）`);
+  if(a.need>0 && state.selectedTargets.length<tMin(a)) problems.push(`还需在图上点选 ${tMin(a)-state.selectedTargets.length} 人（最少 ${tMin(a)} 人）`);
   if(wait>0) warnings.push(`冷却还差 ${wait} 轮——硬开算抢跑，执行后压力 +1`);
   if(state.resources<costNow){
     warnings.push(a.need>0
@@ -6264,19 +6264,37 @@ function updatePassBanner(){
 /* =========================================================
    选择/执行
    ========================================================= */
-/* v67：点一下就是「选它」，点第二下不再取消。
-   原来是 toggle——已经选中的卡再点一次会取消，分组和选人区一起收起来，
-   学生看到的就成了「有时候点开会展开，有时候点了没反应」。
-   现在点已选中的卡＝重新摊开它（分组、详细参数、选人区），不会把它关掉；
-   想换动作直接点另一张，不用先取消。 */
+/* v171（照 ESG v58）：选动作＝收起选人抽屉，整张网络图露出来，
+   点图上的头像才是唯一选人路径（之前抽屉+遮罩盖满全屏，图上根本点不到人）。
+   再点同一张已选中的卡＝解选收回（卡片钉回原位，不跳页）。 */
 function chooseAction(idx, opts){
   if(state.ended) return;
   const a=ACTIONS[idx];
   if(!a) return;
+  try{ closeActionSheet(); }catch(_){}
   const same=state.selectedAction===idx;
+  if(same){
+    const beforeCard=document.querySelector(`.action[data-i="${idx}"]`);
+    const anchorTop=beforeCard?beforeCard.getBoundingClientRect().top:null;
+    state.selectedAction=null;
+    state.selectedTargets=[];
+    state.targetHint='';
+    if(state.detailsOpen) state.detailsOpen.delete(a.id);
+    render();
+    if(anchorTop!==null){
+      const afterCard=document.querySelector(`.action[data-i="${idx}"]`);
+      if(afterCard){
+        const d=afterCard.getBoundingClientRect().top-anchorTop;
+        if(Math.abs(d)>1){
+          const cur=window.scrollY||window.pageYOffset||0;
+          try{ window.scrollTo(0, Math.max(0, cur+d)); }catch(_){ window.scrollBy(0, d); }
+        }
+      }
+    }
+    return;
+  }
   state.selectedAction=idx;
-  // 换动作才清空已选目标；重复点同一张卡不该把刚挑好的人清掉
-  if(!same){ state.selectedTargets=[]; state.targetHint=''; }
+  state.selectedTargets=[]; state.targetHint='';
   // v42：选中动作时只展开它所在的那一组
   if(!state.detailsOpen) state.detailsOpen=new Set();
   state.detailsOpen.add(a.id);
@@ -6292,8 +6310,6 @@ function chooseAction(idx, opts){
     renderActions(); updateRunButton();
     drawNetwork('networkSvg2', state.netView||'all');
   }catch(_){ render(); }
-  /* v163：选中动作后确保抽屉是开的——选人区在卡片里，抽屉关着没法选 */
-  try{ openActionSheet(); }catch(_){}
 }
 
 /* v67：不可用的动作被点到时，把卡在哪一步说出来。
