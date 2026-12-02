@@ -2460,42 +2460,54 @@ const safeStorage = (function(){
 const PEOPLE={
   ceo:{name:'总部CEO',role:'总部最高决策者',desc:'总部最高决策者，能提供公开背书，也决定这个项目的预算与时间表。',faction:'总部',score:18,status:0,x:40,y:30,ties:['pm','cfo'],hidden_ties:[],
     hidden_goal:'快速实现ROI，维持股价，避免重大失误',
+    goals:[{t:'快速实现ROI，维持股价，避免重大失误',cat:'制度'},{t:'想在董事会上拿得出整合的公开进展',cat:'沟通'},{t:'先看到一个区域真正跑通的数据，再决定投入力度',cat:'验证'}],
     prefs:{'试点':0.25,'政治':0.20,'对话':-0.15,'沟通':-0.05}},
   pm:{name:'你',role:'海外整合负责人',desc:'跨总部与当地组织协调推进，是整个变革的发起者。',score:100,status:4,x:140,y:75,ties:['ceo','region'],hidden_ties:[],
     hidden_goal:'在总部要求与当地合法性之间找到平衡',
     prefs:{}},
   cfo:{name:'总部CFO',role:'总部资源把关人',desc:'总部资源把关人，掌管预算与财务口径。',faction:'总部',score:12,status:0,x:40,y:120,ties:['ceo'],hidden_ties:['region'],
     hidden_goal:'控制成本，确保财务指标达成',
+    goals:[{t:'控制成本，确保财务指标达成',cat:'制度'},{t:'任何新投入都要先有小范围试点的回报测算',cat:'验证'},{t:'希望团队先具备新流程的操作能力，别推倒重来',cat:'赋能'}],
     prefs:{'规则':0.25,'试点':0.15,'沟通':-0.20,'对话':-0.10}},
   region:{name:'当地区域总经理',role:'区域桥梁人物',desc:'连接总部与当地组织，直接管辖厂长和运营主管。',faction:'当地',score:16,status:0,x:240,y:30,ties:['pm','plant','ops'],hidden_ties:[],
     hidden_goal:'维持当地团队稳定，保护既得利益',
+    goals:[{t:'维持当地团队稳定，保护既得利益',cat:'沟通'},{t:'想先确认变革不耽误交付、不伤客户',cat:'验证'},{t:'借整合把区域的自主权写进正式章程',cat:'制度'}],
     prefs:{'对话':0.25,'培训':0.15,'规则':-0.15}},
   plant:{name:'当地厂长',role:'生产运营部主管',desc:'生产运营部主管，管现场排产与执行节奏。',faction:'当地',score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
     hidden_goal:'保护现场工艺和工人信任，避免生产中断',
+    goals:[{t:'保护现场工艺和工人信任，避免生产中断',cat:'赋能'},{t:'先在小范围试跑成功，他才好跟工人交代',cat:'验证'},{t:'最烦上面只喊话不下场——想看到负责人亲自到一线',cat:'沟通'}],
     prefs:{'培训':0.25,'试点':0.20,'规则':-0.20}},
   hr:{name:'当地HR总监',role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
     hidden_goal:'防止关键人才流失，维持组织稳定',
+    goals:[{t:'防止关键人才流失，维持组织稳定',cat:'赋能'},{t:'整合的事要让大家先充分理解，别让谣言满天飞',cat:'沟通'},{t:'希望新考核和汇报线一次定清楚，别反复折腾',cat:'制度'}],
     prefs:{'对话':0.20,'培训':0.20,'沟通':0.15}},
   sales:{name:'当地销售主管',role:'销售客户部主管',desc:'销售客户部主管，管客户关系，向运营主管汇报。',faction:'当地',score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
     hidden_goal:'维持客户关系，保护销售团队独立性',
+    goals:[{t:'维持客户关系，保护销售团队独立性',cat:'沟通'},{t:'最好有新的成功案例帮他稳住大客户',cat:'验证'},{t:'别让培训占用拜访客户的时间',cat:'赋能'}],
     prefs:{'沟通':0.20,'对话':0.15,'规则':-0.20}},
   ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',score:8,status:0,x:240,y:120,ties:['region','hr','sales'],hidden_ties:[],
     hidden_goal:'保护现有流程权力，维持运营自主权',
+    goals:[{t:'保护现有流程权力，维持运营自主权',cat:'制度'},{t:'先跑通一个小流程验证，再谈全面推广',cat:'验证'},{t:'希望跨部门的事有人坐下来跟他把话说透',cat:'沟通'}],
     prefs:{'试点':0.25,'培训':0.15,'规则':-0.15,'沟通':-0.10}},
   engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ties:['plant','union'],hidden_ties:[],
     hidden_goal:'保护自己的权力和职位，维持老团队利益',
+    goals:[{t:'保护自己的权力和职位，维持老团队利益',cat:'制度'},{t:'只信自己亲手试出来的数据',cat:'验证'},{t:'想先学会新工具新流程，别让他蒙头干',cat:'赋能'}],
     prefs:{'规则':-0.25,'对话':0.20,'培训':0.20}},
   union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ties:['plant','engineer'],hidden_ties:['gov','hr'],
     hidden_goal:'防止裁员，保护薪酬和工作条件',
+    goals:[{t:'防止裁员，保护薪酬和工作条件',cat:'制度'},{t:'工人的诉求必须有人认真听、公开回应',cat:'沟通'},{t:'希望工人先得到实实在在的培训，再谈改流程',cat:'赋能'}],
     prefs:{'规则':-0.25,'培训':0.25,'沟通':0.15}},
   gov:{name:'当地骨干工人',role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['engineer'],hidden_ties:['union'],
     hidden_goal:'维护工人利益，确保工资和福利不下降，防止裁员',
+    goals:[{t:'维护工人利益，确保工资和福利不下降，防止裁员',cat:'制度'},{t:'想先学会新技能，别到时候跟不上被边缘化',cat:'赋能'},{t:'眼见为实——先看身边人试点成了再跟',cat:'验证'}],
     prefs:{'培训':0.25,'对话':0.20,'规则':-0.25}},
   customer:{name:'大客户销售',role:'销售客户部下属',desc:'销售客户部下属，对接大客户。',faction:'当地',score:12,status:0,x:340,y:210,ties:['sales','finance'],hidden_ties:['ceo'],
     hidden_goal:'维持客户满意度，确保订单稳定，保护销售团队的提成',
+    goals:[{t:'维持客户满意度，确保订单稳定，保护销售团队的提成',cat:'沟通'},{t:'希望看到流程改变后交付更快更稳',cat:'验证'},{t:'别动他的提成规则——要动也得写成明文',cat:'制度'}],
     prefs:{'试点':0.25,'规则':0.15,'沟通':0.10}},
   finance:{name:'当地数据分析师',role:'销售客户部下属',desc:'销售客户部下属，负责数据、成本与风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ties:['sales','customer'],hidden_ties:['cfo'],
     hidden_goal:'确保财务安全，跟随强势方',
+    goals:[{t:'确保财务安全，跟随强势方',cat:'沟通'},{t:'数据口径要先统一清楚，别两边报表对不上',cat:'制度'},{t:'想先拿到培训，学会新系统再上岗',cat:'赋能'}],
     prefs:{'规则':0.20,'政治':0.15,'沟通':-0.10}}
 };
 
@@ -2631,11 +2643,79 @@ function decayHint(s){ const d=statusInfo(s).decay; return d<0 ? '越冷回得�
    以及他现在的态度），不知道他是不是关键阻力、也不知道他的偏好和隐藏目标。
    所以「谁更难推」这件事，不能出现在任何默认可见的文本或徽章里。
    ========================================================= */
-const RESISTANT_IDS=['union','ops','engineer'];
-function isResistant(id){ return RESISTANT_IDS.includes(id); }
+/* v167(user)：关键阻力每局随机——开局从「当地中层」抽 1 人、从「当地基层」抽 2 人（照 ESG v55），
+   总量固定为 3，但具体是谁每局不同——要信息打探摸过底才知道。
+   候选排除 CEO/CFO（总部上级）、pm（你自己）、region（桥梁人物，另有角色）。
+   旧存档没有 resistantIds，回退到原固定名单，行为与旧版一致。 */
+const RESISTANT_MID=['ops','plant','hr','sales'];
+const RESISTANT_BASE=['engineer','union','gov','customer','finance'];
+const DEFAULT_RESISTANT_IDS=['union','ops','engineer'];
+function rollResistantIds(){
+  const pick=(arr,n)=>{
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i];a[i]=a[j];a[j]=t; }
+    return a.slice(0,n);
+  };
+  return pick(RESISTANT_MID,1).concat(pick(RESISTANT_BASE,2));
+}
+function isResistant(id){
+  const list=(typeof state!=='undefined' && state && state.resistantIds) ? state.resistantIds : DEFAULT_RESISTANT_IDS;
+  return list.indexOf(id)>=0;
+}
 function knowsSecret(id){ return !!(state.revealed && state.revealed[id]); }
 /* 只有访谈过，才允许把"这个人硬"这件事显示出来 */
 function isKnownResistant(id){ return isResistant(id) && knowsSecret(id); }
+/* v167(user)：每局开局随机 2 条「高层 ↔ 中/基层」台面下连线（照 ESG v106）。
+   无方向；不打探出来（信息打探任一端）就不在图上显示，也不产生扩散加成。
+   在固定的 hidden_ties 之上叠加，不替换。 */
+function rollSeedHidden(people){
+  const out=[];
+  const ids=Object.keys(people).filter(id=>id!=='pm' && !people[id].removed);
+  const TOP=['ceo','cfo','region'];
+  const hi=ids.filter(id=>TOP.includes(id));
+  const lo=ids.filter(id=>!TOP.includes(id));
+  const linked=(a,b)=>{
+    const pa=people[a],pb=people[b];
+    return (pa.ties||[]).includes(b)||(pb.ties||[]).includes(a)
+        || (pa.hidden_ties||[]).includes(b)||(pb.hidden_ties||[]).includes(a);
+  };
+  let guard=0;
+  while(out.length<2 && guard++<80){
+    const a=hi[(Math.random()*hi.length)|0], b=lo[(Math.random()*lo.length)|0];
+    if(!a||!b||a===b) continue;
+    if(linked(a,b)) continue;
+    if(out.some(pr=>pairKey(pr.a,pr.b)===pairKey(a,b))) continue;
+    out.push({a,b});
+  }
+  return out;
+}
+/* v167：隐藏目标随机化（照 ESG v111）——每人 3 条目标池，每局开局抽 1 条写入 hidden_goal。
+   抽中的目标带「对症下药」类别（goalCat）：直接推动命中该类时 ×1.15。
+   只写本局克隆的人物，不污染 PEOPLE 底稿；旧存档没有 goalCat，自然无加成。 */
+function assignGoals(people){
+  Object.keys(people).forEach(id=>{
+    const p=people[id];
+    if(!p || id==='pm' || !p.goals || !p.goals.length) return;
+    const g=p.goals[(Math.random()*p.goals.length)|0];
+    p.hidden_goal=g.t;
+    p.goalCat=g.cat;
+  });
+}
+/* v167：某人已经被打探出来的台面下关系（固定的 hidden_ties + 本局随机的跨层级连线） */
+function hiddenRevealedNeighbors(id){
+  const out=[];
+  const p=state.people[id];
+  if(!p) return out;
+  if(state.revealed[id] && state.deepReveal && state.deepReveal[id]){
+    (p.hidden_ties||[]).forEach(t=>{ if(!out.includes(t)) out.push(t); });
+  }
+  (state.seedHidden||[]).forEach(pr=>{
+    if(!(state.seedHiddenReveal && state.seedHiddenReveal[pairKey(pr.a,pr.b)])) return;
+    const other = pr.a===id ? pr.b : (pr.b===id ? pr.a : null);
+    if(other && !out.includes(other)) out.push(other);
+  });
+  return out;
+}
 
 /* 人数越少，穿透力越强：一对一能聊到心里，四个人一桌只能寒暄 */
 function focusMul(n){
@@ -2777,14 +2857,14 @@ const ACTIONS=[
     // 上一轮也是 exemplify——连用导致信号退化为"作秀"
     if(state.lastActionId === 'exemplify'){
       state.credibility = Math.max(0, state.credibility - 1);
-      const r = affectAll(3, '你再一次亲自示范，但组织开始议论「除了摄影组有实际进展吗」。', '示范');
+      const r = affectAll(3, '你再一次亲自示范，但组织开始议论「除了摄影组有实际进展吗」。', '验证');
       r.details.unshift('⚠️ 连用示范但缺乏其他实质动作配合——信号退化为"作秀"。可信度 -1。');
       return r;
     }
     /* v71：全员动作 9 → 6。这是全场最划算的一键推人：2 个资源、12 个人同时 +9（广覆盖打折后仍有 3-4 分/人），
        冷却 4 回合，一局能按 6-7 次。机器人实测：只用它 + 随便点点，12 个人全转化——「挑对人、用对工具」
        这件事被一个不用挑人的动作抹掉了。降到 6 之后它回到本位：把所有人往前推一截，但推不过 85 分那条线。 */
-    return affectAll(6,'你亲身示范，组织开始观察你的真实行动。','示范');
+    return affectAll(6,'你亲身示范，组织开始观察你的真实行动。','验证');
   }},
   {id:'ceo-endorse',label:'总部背书',weeks:2,cooldown:5,need:0,type:'制度',reqCred:2,disrupt:1,adkar:'DE',desc:'通过公开支持提升你的正当性。首次背书信号最强；反复求背书会消耗与CEO的政治资本。',cooldownReason:'总部的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是"作秀"而非真正的承诺。',run(ids){
     const useN = state.actionUseCount[this.id] || 1; // 本次包含在内
@@ -2799,7 +2879,7 @@ const ACTIONS=[
         ceo.score = Math.max(0, ceo.score - 8);
         if(ceo.score !== oldScore){ updateStatus(ceo); ceoHit.push(ceo.name); }
       }
-      const r = affectAll(2, '你再次请总部站台，但这一次信号强度明显衰减。', '政治');
+      const r = affectAll(2, '你再次请总部站台，但这一次信号强度明显衰减。', '制度');
       r.details.unshift(
         `⚠️ 政治资本透支：这已是你第 ${useN} 次请CEO背书，组织内部开始议论「是不是自己搞不定」。`,
         `可信度 -2，压力 +1。` + (ceoHit.length ? `CEO对你的评分 -8（被频繁"消费"）。` : 'CEO态度已冷淡。')
@@ -2807,7 +2887,7 @@ const ACTIONS=[
       return r;
     }
     // 首次使用——信号清晰
-    return affectAll(7,'总部公开支持了这次变革，信号清晰。','政治');
+    return affectAll(7,'总部公开支持了这次变革，信号清晰。','制度');
   }},
   /* v92：把「私人约谈」拆成两件事。
      原来一张卡同时干三件事——摸清底细、解锁隐藏目标、还顺手推 12 分，
@@ -2838,6 +2918,18 @@ const ACTIONS=[
      if(n>=2){
        r.details.unshift(`👥 一次谈了 ${n} 个人（耗 ${cost} 资源）：每个人的信息都挖齐了，被同一场约谈卷进来的几个人，彼此也熟络了一分。`);
      }
+     /* v167：打探到随机跨层级连线的任一端，这条台面下的关系就浮出来——图上可见，转化后的推动也会顺着它传 */
+     const foundHidden=[];
+     (state.seedHidden||[]).forEach(pr=>{
+       const k=pairKey(pr.a,pr.b);
+       if(!state.seedHiddenReveal[k] && (ids.includes(pr.a)||ids.includes(pr.b))){
+         state.seedHiddenReveal[k]=true;
+         foundHidden.push(`${state.people[pr.a].name} ↔ ${state.people[pr.b].name}`);
+       }
+     });
+     if(foundHidden.length){
+       r.details.push(`🕵️ 顺带打探出一条台面下的关系：${foundHidden.join('、')}——这条线以后会在图上显示，转化后的推动也会顺着它传。`);
+     }
      if(overused.length){
        state.credibility=Math.max(0,state.credibility-1);
        r.details.push(`⚠️ ${overused.map(i=>state.people[i].name).join('、')} 已经被你找过 3 次以上。他们开始觉得你「只问不做」——可信度 -1。`);
@@ -2854,7 +2946,7 @@ const ACTIONS=[
      if(state.persuadeCount[id]>=3){
        state.credibility=Math.max(0,state.credibility-1);
        p.score=Math.max(0,p.score-4); updateStatus(p);
-       const r=affectTargets(ids, 4, '他又听了一遍，但这次开始走神了。', false, '劝说');
+       const r=affectTargets(ids, 4, '他又听了一遍，但这次开始走神了。', false, '沟通');
        r.details.unshift(`⚠️ 这是你第 ${state.persuadeCount[id]} 次劝${p.name}。他已经听过了——再劝下去是纠缠，不是说服（${p.name} -4，可信度 -1）。`);
        return r;
      }
@@ -2900,7 +2992,7 @@ const ACTIONS=[
     r.details.unshift(`✅ 有料可讲：通报引用了 ${convCount} 个真实转化的例子，可信度没有掉。`);
     return r;
   }},
-  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',run(ids){ return affectTargets(ids, Math.round(12*focusMul(ids.length)), ids.length===1?'一对一带着做，对方真的学会了。':'培训让他们获得了实际能力。', false, '培训'); }},
+  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',run(ids){ return affectTargets(ids, Math.round(12*focusMul(ids.length)), ids.length===1?'一对一带着做，对方真的学会了。':'培训让他们获得了实际能力。', false, '赋能'); }},
   {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:4,type:'赋能',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
    desc:'让一个已经转化的人去带三个还没动的人。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」消不掉；自己人讲，说服力来自关系，不来自内容。先点讲师（必须完全配合），再点三位学员。',
    cooldownReason:'内部讲师也要上自己的班，连续开课会拖垮他的本职。',
@@ -2919,7 +3011,7 @@ const ACTIONS=[
        const tags=[];
        if(bridge){ mul*=1.4; tags.push('讲师是桥梁 ×1.4'); }
        if(isInformalPair(tId,sid)){ mul*=1.5; tags.push('两人本来就有私交 ×1.5'); }
-       if(['union','ops','engineer'].includes(sid)){ mul*=0.6; tags.push('学员不服他 ×0.6'); }
+       if(isResistant(sid)){ mul*=0.6; tags.push('学员不服他 ×0.6'); }
        if(weak){ mul*=0.6; tags.push('讲师自己刚过线 ×0.6'); }
        /* v68：乘数封顶 1.8。桥梁（1.4）× 私交（1.5）= 2.1 时，
           一个学员能一次拿走 34 分，三个学员加讲师一次顶别人两轮——
@@ -2927,19 +3019,19 @@ const ACTIONS=[
        const mulUsed=Math.min(1.8, mul);
        if(mul>1.8+1e-9) tags.push('合计按 ×1.8 计');
        const before=q.status;
-       const r=applyGain(sid, Math.round(10*mulUsed), '培训', 'direct');
+       const r=applyGain(sid, Math.round(10*mulUsed), '赋能', 'direct');
        const up = (STATUS_LABELS[q.status]!==STATUS_LABELS[before]) ? `（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）` : '';
        details.push(`${q.name} 听了 ${t.name} 的课，${gainText(sid, r.amount)}${up}${tags.length?'（'+tags.join('、')+'）':''}。`);
        const gained=seedTrust(tId,sid,14);
        if(gained>0) details.push(`🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
      });
-     applyGain(tId, 4, '培训', 'direct');
+     applyGain(tId, 4, '赋能', 'direct');
      details.push(`${t.name} 讲完这一课，自己也更认这件事了（+4）：公开讲过的话，自己更得做到。`);
      state.pressure=Math.min(10, state.pressure+1);
      details.push('⏳ 占用生产时间，压力 +1。');
      return {story:`你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
    }},
-  {id:'pilot',label:'小规模试点',weeks:3,cooldown:5,need:3,type:'验证',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ return affectTargets(ids,16,'试点成功了，示范效应开始显现。',true,'试点'); }},
+  {id:'pilot',label:'小规模试点',weeks:3,cooldown:5,need:3,type:'验证',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ return affectTargets(ids,16,'试点成功了，示范效应开始显现。',true,'验证'); }},
   /* v83：新增「成功案例分享」。
      验证段原来只有两件事：自己先做（示范）、小范围跑通（试点）——都是「造」证据，
      缺一件「把证据递到别人眼前」的事。案例分享补的就是这一环：
@@ -2974,7 +3066,7 @@ const ACTIONS=[
        state.credibility=Math.max(0, state.credibility-1);
        state.pressure=Math.min(10, state.pressure+2);   // 自然回落 1，净 +1
      }
-     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, false, '示范');
+     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, false, '验证');
      // 听众和某个已经转化的人有私交：熟人讲的案例更可信
      let warm=0;
      ids.forEach(id=>{
@@ -2984,7 +3076,7 @@ const ACTIONS=[
        const bonus=warm*2;
        ids.forEach(id=>{
          const src=convIds.find(c=>isInformalPair(c,id));
-         if(src) applyGain(id, bonus, '示范', 'spread', src);
+         if(src) applyGain(id, bonus, '验证', 'spread', src);
        });
        details.push(`🤝 其中 ${warm} 个人跟案例主角本来就有私交，熟人讲的事更可信（每人再 +${bonus}）。`);
      }
@@ -3036,7 +3128,7 @@ const ACTIONS=[
     }
 
     // 成功：表彰本人 + 故事顺着他的关系网传给两个还没动的人
-    const r = affectTargets(ids, 12, `你公开表彰了${p.name}，他的故事开始在组织里传。`, true, '政治');
+    const r = affectTargets(ids, 12, `你公开表彰了${p.name}，他的故事开始在组织里传。`, true, '赋能');
     const heard=[];
     (p.ties||[]).forEach(t=>{
       if(heard.length>=2) return;
@@ -3061,7 +3153,7 @@ const ACTIONS=[
     if(convCount < 3){
       state.credibility = Math.max(0, state.credibility - 2);
       state.pressure = Math.min(10, state.pressure + 2);
-      const r = affectAll(5,'奖惩口径改了，但组织里还没有一个能拿出来说的例子——大家只当是又一次「上面又要考核了」。','规则');
+      const r = affectAll(5,'奖惩口径改了，但组织里还没有一个能拿出来说的例子——大家只当是又一次「上面又要考核了」。','制度');
       r.details.unshift(
         '⚠️ 没有成果垫底的制度：可信度 -2、压力 +2，效果只兑现了一半。',
         '💡 制度是放大器，不是发动机：先让三四个人真的走通，同一纸文件的分量会完全不同。'
@@ -3071,7 +3163,7 @@ const ACTIONS=[
       return r;
     }
     state.ruleAnchor = 4;
-    const r2 = affectAll(12,'奖惩制度开始产生效果。这个制度改变突破了后期的阈值锁限制，成为终极推动力。','规则');
+    const r2 = affectAll(12,'奖惩制度开始产生效果。这个制度改变突破了后期的阈值锁限制，成为终极推动力。','制度');
     r2.details.push('🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。这套机制开始替你盯着——而不是靠你天天去谈。');
     return r2;
   }},
@@ -3112,7 +3204,7 @@ const ACTIONS=[
      p.score=clamp(p.score+gain,0,100); updateStatus(p);
      state.touchedThisTurn.add(id); state.touchedThisTurn.add(best);
      try{
-       state.turnEvents.push({id, mode:'action', actionType:'规则', base:gain, pref:1, soft:1,
+       state.turnEvents.push({id, mode:'action', actionType:'制度', base:gain, pref:1, soft:1,
          amount:Math.round(p.score-scoreBefore), from:Math.round(scoreBefore), to:Math.round(p.score),
          prev:prevStatus, now:p.status, locked:false});
      }catch(_){}
@@ -3163,7 +3255,7 @@ const ACTIONS=[
        state.touchedThisTurn.add(t);
        if(q.score===b) return 0;
        try{
-         state.turnEvents.push({id:t, mode, actionType:'规则', base:-amt, pref:1, soft:1,
+         state.turnEvents.push({id:t, mode, actionType:'制度', base:-amt, pref:1, soft:1,
            amount:Math.round(q.score-b), from:Math.round(b), to:Math.round(q.score),
            prev, now:q.status, locked:false});
        }catch(_){}
@@ -3255,7 +3347,7 @@ function initState(){
   const role = ROLES[currentRoleId] || ROLES.integrator;
   let savedName = '';
   try{ savedName = safeStorage.getItem('co-v17-learnerName') || ''; }catch(_){}
-  return {
+  const st = {
     learnerName: savedName,
     currentScreen:'intro',
     round:1,
@@ -3330,6 +3422,11 @@ function initState(){
     tippingPointReached:false,
     tippingPointRound:null
   };
+  /* v167：每局随机——关键阻力名单（中层 1 + 基层 2）/ 跨层级台面下连线 2 条（照 ESG v55/v106） */
+  st.resistantIds = rollResistantIds();
+  st.seedHidden = rollSeedHidden(st.people);
+  st.seedHiddenReveal = {};
+  return st;
 }
 
 function clonePeople(){
@@ -3341,6 +3438,8 @@ function clonePeople(){
   Object.keys(cloned).forEach(id=>{ cloned[id].id = id; });
   // v134：随机分配偏好档案（含描述），总量平衡器收口
   assignProfiles(cloned);
+  // v167：每人从 3 条隐藏目标池抽 1 条（含「对症下药」类别）
+  assignGoals(cloned);
   // v17: 恢复用户拖拽过的节点坐标
   try{
     const saved = JSON.parse(safeStorage.getItem('co-v17-nodePos') || '{}');
@@ -3365,8 +3464,7 @@ function statusLabelFor(id, s){ return id==='pm' ? '发起人' : STATUS_LABELS[s
 function updateStatus(p){
   // v30：完全配合是终态，不会因为后来没人管就退回去
   if(p.status>=4) return;
-  const stubborn = ['union','ops','engineer'];
-  const isStubborn = stubborn.includes(p.id);
+  const isStubborn = isResistant(p.id);   // v167：硬骨头每局随机（旧存档回退原名单）
   /* 临界点不改门槛——它只做两件事：一次性把已经"有限认同"的人往前推一把，
      以及永久提高广覆盖的渗透力。最后一跳仍然必须由学生自己打穿，
      否则"过线即通关"会把整局的意义抹掉。 */
@@ -3406,8 +3504,14 @@ function isBridge(id){ const p=state.people[id]; return p && p.ties && p.ties.le
 /* v17 修复：
    - 「沟通」和「对话」容易被混淆，视为同义词相互回落
    - 「扩散」作为二度扩散的占位符，不应存在于 prefs——二度扩散调用时应传入原动作类型 */
+/* v167 修复（重要）：v136 把偏好键改成四段（沟通/验证/赋能/制度）后，引擎里还在传旧名
+   （示范/试点/培训/规则/政治/对话/劝说），导致验证/赋能/制度三类偏好从 v136 起一直没生效。
+   这里统一归一到四大类；偏好键与动作类型从此一一对应。 */
+const PREF_ALIAS={'示范':'验证','试点':'验证','培训':'赋能','规则':'制度','政治':'制度','对话':'沟通','劝说':'沟通'};
+function actionCat(t){ return PREF_ALIAS[t] || t; }
 function preferenceMultiplier(personId, actionType){
   if(!actionType) return 1.0;
+  actionType = actionCat(actionType);
   const p=state.people[personId];
   if(!p || !p.prefs) return 1.0;
   let modifier = p.prefs[actionType];
@@ -3577,7 +3681,7 @@ function thresholdLock(personId, gainedAmount, viaDirectOrSpread, actionType){
      奖惩、汇报关系这类「规则」型动作不吃 50 分锁——这正是纯制度路线唯一的活路：
      它推不动还没开始的人（对最冷的人只有四折），但一旦人动起来了，它能一直推到底。
      通报、表彰这些「沟通」型动作照旧被锁，它们靠的是共识，不是权限。 */
-  if(actionType==='规则') return gainedAmount;
+  if(actionType==='制度') return gainedAmount;
   if(p.score>=50 && !viaDirectOrSpread){
     return Math.round(gainedAmount * broadLockRate());
   }
@@ -3614,6 +3718,10 @@ function applyGain(personId, rawAmount, actionType, mode, via){
   // 偏好
   const prefMul = preferenceMultiplier(personId, actionType);
   amount = amount * prefMul;
+  /* v167：隐藏目标「对症下药」（照 ESG v111）——直接推动命中本局抽中的目标类别时 ×1.15。
+     只作用于 direct：扩散 / 广覆盖不吃，打探信息换的是「精准」而非全面加成。 */
+  let goalMul = 1;
+  if(mode==='direct' && p.goalCat && actionType && actionCat(actionType)===p.goalCat){ goalMul=1.15; amount=amount*goalMul; }
   // 广覆盖阻力
   if(mode==='broad') amount = amount * broadResistanceFactor(personId);
   // v48：定向动作看档位匹配——同一把锤子，砸在不同阶段的人身上效果不同
@@ -3725,7 +3833,8 @@ function affectTargets(ids, amount, story, spill=false, actionType){
       if(tag.k==='bad')  return '——'+tag.tip.replace(/。$/,'');
       return '';
     })();
-    details.push(`${p.name}获得直接推动${prefHint}${fitNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
+    const goalNote=(p.goalCat && actionCat(actionType)===p.goalCat)?'——这正对他最在意的事（×1.15）':'';
+    details.push(`${p.name}获得直接推动${prefHint}${fitNote}${goalNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
     if(r.newlyConverted) newlyConverted.push(id);
     if(spill){
       p.ties.forEach(t=>{
@@ -3791,7 +3900,7 @@ function contagionStrength(converterId, neighborId, hop){
   let base = 7;
   if(isBridge(converterId)) base *= 1.55;            // 桥梁人物：一个人带动一片
   base *= informalMul(converterId,neighborId,1.25,0.30);   // 有私交：×1.25 → ×1.55
-  if(['union','ops','engineer'].includes(neighborId)) base *= 0.55; // 硬骨头：只认自己的判断
+  if(isResistant(neighborId)) base *= 0.55; // 硬骨头：只认自己的判断（v167：每局随机）
   if(hop===2) base *= 0.45;
   return Math.max(1, Math.round(base));
 }
@@ -3813,12 +3922,15 @@ function handleConversions(newlyConverted, details, originActionType){
     }
     // v27：社会传染——他替你说话了
     const pushed=[];
-    (state.people[id].ties||[]).forEach(t=>{
+    const spreadChans=[...(state.people[id].ties||[])];
+    /* v167：打探出来的台面下关系（固定的 + 本局随机的）也是扩散通道 */
+    hiddenRevealedNeighbors(id).forEach(t=>{ if(!spreadChans.includes(t)) spreadChans.push(t); });
+    spreadChans.forEach(t=>{
       const q=state.people[t]; if(!q||q.status>=4||alreadySpread.has(t)) return;
       const amt=contagionStrength(id,t,1);
        if(amt<=0) return;
       const before=q.status;
-      applyGain(t, amt, originActionType||'示范', 'spread', id);
+      applyGain(t, amt, originActionType||'验证', 'spread', id);
       if(q.status>before){
         pushed.push(`${q.name}（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）`);
       }
@@ -3831,7 +3943,7 @@ function handleConversions(newlyConverted, details, originActionType){
     if(partners.length){
       const hit=[];
       partners.forEach(x=>{
-        const r2=applyGain(x,5,originActionType||'示范','spread',id);
+        const r2=applyGain(x,5,originActionType||'验证','spread',id);
         if(r2.newlyConverted && !alreadySpread.has(x)) secondWave.push(x);
         hit.push(state.people[x].name);
       });
@@ -3847,7 +3959,7 @@ function handleConversions(newlyConverted, details, originActionType){
         const q=state.people[t]; if(!q) return;
         if(q.status<3 && !alreadySpread.has(t)){
           // v17：用原动作类型，使偏好系数生效
-          const r = applyGain(t, 4, originActionType || '示范', 'spread', id);
+          const r = applyGain(t, 4, originActionType || '验证', 'spread', id);
           if(r.newlyConverted) secondWave.push(t);
         }
       });
@@ -3863,7 +3975,7 @@ function handleConversions(newlyConverted, details, originActionType){
 function describePrefHit(personId, actionType){
   if(!state.revealed[personId]) return '';
   const p=state.people[personId];
-  const m = p.prefs && p.prefs[actionType];
+  const m = p.prefs && p.prefs[actionCat(actionType)];
   if(!m) return '';
   if(m>=0.15) return `（正中偏好 +${Math.round(m*100)}%）`;
   if(m<=-0.15) return `（逆其偏好 ${Math.round(m*100)}%）`;
@@ -3875,9 +3987,8 @@ function describePrefHit(personId, actionType){
    ========================================================= */
 function applyConsequences(action, impact){
   const notes=[];
-  const resistanceRoles = ['union','ops']; // 工会主席和运营主管是核心抵抗角色，失败惩罚加倍
   const targetId = state.selectedTargets[0];
-  const isResistanceRole = targetId && resistanceRoles.includes(targetId);
+  const isResistanceRole = targetId && isResistant(targetId);   // v167：核心抵抗角色每局随机，失败惩罚加倍
 
   // v20: noCredChange flag — action explicitly opted out of credibility change (e.g. zero-pressure team-building)
   if(impact.noCredChange){
@@ -4102,11 +4213,20 @@ function renderDetail(id, boxId){
   const softenInfo = state.softened[id] ? `<div class="small" style="margin-top:8px;color:var(--success)">⚡ 处于扩散影响圈（来自 ${state.people[state.softenedOrigin[id]]?.name||'—'}）：剩 ${state.softened[id]} 回合</div>` : '';
   const bridgeNote = isBridge(id) ? `<span class="chip good" style="margin-left:6px">🌉 桥梁节点（ties ${p.ties.length}）</span>` : '';
   let hiddenTiesSection = '';
-  if(state.revealed[id] && state.deepReveal && state.deepReveal[id] && p.hidden_ties && p.hidden_ties.length > 0) {
-    const hiddenTiesNames = p.hidden_ties.map(t=>state.people[t]?.name).filter(Boolean).join('、');
-    hiddenTiesSection = `<div class="small" style="margin-top:8px;padding:8px;background:rgba(217,119,6,.08);border-radius:6px;border-left:3px solid #d97706">
-      <strong style="color:#d97706">🔗 朋友关系（打探后发现）：</strong>${hiddenTiesNames}
-    </div>`;
+  if(state.revealed[id] && state.deepReveal && state.deepReveal[id]) {
+    /* v167：固定的台面下关系 + 本局随机的跨层级连线（打探出任一端才显示） */
+    const hiddenTiesNames = (p.hidden_ties||[]).map(t=>state.people[t]?.name).filter(Boolean);
+    (state.seedHidden||[]).forEach(pr=>{
+      if(!state.seedHiddenReveal || !state.seedHiddenReveal[pairKey(pr.a,pr.b)]) return;
+      const other = pr.a===id ? pr.b : (pr.b===id ? pr.a : null);
+      const nm = other ? state.people[other]?.name : null;
+      if(nm && !hiddenTiesNames.includes(nm)) hiddenTiesNames.push(nm);
+    });
+    if(hiddenTiesNames.length){
+      hiddenTiesSection = `<div class="small" style="margin-top:8px;padding:8px;background:rgba(217,119,6,.08);border-radius:6px;border-left:3px solid #d97706">
+        <strong style="color:#d97706">🔗 朋友关系（打探后发现）：</strong>${hiddenTiesNames.join('、')}
+      </div>`;
+    }
   }
   let hiddenSection = '';
   if(state.revealed[id]){
@@ -4121,7 +4241,7 @@ function renderDetail(id, boxId){
     const _deep = (id==='pm') || !!(state.deepReveal && state.deepReveal[id]);
     const goalHtml = p.hidden_goal
       ? (_deep
-          ? `<strong style="color:var(--s3)">💭 隐藏目标：</strong>${p.hidden_goal}`
+          ? `<strong style="color:var(--s3)">💭 隐藏目标：</strong>${p.hidden_goal}${p.goalCat?`<div class="small" style="color:var(--s3);margin-top:2px">🎯 对症下药：「${p.goalCat}」类动作直接推动 +15%</div>`:''}`
           : `<div style="color:var(--muted);margin-bottom:6px">🔒 隐藏目标：还没摸清——做一次「信息打探」就能问出来，谈几个人都行。</div>`)
       : '';
     // pm 没有偏好表，也没有隐藏目标——跳过
@@ -4288,6 +4408,10 @@ function drawNetwork(svgId, forceView){
     Object.entries(state.people).forEach(([id,p])=>{
       if(!(p.hidden_ties && state.revealed[id] && state.deepReveal && state.deepReveal[id])) return;
       p.hidden_ties.forEach(t=>edgeLine(id,t,'hidden'));
+    });
+    /* v167：本局随机的跨层级连线，打探出任一端后画成台面下关系 */
+    (state.seedHidden||[]).forEach(pr=>{
+      if(state.seedHiddenReveal && state.seedHiddenReveal[pairKey(pr.a,pr.b)]) edgeLine(pr.a,pr.b,'hidden');
     });
   }
   // 组织图上的正式关系
