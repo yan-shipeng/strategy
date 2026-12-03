@@ -466,6 +466,10 @@
       .flow-steps .arrow{display:none}
     }
     .log-item{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);margin-bottom:12px;animation:slideIn 0.3s ease}
+    /* v192：阻力者发难强调块——红框，置顶 */
+    .backlash-box{border:1px solid rgba(224,80,80,.45)!important;border-left:4px solid #e05252!important;background:rgba(224,80,80,.09)!important;box-shadow:0 0 0 1px rgba(224,80,80,.12),0 4px 18px rgba(224,80,80,.12)}
+    .backlash-box>strong{color:#ff8a8a;font-size:14px}
+    .backlash-list{margin:8px 0 0 18px;padding:0;font-size:12.5px;line-height:1.8;color:#f3d7d7}
 
     /* 里程碑标签 */
     .milestone-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(224,180,58,.15);color:#e0c03a;border:1px solid rgba(224,180,58,.35);margin-left:6px}
@@ -6301,7 +6305,18 @@ function showModal(){
 
   // v26：逐人增益那一句已经进了上面的表，这里不再重复
   // v27：剩下的文字细节收进一个折叠块，避免弹窗变成一堵等重的灰盒子墙
-  const leftovers = x.details.filter(t=>!/获得直接推动/.test(t));
+  /* v192：硬骨头发难（💥/🔥 以及聚会的场面僵住）从过程细节里提出来，
+     在弹窗顶部单独红框强调——这是对玩家最有教学价值的意外事件，不能埋在折叠区 */
+  const ALERT_RE=/^(💥|🔥|⚠️ 场面僵住)/;
+  const alerts=(x.details||[]).filter(t=>ALERT_RE.test(t));
+  const leftovers = x.details.filter(t=>!/获得直接推动/.test(t)&&!ALERT_RE.test(t));
+  if(alerts.length){
+    const box=document.createElement('div'); box.className='log-item backlash-box';
+    box.innerHTML='<strong>🧨 阻力者发难</strong>'+
+      '<div class="small muted" style="margin-top:3px">硬骨头没有被单独谈透就被拉进了集体场合——他的抵制是规则内必然，不是随机惩罚。</div>'+
+      '<ul class="backlash-list">'+alerts.map(t=>`<li>${t}</li>`).join('')+'</ul>';
+    body.insertBefore(box, body.children[1]||null);
+  }
   if(leftovers.length){
     const box=document.createElement('details'); box.className='log-item detail-fold';
     box.innerHTML = `<summary>📋 过程细节（${leftovers.length} 条）</summary>`+
