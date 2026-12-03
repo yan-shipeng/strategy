@@ -4243,6 +4243,23 @@ function groupResisterReaction(a, impact){
     : (state.selectedTargets||[]).filter(id=>state.people[id]&&!state.people[id].removed);
   const res=ids.filter(id=>isResistant(id));
   if(!res.length) return;
+  impact.details=impact.details||[];
+  /* v200(user)：全体动作（进展通报/公开课/调整奖惩，need=0 覆盖所有人）——
+     没有人被「拉进」场合，刺头不搞事：没有公开抵制、没有压力/可信度反噬、没有冷场。
+     他们只是对全员喊话接受度低：未转化的阻力者本次获得的作用打六折。 */
+  if(a.need===0){
+    res.forEach(id=>{
+      const q=state.people[id];
+      if(!q||q.removed||q.status>=4) return;
+      const gained=(state.turnEvents||[]).filter(e=>e.id===id&&e.mode!=='spread').reduce((s,e)=>s+Math.max(0,e.amount),0);
+      if(gained>0){
+        const cut=Math.round(gained*0.4);
+        q.score=Math.max(0,q.score-cut); updateStatus(q);
+        impact.details.push(`🧊 ${q.name} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${cut}）。`);
+      }
+    });
+    return;
+  }
   const s1=res.filter(id=>state.people[id].status<=1);
   const s2=res.filter(id=>{const s=state.people[id].status;return s===2||s===3;});
   const s3=res.filter(id=>state.people[id].status>=4);
@@ -6384,7 +6401,7 @@ function showModal(){
   if(alerts.length){
     const box=document.createElement('div'); box.className='log-item backlash-box';
     box.innerHTML='<strong>🧨 阻力者发难</strong>'+
-      '<div class="small muted" style="margin-top:3px">硬骨头没有被单独谈透就被拉进了集体场合——他的抵制是规则内必然，不是随机惩罚。</div>'+
+      '<div class="small muted" style="margin-top:3px">阻力者的抵制是规则内必然，不是随机惩罚——先打探摸清他是谁、吃哪一套，再决定怎么推。</div>'+
       '<ul class="backlash-list">'+alerts.map(t=>`<li>${t}</li>`).join('')+'</ul>';
     body.insertBefore(box, body.children[1]||null);
   }

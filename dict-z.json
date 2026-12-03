@@ -782,7 +782,6 @@
   "，${a} 个同伴额外被打动（+2，经他的关系带动）": ", ${a} companions were extra moved (+2, carried through his ties)",
   "💡 聚会是当众场合——只要屋里还有「初步理解」阶段的硬骨头，他就会当场表态。想摸清谁是硬骨头，两个人单独聊；想把人凑齐，先确认屋里没有他。": "💡 A gathering is a public setting — as long as a stage-1 hardliner is in the room, he'll speak up on the spot. To find out who's a hardliner, talk one-on-one; to gather a group, first make sure he's not in it.",
   "🧨 阻力者发难": "🧨 Resister Backlash",
-  "硬骨头没有被单独谈透就被拉进了集体场合——他的抵制是规则内必然，不是随机惩罚。": "The diehard was pulled into a group setting without being won over one-on-one — his pushback is a rule-based consequence, not random punishment.",
   "⚠️ 场面僵住": "⚠️ The room freezes",
   "② 还要在图上选 ${needMore} 人": "② pick ${needMore} more on the map",
   "还需在图上点选 ${a} 人（最少 ${b} 人）": "pick ${a} more on the map (min ${b})",
@@ -803,5 +802,7 @@
   "被转化的人现身说法，是组活动里最值钱的存在。": "a converted person speaking from experience is the most valuable presence in a group setting.",
   "硬推之前，先用信息打探摸清他的偏好和忌惮——不是每个人都吃这一套。": "Before pushing again, scout his preferences and reservations — not everyone responds to the same tool.",
   "💥 ${a} 不吃这一套：「你做得再多，也证明不了这事跟我有什么关系。」当面顶了回来——压力 +1，可信度 -1。${b}": "💥 ${a} is not buying it: \"No matter how well you do it, that proves nothing about what it means for me.\" He pushes back to your face — pressure +1, credibility -1. ${b}",
-  "第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。": "A stage-1 hardliner defends even one-on-one: scout his preferences and hidden goal first, then come back with the tool he actually responds to."
+  "第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。": "A stage-1 hardliner defends even one-on-one: scout his preferences and hidden goal first, then come back with the tool he actually responds to.",
+  "阻力者的抵制是规则内必然，不是随机惩罚——先打探摸清他是谁、吃哪一套，再决定怎么推。": "Resister pushback is a rule-based consequence, not random punishment — scout to learn who he is and what moves him, then decide how to push.",
+  "🧊 ${a} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${b}）。": "🧊 ${a} doesn't really buy mass announcements — lower acceptance, he only takes 60% of the effect (-${b})."
 }
