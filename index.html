@@ -2887,7 +2887,7 @@ const GATHERING_ACTION = {
 
     /* 硬骨头：三个人以上才有「当众」这回事。两个人是一对一，他就算不满也不会翻脸。 */
     const stubborn = (n>=3)
-      ? ids.filter(id=>['union','ops','engineer'].includes(id) && state.people[id].status===0)
+      ? ids.filter(id=>isResistant(id) && state.people[id].status===0)
       : [];
     if(stubborn.length){
       state.pressure=Math.min(10, state.pressure+1);
@@ -4371,14 +4371,13 @@ function applyConsequences(action, impact){
     notes.push(`💥 组织反弹被触发！可信度 -2，压力重置为 ${state.pressure}。这是最后的教学性预警——再度超线将直接失败。`);
   }
 
-  /* Proposal B: 杠杆效应 - 对阻力角色的成功行动会对其盟友产生负面影响 */
+  /* v189：杠杆效应——对本局随机的阻力角色推动成功时，其盟友（正式汇报线 + 已结私交）士气受挫 */
   if(!impact.fail && isResistanceRole){
-    const allies = {
-      'union': ['plant', 'engineer', 'gov'],
-      'ops': ['hr', 'sales', 'region']
-    };
-    const allyList = allies[targetId] || [];
-    allyList.forEach(allyId => {
+    const allies = [...new Set([
+      ...((state.people[targetId] && state.people[targetId].ties) || []),
+      ...Object.keys(state.people).filter(x => x!==targetId && isInformalPair(targetId,x))
+    ])];
+    allies.forEach(allyId => {
       const ally = state.people[allyId];
       if(ally && ally.status > 0){
         ally.score = Math.max(0, ally.score - 8);
@@ -4388,16 +4387,13 @@ function applyConsequences(action, impact){
     });
   }
 
-  /* Proposal G: 盟友干扰 - 阻力角色可以通过其盟友影响他人 */
-  const stubbornChars = ['union', 'ops', 'engineer'];
-  if(impact.fail && stubbornChars.includes(targetId)){
-    const allies = {
-      'union': ['plant', 'engineer'],
-      'ops': ['hr', 'sales'],
-      'engineer': ['plant', 'union']
-    };
-    const allyList = allies[targetId] || [];
-    allyList.forEach(allyId => {
+  /* v189：盟友干扰——对本局随机的阻力角色推动失败时，其盟友（正式汇报线 + 已结私交）士气受挫 */
+  if(impact.fail && targetId && isResistant(targetId)){
+    const allies = [...new Set([
+      ...((state.people[targetId] && state.people[targetId].ties) || []),
+      ...Object.keys(state.people).filter(x => x!==targetId && isInformalPair(targetId,x))
+    ])];
+    allies.forEach(allyId => {
       const ally = state.people[allyId];
       if(ally && ally.status > 0){
         ally.score = Math.max(0, ally.score - 5);
@@ -4407,8 +4403,8 @@ function applyConsequences(action, impact){
     });
   }
 
-  /* Proposal I: 最后一搏 - 当阻力角色接近被转化时，会进行最后的抵抗 */
-  if(!impact.fail && stubbornChars.includes(targetId)){
+  /* v189：最后一搏——本局随机的阻力角色接近被转化时，会进行最后的抵抗 */
+  if(!impact.fail && targetId && isResistant(targetId)){
     const p = state.people[targetId];
     if(p.status === 3 && p.score >= 45 && p.score < 50){
       // 触发最后一搏事件
@@ -4991,9 +4987,8 @@ function drawNetwork(svgId, forceView){
       }
     }
 
-    // Stubborn character indicator (top-left corner)
-    const stubbornChars = ['union','ops','engineer'];
-    if(stubbornChars.includes(id) && knowsSecret(id)){
+    // v189：硬骨头标识跟随本局随机名单（且已打探才显示）
+    if(isResistant(id) && knowsSecret(id)){
       const stubbornBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
       stubbornBadge.setAttribute('cx',XF(p.x)-17*NSCALE); stubbornBadge.setAttribute('cy',YF(p.y)-17*NSCALE);
       stubbornBadge.setAttribute('r',7*NSCALE);
@@ -6874,7 +6869,7 @@ function diagnose(){
   const near=ids.map(id=>{
     const p=state.people[id];
     if(p.status>=4) return null;
-    const thr=['union','ops','engineer'].includes(id) ? THR_STUBBORN[p.status] : THR[p.status];
+    const thr=isResistant(id) ? THR_STUBBORN[p.status] : THR[p.status];
     return {id, name:p.name, gap:Math.round(thr-p.score), status:p.status};
   }).filter(x=>x && x.gap>0 && x.gap<=8);
   if(near.length>=2){
