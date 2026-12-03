@@ -978,6 +978,7 @@
       #screen-intro{
         position:fixed;
         inset:0;
+        height:100dvh;  /* v183：手机浏览器地址栏会遮住按 100vh 布局的底部按钮，改用动态视口 */
         z-index:9999;
         padding:0;
         background:#06111a;
@@ -1015,7 +1016,7 @@
         display:none;
         flex-direction:column;
         justify-content:center;
-        min-height:calc(100vh - 86px);
+        min-height:calc(100dvh - 86px);
         padding:56px 32px 40px;
         max-width:720px;
         margin:0 auto;
