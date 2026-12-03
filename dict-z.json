@@ -774,7 +774,5 @@
  "每个力度都有趁手的工具，但顺序不能乱：先铺开、再深做、最后打穿一个。": "Every intensity has a fitting tool, but the order matters: spread wide first, go deep next, and break through one person last.",
  "✕ 收起": "✕ Close",
  "汇报线": "Reporting line",
- "已选目标": "Selected",
- "⇄ 网络重排": "⇄ Re-layout ",
- "根据当前网络重新排布节点，让连线尽量避免从人物头像穿过": "Re-layout nodes based on the current network so lines avoid crossing avatars"
+ "已选目标": "Selected"
 }

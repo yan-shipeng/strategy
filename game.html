@@ -187,8 +187,6 @@
       #decisionStage .stage-cost{position:static;transform:none;width:100%;box-sizing:border-box;
         flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;
         gap:2px 10px;min-width:0;margin:6px 0 0}
-      /* v186（照 ESG v135f）：手机上屏小，重排收益低还容易误触——藏掉这颗按钮 */
-      #netRelayoutBtn{display:none}
     }
 
     .cards{display:grid;gap:12px}
@@ -2305,8 +2303,6 @@
             <div class="stage-tools">
               <button type="button" class="stage-tool" id="mapHelpBtn" aria-expanded="false" aria-controls="mapHelp">? 读图</button>
               <button type="button" class="stage-tool" id="networkReplayBtn" title="重播本回合的网络推进">↻ 重播</button>
-              <!-- v186（照 ESG v135）：一键力导向重排——连线尽量避开人物头像 -->
-              <button type="button" class="stage-tool" id="netRelayoutBtn" title="根据当前网络重新排布节点，让连线尽量避免从人物头像穿过">⇄ 网络重排</button>
             </div>
             <div class="netview-bar" id="netViewBar" role="tablist" aria-label="网络视图">
               <button class="nv-btn" data-view="all" role="tab" aria-selected="true">全部网络</button>
@@ -4793,11 +4789,46 @@ function drawNetwork(svgId, forceView){
     if(drawn.has(key)) return;
     drawn.add(key);
     if(kind!=='formal'){ informalNodes.add(a); informalNodes.add(b); }
-    const line=document.createElementNS(NS,'line');
     const hot=state.selectedTargets.includes(a)||state.selectedTargets.includes(b)||state.focusedNode===a||state.focusedNode===b;
     const spread=(p.status===4&&state.softened[b])||(q.status===4&&state.softened[a]);
-    line.setAttribute('x1',XF(p.x)); line.setAttribute('y1',YF(p.y));
-    line.setAttribute('x2',XF(q.x)); line.setAttribute('y2',YF(q.y));
+    const ax=XF(p.x), ay=YF(p.y), bx=XF(q.x), by=YF(q.y);
+    /* v188：非正式线（私交/台面下）不得从第三方头像穿过——被挡就改成弓形贝塞尔绕开。
+       逐个检查第三方节点，取「离线段最近、挡得最实」的那个，曲线朝另一侧弯。 */
+    let elLine, dAttr=null;
+    if(kind!=='formal'){
+      const R=28*NSCALE, SAFE=R+10;
+      const abx=bx-ax, aby=by-ay, len=Math.hypot(abx,aby)||1;
+      let best=null;
+      Object.entries(state.people).forEach(([nid,np])=>{
+        if(nid===a||nid===b||!np||np.removed) return;
+        const nx=XF(np.x), ny=YF(np.y);
+        const len2=abx*abx+aby*aby||1;
+        let t=((nx-ax)*abx+(ny-ay)*aby)/len2;
+        t=Math.max(0,Math.min(1,t));
+        const d=Math.hypot(nx-(ax+abx*t), ny-(ay+aby*t));
+        if(d<SAFE && (!best || d<best.d)){
+          const cross=abx*(ny-ay)-aby*(nx-ax);
+          best={ d, side: cross>0?1:(cross<0?-1:1) };
+        }
+      });
+      if(best){
+        const h=(SAFE-best.d)+14;                 // 弓高：必需净空 + 一点余量
+        const nx=-aby/len*best.side, ny=abx/len*best.side;  // 指向远离头像一侧的法向
+        const mx=(ax+bx)/2, my=(ay+by)/2;
+        const cx=mx+nx*2*h, cy=my+ny*2*h;         // 二次贝塞尔控制点，使顶点≈中点+法向*h
+        dAttr=`M ${ax.toFixed(1)} ${ay.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+      }
+    }
+    if(dAttr){
+      elLine=document.createElementNS(NS,'path');
+      elLine.setAttribute('d',dAttr);
+      elLine.setAttribute('fill','none');
+    } else {
+      elLine=document.createElementNS(NS,'line');
+      elLine.setAttribute('x1',ax); elLine.setAttribute('y1',ay);
+      elLine.setAttribute('x2',bx); elLine.setAttribute('y2',by);
+    }
+    const line=elLine;
     line.setAttribute('data-edge',key);
     if(kind==='informal'){
       const d=Math.min(1, Math.max(0,(trust-40)/60));      // 40→0, 100→1
@@ -5590,119 +5621,6 @@ function bindMapHelp(){
   document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && !panel.hidden) set(false); });
 }
 /* v163：一次性绑定 + 重播 + Esc */
-/* =========================================================
-   v186（照 ESG v135）：网络重排——力导向布局
-   保持职级分层（y 向锚定 ladder 行），x 向自由；四股力：
-     ① 节点互斥（别挤在一起）② 边两端相吸（有关联的靠近）
-     ③ 行锚弹簧（别把层级拉散）④ 节点-边避让（核心诉求：连线不穿头像）
-   点一次重算一次，位置写回 state.people（随存档持久化）。
-   ========================================================= */
-function networkRelayout(){
-  if(!state || !state.people) return;
-  const ids = Object.keys(state.people).filter(id=>!state.people[id].removed);
-  if(ids.length < 4) return;
-  const _en = !!(window.I18N && I18N.lang==='en');
-  /* 行锚点：按 ladder 分层（0=总部 … 4=一线），y 保持在原数据的大致范围内 */
-  const ladders = [...new Set(ids.map(id=>state.people[id].ladder))].sort((a,b)=>a-b);
-  const rowY = {};
-  const YTOP = 30, YBOT = 300;
-  ladders.forEach((L,i)=>{ rowY[L] = ladders.length>1 ? YTOP+(YBOT-YTOP)*i/(ladders.length-1) : (YTOP+YBOT)/2; });
-  /* 初始位置：x 保持现状（尊重玩家上次重排的结果），y 收到本层锚点附近 */
-  const P = {};
-  ids.forEach(id=>{
-    const p = state.people[id];
-    const anchor = rowY[p.ladder]!=null ? rowY[p.ladder] : (YTOP+YBOT)/2;
-    P[id] = { x:p.x, y:anchor + (p.y-anchor)*0.15 };
-  });
-  /* 边集：正式 ties 权重 1，已揭示的私交/隐藏线 0.7（未揭示的不画、也不参与避让） */
-  const edges = []; const seen = new Set();
-  const addEdge = (a,b,w)=>{
-    if(!P[a] || !P[b] || a===b) return;
-    const k=[a,b].sort().join('|');
-    if(seen.has(k)) return;
-    seen.add(k); edges.push({a,b,w});
-  };
-  ids.forEach(id=>{
-    (state.people[id].ties||[]).forEach(t=>addEdge(id,t,1.0));
-    if(state.revealed[id] && state.deepReveal && state.deepReveal[id])
-      (state.people[id].hidden_ties||[]).forEach(t=>addEdge(id,t,0.7));
-  });
-  (state.seedHidden||[]).forEach(pr=>{
-    if(state.seedHiddenReveal && state.seedHiddenReveal[pairKey(pr.a,pr.b)]) addEdge(pr.a,pr.b,0.7);
-  });
-  /* 力导向迭代 */
-  const SAFE = 34;   // 连线与头像中心的安全距离（头像半径 26 + 余量）
-  const ITER = 320;
-  for(let it=0; it<ITER; it++){
-    const disp = {};
-    ids.forEach(id=>{ disp[id]={x:0,y:0}; });
-    /* ① 节点互斥 */
-    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){
-      const a=P[ids[i]], b=P[ids[j]];
-      let dx=a.x-b.x, dy=a.y-b.y;
-      let d=Math.hypot(dx,dy);
-      if(d<0.5){ dx=(i-j)*0.37+0.13; dy=0.29; d=1; }
-      const f=5200/(d*d);
-      disp[ids[i]].x+=dx/d*f; disp[ids[i]].y+=dy/d*f;
-      disp[ids[j]].x-=dx/d*f; disp[ids[j]].y-=dy/d*f;
-    }
-    /* ② 边相吸（弹簧，休息长度 0：有关联的尽量近） */
-    edges.forEach(e=>{
-      const a=P[e.a], b=P[e.b];
-      const dx=b.x-a.x, dy=b.y-a.y;
-      const d=Math.hypot(dx,dy)||1;
-      const f=0.012*d*e.w;
-      disp[e.a].x+=dx/d*f; disp[e.a].y+=dy/d*f;
-      disp[e.b].x-=dx/d*f; disp[e.b].y-=dy/d*f;
-    });
-    /* ③ 行锚弹簧（保持职级分层可读） */
-    ids.forEach(id=>{
-      const anchor = rowY[state.people[id].ladder]!=null ? rowY[state.people[id].ladder] : (YTOP+YBOT)/2;
-      disp[id].y += (anchor-P[id].y)*0.06;
-    });
-    /* ④ 节点-边避让：任何连线不得从第三方头像穿过 */
-    edges.forEach(e=>{
-      const a=P[e.a], b=P[e.b];
-      const abx=b.x-a.x, aby=b.y-a.y;
-      const len2=abx*abx+aby*aby||1;
-      ids.forEach(id=>{
-        if(id===e.a || id===e.b) return;
-        const n=P[id];
-        let t=((n.x-a.x)*abx+(n.y-a.y)*aby)/len2;
-        t=Math.max(0.04, Math.min(0.96, t));
-        const cx=a.x+abx*t, cy=a.y+aby*t;
-        let dx=n.x-cx, dy=n.y-cy;
-        const d=Math.hypot(dx,dy);
-        if(d<SAFE){
-          if(d<0.5){ dx=0.31; dy=0.77; }
-          const dd=Math.hypot(dx,dy)||1;
-          /* 越靠近线段中部推得越狠（端点附近是边的合法终点方向） */
-          const f=(SAFE-Math.min(d,SAFE))/SAFE*26*(1.25-Math.abs(t-0.5));
-          disp[id].x+=dx/dd*f; disp[id].y+=dy/dd*f;
-          disp[e.a].x-=dx/dd*f*0.15; disp[e.a].y-=dy/dd*f*0.15;
-          disp[e.b].x-=dx/dd*f*0.15; disp[e.b].y-=dy/dd*f*0.15;
-        }
-      });
-    });
-    /* 应用（带温度退火，尾部微调不震荡） */
-    const temp=Math.max(0.25, 2.6*(1-it/ITER));
-    ids.forEach(id=>{
-      P[id].x+=Math.max(-temp*3, Math.min(temp*3, disp[id].x));
-      P[id].y+=Math.max(-temp*3, Math.min(temp*3, disp[id].y));
-    });
-  }
-  ids.forEach(id=>{ state.people[id].x=Math.round(P[id].x); state.people[id].y=Math.round(P[id].y); });
-  try{ drawNetwork('networkSvg2', state.netView||'all'); }catch(_){}
-  try{ if(typeof saveGame==='function') saveGame(); }catch(_){}
-  cheatToast(_en
-    ? '⇄ Layout recomputed — lines now steer clear of the avatars. Click again for another arrangement.'
-    : '⇄ 已按当前网络重新排布——连线会绕着人物头像走。不满意可以再点一次换一版。');
-}
-(function(){
-  const rl = el('netRelayoutBtn');
-  if(rl) rl.addEventListener('click', ()=>{ try{ networkRelayout(); }catch(e){} });
-})();
-
 (function bindV163(){
   bindActionSheet(); bindActionInfo(); bindFullProfile(); bindMapHelp();
   observeFooter();
@@ -6729,7 +6647,7 @@ function refreshTargetsUI(){
         if(!g||!p||p.removed) return;
         syncNodeDecor(g,id);
       });
-      svg.querySelectorAll('line[data-edge]').forEach(l=>{
+      svg.querySelectorAll('line[data-edge],path[data-edge]').forEach(l=>{
         const parts=l.getAttribute('data-edge').split('-');
         const hot=state.selectedTargets.includes(parts[0])||state.selectedTargets.includes(parts[1])||state.focusedNode===parts[0]||state.focusedNode===parts[1];
         l.classList.toggle('hot',!!hot);
