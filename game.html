@@ -4033,8 +4033,12 @@ function affectTargets(ids, amount, story, spill=false, actionType, spillMul=1){
   const newlyConverted=[];
   /* v169（照 ESG v58）：小组动作有浓度折扣——摊的人越多，每人身上的溢出越薄 */
   const conc = spillConcentration(ids.length)*(spillMul||1);
+  const gains={};   // v203：每个目标本次实收多少——溢出按这个比例走
   ids.forEach(id=>{
+    const _p=state.people[id]; const _sc=_p?_p.score:0;
     const r = applyGain(id, amount, actionType, 'direct');
+    /* v203：溢出按「实收」（截断后的真实分差），不是 applyGain 返回的截断前 amount */
+    gains[id]=(_p?_p.score:0)-_sc;
     const p = state.people[id];
     const prefHint = describePrefHit(id, actionType);
     const fitNote=(()=>{
@@ -4049,7 +4053,7 @@ function affectTargets(ids, amount, story, spill=false, actionType, spillMul=1){
   });
   if(spill){
     /* v169（照 ESG v58）：按人合并，每人只吃一次溢出；私交排在正式线前面（spillEdges 已处理优先级） */
-    const conv = spillMerge(ids.map(id=>({id, conc})), actionType);
+    const conv = spillMerge(ids.map(id=>({id, conc, gain:gains[id]})), actionType);
     Object.keys(conv.hit).forEach(tid=>{
       const h=conv.hit[tid];
       if(conv.newly.indexOf(tid)>=0) newlyConverted.push(tid);
@@ -4197,8 +4201,12 @@ function spillMerge(sources, actionType){
   sources.forEach(src=>{
     const p=state.people[src.id];
     if(!p || p.removed) return;
+    /* v203(user)：溢出跟「源头真的被推动了多少」成正比——目标实收 ×0.9（封顶 12），
+       再乘关系系数。目标在天花板上只收 +2 时，邻居不再白拿满额 12。
+       gain 缺省的调用方（汇报线改道）按旧制全额 12——那是信息改道的结构效应，不是情绪带动。 */
+    const base=src.gain!=null ? src.gain : (src.amount!=null ? src.amount : SPILL_RADIUS);
     spillEdges(src.id).forEach(e=>{
-      const amt = Math.round(SPILL_RADIUS * e.mul * (src.conc || 1));
+      const amt = Math.round(Math.min(SPILL_RADIUS, Math.max(0,base)*0.9) * e.mul * (src.conc || 1));
       if(amt<=0) return;
       const cur=hit[e.id];
       if(!cur || amt>cur.amt) hit[e.id]={amt, from:src.id, kind:e.kind, gained:0};
