@@ -8165,8 +8165,12 @@ function syncTabbarMetrics(){
   document.documentElement.style.setProperty('--tabbar-h', Math.max(0, Math.round(h-sab))+'px');
 }
 window.addEventListener('resize', syncTabbarMetrics);
-/* v193：语言切换后喜恶徽章文字要换中/英——全量重同步一次节点标识 */
-window.addEventListener('i18n:changed',()=>{ try{ refreshTargetsUI(); }catch(_){} });
+/* v193/v194：语言切换后喜恶徽章文字、SVG 里程序生成的名字折行都要重画——
+   MutationObserver 只能整节点翻译，管不了 zh 折行后的 tspan 碎片 */
+window.addEventListener('i18n:changed',()=>{ try{
+  drawNetwork('networkSvg2', state.netView||'all');
+  refreshTargetsUI();
+}catch(_){} });
 
 /* v144：删除 v140 的"悬停选人区人名→网络图节点高亮"特效——
    人物介绍收起后地图放大到 420-540px，每次 mouseover 都重绘整张大地图
