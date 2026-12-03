@@ -804,5 +804,9 @@
   "💥 ${a} 不吃这一套：「你做得再多，也证明不了这事跟我有什么关系。」当面顶了回来——压力 +1，可信度 -1。${b}": "💥 ${a} is not buying it: \"No matter how well you do it, that proves nothing about what it means for me.\" He pushes back to your face — pressure +1, credibility -1. ${b}",
   "第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。": "A stage-1 hardliner defends even one-on-one: scout his preferences and hidden goal first, then come back with the tool he actually responds to.",
   "阻力者的抵制是规则内必然，不是随机惩罚——先打探摸清他是谁、吃哪一套，再决定怎么推。": "Resister pushback is a rule-based consequence, not random punishment — scout to learn who he is and what moves him, then decide how to push.",
-  "🧊 ${a} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${b}）。": "🧊 ${a} doesn't really buy mass announcements — lower acceptance, he only takes 60% of the effect (-${b})."
+  "🧊 ${a} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${b}）。": "🧊 ${a} doesn't really buy mass announcements — lower acceptance, he only takes 60% of the effect (-${b}).",
+  "🚫 ${a} 因这场失利士气受挫。": "🚫 ${a} is demoralized by the setback.",
+  "🔥 临门遇到反弹：有人在临界时刻顶了回来，组织压力 +2。": "🔥 Pushback at the doorstep: someone held out at the critical moment. Organizational pressure +2.",
+  "🔗 ${a} 因这场变动士气受挫。": "🔗 ${a} is demoralized by the shake-up.",
+  "配合度低 ×0.6": "low engagement ×0.6"
 }

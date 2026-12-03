@@ -3136,7 +3136,7 @@ const ACTIONS=[
        const tags=[];
        if(bridge){ mul*=1.4; tags.push('讲师是桥梁 ×1.4'); }
        if(isInformalPair(tId,sid)){ mul*=1.5; tags.push('两人本来就有私交 ×1.5'); }
-       if(isResistant(sid)){ mul*=0.6; tags.push('学员不服他 ×0.6'); }
+       if(isResistant(sid)){ mul*=0.6; tags.push(knowsSecret(sid)?'学员不服他 ×0.6':'配合度低 ×0.6'); }
        if(weak){ mul*=0.6; tags.push('讲师自己刚过线 ×0.6'); }
        /* v68：乘数封顶 1.8。桥梁（1.4）× 私交（1.5）= 2.1 时，
           一个学员能一次拿走 34 分，三个学员加讲师一次顶别人两轮——
@@ -4255,7 +4255,9 @@ function groupResisterReaction(a, impact){
       if(gained>0){
         const cut=Math.round(gained*0.4);
         q.score=Math.max(0,q.score-cut); updateStatus(q);
-        impact.details.push(`🧊 ${q.name} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${cut}）。`);
+        /* v201：六折算只发生在阻力者身上——没打探就不点名，静默折算 */
+        if(knowsSecret(id))
+          impact.details.push(`🧊 ${q.name} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${cut}）。`);
       }
     });
     return;
@@ -4288,9 +4290,12 @@ function groupResisterReaction(a, impact){
     if(gained>0){
       const cut=Math.round(gained*0.5);
       q.score=Math.max(0,q.score-cut); updateStatus(q);
-      impact.details.push(`🧊 ${q.name} 还半信半疑——这次活动对他的作用打了对折（-${cut}）。想让他吃满效果，先用一对一动作把他推过「有限认同」。`);
+      /* v201：打折只发生在阻力者身上——没打探就不点名，静默折算（分数本就打探才可见） */
+      if(knowsSecret(id))
+        impact.details.push(`🧊 ${q.name} 还半信半疑——这次活动对他的作用打了对折（-${cut}）。想让他吃满效果，先用一对一动作把他推过「有限认同」。`);
     } else {
-      impact.details.push(`🧊 ${q.name} 半信半疑，这次活动基本没打动他（作用近乎为零）。`);
+      if(knowsSecret(id))
+        impact.details.push(`🧊 ${q.name} 半信半疑，这次活动基本没打动他（作用近乎为零）。`);
     }
   });
   /* 第三阶段：现身说法，其余未转化参与者额外 +2 */
@@ -4494,7 +4499,10 @@ function applyConsequences(action, impact){
       if(ally && ally.status > 0){
         ally.score = Math.max(0, ally.score - 8);
         updateStatus(ally);
-        notes.push(`🔗 杠杆效应：${ally.name}因${PEOPLE[targetId].name}被说服而受到影响，士气下降。`);
+        /* v201：杠杆是阻力者专属机制——没打探就不点目标的名（「被说服」本身可见，因果不点破） */
+        notes.push(knowsSecret(targetId)
+          ? `🔗 杠杆效应：${ally.name}因${PEOPLE[targetId].name}被说服而受到影响，士气下降。`
+          : `🔗 ${ally.name} 因这场变动士气受挫。`);
       }
     });
   }
@@ -4510,7 +4518,10 @@ function applyConsequences(action, impact){
       if(ally && ally.status > 0){
         ally.score = Math.max(0, ally.score - 5);
         updateStatus(ally);
-        notes.push(`🚫 盟友干扰：${PEOPLE[targetId].name}的失败激励了${ally.name}的抵抗。`);
+        /* v201：阻力者的盟友网络没打探不点破——只说可观察的士气结果 */
+        notes.push(knowsSecret(targetId)
+          ? `🚫 盟友干扰：${PEOPLE[targetId].name}的失败激励了${ally.name}的抵抗。`
+          : `🚫 ${ally.name} 因这场失利士气受挫。`);
       }
     });
   }
@@ -4524,7 +4535,10 @@ function applyConsequences(action, impact){
       p.score = Math.max(25, p.score - resistance);
       updateStatus(p);
       state.pressure = Math.min(10, state.pressure + 2);
-      notes.push(`🔥 最后一搏：${PEOPLE[targetId].name}在临界时刻发起了最后的抵抗，-${resistance}分，组织压力 +2。`);
+      /* v201：最后一搏是阻力者专属机制——没打探就不点名（分数变化本就打探才可见） */
+      notes.push(knowsSecret(targetId)
+        ? `🔥 最后一搏：${PEOPLE[targetId].name}在临界时刻发起了最后的抵抗，-${resistance}分，组织压力 +2。`
+        : `🔥 临门遇到反弹：有人在临界时刻顶了回来，组织压力 +2。`);
     }
   }
 
