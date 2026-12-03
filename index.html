@@ -3607,6 +3607,15 @@ function initState(){
   };
   /* v167：每局随机——关键阻力名单（中层 1 + 基层 2）/ 跨层级台面下连线 2 条（照 ESG v55/v106） */
   st.resistantIds = rollResistantIds();
+  /* v196(user)：硬骨头随机后，起点分也要对齐老设计——旧固定名单（工会7/运营8/工程师6）
+     恰好是全场最低的三颗冷启动钉子；现在谁被抽中是随机的，就把 {6,7,8} 随机分给
+     抽中的三人，跨局难度恒定、「硬骨头要先焐热」不因抽签结果而失效。分数打探才可见，
+     不会泄露身份。 */
+  (function chillResisters(){
+    const band=[6,7,8];
+    for(let i=band.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=band[i];band[i]=band[j];band[j]=t; }
+    st.resistantIds.forEach((id,k)=>{ if(st.people[id]) st.people[id].score=band[k]; });
+  })();
   st.seedHidden = rollSeedHidden(st.people);
   st.seedHiddenReveal = {};
   return st;
