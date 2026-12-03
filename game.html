@@ -4741,7 +4741,8 @@ function drawNetwork(svgId, forceView){
   const _vbH0 = 450, _padY = LABELBOT + 48 + 62;
   let XSP = 1;
   if(_ar >= 1){
-    XSP = Math.min(2.6, Math.max(1, (_ar * _vbH0 - PADL - PADR) / _spanX));
+    /* v182：桌面容器更宽后 2.6 倍到顶、右侧留一大条空白——上限提到 3.4 */
+    XSP = Math.min(3.4, Math.max(1, (_ar * _vbH0 - PADL - PADR) / _spanX));
   } else {
     YSP = Math.min(2.9, Math.max(1.02, ((_vbH0 / _ar) - _padY) / _spanY));
   }
@@ -4753,7 +4754,12 @@ function drawNetwork(svgId, forceView){
   const _BX = _alive.map(p => XF(p.x));
   const _mnx = Math.min(..._BX), _mxx = Math.max(..._BX);
   const _mny = Math.min(..._AY), _mxy = Math.max(..._AY) + LABELBOT;
-  svg.setAttribute('viewBox', (_mnx - PADL) + ' ' + (_mny - 48) + ' ' + (_mxx - _mnx + PADL + PADR) + ' ' + (_mxy - _mny + 62));
+  /* v182：上下留白重平衡——顶部要容纳问号徽章（≈37×NSCALE 高）再加余量，
+     不然第一排人物贴边/被裁；底部名字深度已计入 LABELBOT，只需小边距。
+     省下的纵向空间全部还给人物（等效头像再放大一档） */
+  const _PADT = 26 + 26*NSCALE + 14;   // 顶部：节点半径 + 徽章余量 + 呼吸空间
+  const _PADB = 30;                    // 底部：LABELBOT 已含名字深度
+  svg.setAttribute('viewBox', (_mnx - PADL) + ' ' + (_mny - _PADT) + ' ' + (_mxx - _mnx + PADL + PADR) + ' ' + (_mxy - _mny + _PADT + _PADB));
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.removeAttribute('width');
   svg.removeAttribute('height');
