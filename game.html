@@ -1015,6 +1015,7 @@
         display:none;
         flex-direction:column;
         justify-content:center;
+        flex-shrink:0;  /* v185：不许压缩——内容超高时让 .intro-slides 滚动，而不是溢出的按钮被底部栏盖住 */
         min-height:calc(100dvh - 86px);
         padding:56px 32px 40px;
         max-width:720px;
