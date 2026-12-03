@@ -4254,8 +4254,15 @@ function groupResisterReaction(a, impact){
     const others=ids.filter(id=>s1.indexOf(id)<0&&id!=='pm'&&!state.people[id].removed);
     others.forEach(id=>{ const q=state.people[id]; q.score=Math.max(0,q.score-3); updateStatus(q); });
     const names=s1.map(id=>state.people[id].name).join('、');
-    const coolTxt=others.length?'，其余参与者也冷了场（各 -3）':'';
-    impact.details.push(`💥 ${names} 在现场公开抵制：「这套东西我们见过，没用的。」反噬——压力 +1，可信度 -1${coolTxt}。第一阶段的硬骨头在组活动里只会递话筒，先单独谈透他再拉他进群。`);
+    const _enL=!!(window.I18N&&I18N.lang==='en');
+    const coolTxt=others.length?(_enL?`, and the room went cold (everyone else -3)`:'，其余参与者也冷了场（各 -3）'):'';
+    /* v199：没打探过就不点破身份——公开抵制是当场可见的行为，名字可以出现；
+       但「谁是硬骨头」只能从打探得知，讲解尾巴按 known 分版本 */
+    const knownS1=s1.filter(id=>knowsSecret(id));
+    const tail=knownS1.length
+      ? `第一阶段的硬骨头在组活动里只会递话筒——${knownS1.map(id=>state.people[id].name).join('、')}还没被单独谈透，先谈透再拉进群。`
+      : '当众抵制的人里可能藏着没被谈透的硬骨头——先用信息打探摸清底细，再决定拉谁进群。';
+    impact.details.push(`💥 ${names} 在现场公开抵制：「这套东西我们见过，没用的。」反噬——压力 +1，可信度 -1${coolTxt}。${tail}`);
   }
   /* 第二阶段：效果打对折（这次拿到的作用减半） */
   s2.forEach(id=>{
@@ -4274,8 +4281,14 @@ function groupResisterReaction(a, impact){
     const others=ids.filter(id=>s3.indexOf(id)<0&&id!=='pm'&&state.people[id]&&!state.people[id].removed&&state.people[id].status<4);
     others.forEach(id=>{ applyGain(id,2,a.type,'spread',s3[0]); });
     const names=s3.map(id=>state.people[id].name).join('、');
-    const boostTxt=others.length?`，${others.length} 个同伴额外被打动（+2，经他的关系带动）`:'';
-    impact.details.push(`🌟 ${names} 以「过来人」身份现身说法${boostTxt}——被转化的硬骨头是组活动里最值钱的存在。`);
+    const _enL3=!!(window.I18N&&I18N.lang==='en');
+    const boostTxt=others.length?(_enL3?`, and ${others.length} teammate${others.length>1?'s':''} were moved (+2, carried through his ties)`:`，${others.length} 个同伴额外被打动（+2，经他的关系带动）`):'';
+    /* v199：身份只从打探来——没摸过底的不点破「硬骨头」，只说可观察的价值 */
+    const knownS3=s3.filter(id=>knowsSecret(id));
+    const tail=knownS3.length
+      ? '被转化的硬骨头是组活动里最值钱的存在。'
+      : '被转化的人现身说法，是组活动里最值钱的存在。';
+    impact.details.push(`🌟 ${names} 以「过来人」身份现身说法${boostTxt}——${tail}`);
   }
 }
 
@@ -4292,7 +4305,12 @@ function soloResisterReaction(a, impact){
   state.pressure=Math.min(10,state.pressure+1);
   state.credibility=Math.max(0,state.credibility-1);
   impact.details=impact.details||[];
-  impact.details.push(`💥 ${state.people[tid].name} 不吃这一套：「你做得再多，也证明不了这事跟我有什么关系。」当面顶了回来——压力 +1，可信度 -1。第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。`);
+  /* v199：没打探不点破身份——顶回来是当场可见的，人名可以出现；
+     「他是硬骨头、该换哪套工具」这种结论只给摸过底的人 */
+  const tail=knowsSecret(tid)
+    ? '第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。'
+    : '硬推之前，先用信息打探摸清他的偏好和忌惮——不是每个人都吃这一套。';
+  impact.details.push(`💥 ${state.people[tid].name} 不吃这一套：「你做得再多，也证明不了这事跟我有什么关系。」当面顶了回来——压力 +1，可信度 -1。${tail}`);
 }
 
 /* 处理一轮内的转化：一度扩散 + 二度扩散（限两跳）
@@ -4327,7 +4345,7 @@ function handleConversions(newlyConverted, details, originActionType){
     });
     if(pushed.length){
       details.push(`🗣 ${state.people[id].name} 转化后开始替你说话：${pushed.join('、')} 被带动着往前走了一步。`
-        + (isResistant(id) ? '（硬骨头被啃下来了——他松口比别人替你说话更有分量。）' : ''));
+        + (isResistant(id)&&knowsSecret(id) ? '（硬骨头被啃下来了——他松口比别人替你说话更有分量。）' : ''));
     }
     // v26：非正式关系——私下的信任让说服成本更低
     const partners = Object.keys(state.people).filter(x=>x!==id&&x!=='pm'&&state.people[x].status<3&&isInformalPair(id,x));
