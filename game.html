@@ -8207,7 +8207,8 @@ document.querySelectorAll('#netViewBar .nv-btn').forEach(btn=>{
     state.learnerName = name;
     try{ safeStorage.setItem('co-v17-learnerName', name); }catch(_){}
     revealSimulationChrome();
-    showScreen('task');
+    /* v184：跳过的就是简报/任务回顾——既然叫「直接开始」，落到决策页，不再停在任务介绍页 */
+    showScreen('decision');
     render();
   });
 
