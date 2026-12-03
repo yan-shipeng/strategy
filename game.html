@@ -4727,7 +4727,7 @@ function renderDetail(id, boxId){
         ${p.faction?`<span style="display:inline-block;padding:3px 10px;background:${factionBg};color:${factionColor};border-radius:4px;font-size:11px;font-weight:600;border:1px solid ${factionColor}40">${p.faction}</span>`:''}
         ${stubbornBadge}
       </div>
-      ${isStubborn ? `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(192,0,0,.06);border-radius:6px;border-left:3px solid rgba(192,0,0,.4);color:#a33;line-height:1.55">🪨 他认生：别人带动他时效果约打对折。想推他，先让已转化的人在他身边扩散打底，再一对一深谈——别指望通报和表彰能说服他。</div>` : ''}
+      ${isStubborn ? `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(192,0,0,.06);border-radius:6px;border-left:3px solid rgba(192,0,0,.4);color:#a33;line-height:1.55">🪨 别人带动他时效果约打对折。想推他，先让已转化的人在他身边扩散打底，再一对一深谈。</div>` : ''}
       <div class="small muted" style="margin-top:4px"><strong>${p.role}</strong></div>
       <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="status s${p.status}" style="white-space:nowrap"><span class="glyph">${GLYPHS[p.status]}</span> ${statusLabelFor(id,p.status)}</span>

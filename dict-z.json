@@ -522,7 +522,6 @@
   "已选 ${n} 人 · 需 ${m} 人 ·": "${n} selected · need ${m} people ·",
   "讲师 ${n} · 学员 ${m}/3 ·": "Instructor ${n} · learners ${m}/3 ·",
   "还没选讲师 ·": "No instructor yet ·",
-  "🪨 他认生：别人带动他时效果约打对折。想推他，先让已转化的人在他身边扩散打底，再一对一深谈——别指望通报和表彰能说服他。": "🪨 Slow to trust: when others pull him along, the effect is roughly halved. To move him, let converted people spread around him first to lay the groundwork, then talk one-on-one — don't expect broadcasts or awards to win him over.",
   "总分 100 分：成果 66（达标即 32，每多推 1 人 +6）＋ 效率 8（剩余资源）＋ 节奏 7（多快到达标线，基准 14 回合）＋ 组织 15 ＋ 里程碑 4。分数不是排名，是把几件事分开看：": " 100 points total: Outcome 66 (32 for passing, +6 per extra person) + Efficiency 8 (resources left) + Pacing 7 (speed to the line, baseline 14 rounds) + Organization 15 + Milestones 4. The score isn't a ranking — it separates several things worth watching: ",
   "加分": "Gain",
   "减分": "Loss",
@@ -808,5 +807,6 @@
   "🚫 ${a} 因这场失利士气受挫。": "🚫 ${a} is demoralized by the setback.",
   "🔥 临门遇到反弹：有人在临界时刻顶了回来，组织压力 +2。": "🔥 Pushback at the doorstep: someone held out at the critical moment. Organizational pressure +2.",
   "🔗 ${a} 因这场变动士气受挫。": "🔗 ${a} is demoralized by the shake-up.",
-  "配合度低 ×0.6": "low engagement ×0.6"
+  "配合度低 ×0.6": "low engagement ×0.6",
+  "🪨 别人带动他时效果约打对折。想推他，先让已转化的人在他身边扩散打底，再一对一深谈。": "🪨 When others pull him along, the effect is roughly halved. To move him, let converted people spread around him first to lay the groundwork, then talk one-on-one."
 }
