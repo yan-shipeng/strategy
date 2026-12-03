@@ -5032,7 +5032,7 @@ function renderLegend(){
     edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="#e0a03a" stroke-width="1.4" stroke-dasharray="2 4"/></svg><span>私交（刚建立）</span></div>`;
     edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="#e0a03a" stroke-width="3.4" stroke-dasharray="2 4"/></svg><span>私交（越粗越深，扩散越省力）</span></div>`;
     edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="var(--success)" stroke-width="2.4" stroke-dasharray="4 3"/></svg><span>完全配合者向邻居扩散</span></div>`;
-    edgeItems += `<div class="legend-item"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(61,138,58,.4)"></span>扩散影响圈（本轮推动效果放大）</div>`;
+    /* v177(user)：决策页图例里的「扩散影响圈」一行删除 */
   }
   /* v90：场上有人离场时，图例点一句「图上少的人去哪了」 */
   let replacedItem='';
