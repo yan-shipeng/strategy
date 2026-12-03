@@ -2884,10 +2884,9 @@ const GATHERING_ACTION = {
         : `🌿 场子本来就不紧，这一聚没起到放气的作用。`);
     }
 
-    /* 硬骨头：三个人以上才有「当众」这回事。两个人是一对一，他就算不满也不会翻脸。 */
-    const stubborn = (n>=3)
-      ? ids.filter(id=>isResistant(id) && state.people[id].status===0)
-      : [];
+    /* 硬骨头：v191 起不再要求 ≥3 人——聚会上只要有 0 档的阻力者，他就当众翻脸。
+       （原设计「两个人是一对一，不会翻脸」撤回：聚会本身就是当众场合，人少也是当众。） */
+    const stubborn = ids.filter(id=>isResistant(id) && state.people[id].status===0);
     if(stubborn.length){
       state.pressure=Math.min(10, state.pressure+1);
       state.credibility=Math.max(0,state.credibility-1);
@@ -2903,7 +2902,7 @@ const GATHERING_ACTION = {
         ? affectTargets(others, Math.round(push*0.6), '有人当场顶了回来，剩下的人开始往后坐。', false, '沟通')
         : {story:'屋里没人接话，这场聚会开成了僵局。', details:[]};
       details.push('⚠️ 场面僵住：剩下的人只拿到六成的推动。压力 +1，可信度 -1。');
-      details.push('💡 人一多，就总有人要当众表态。想摸清谁是硬骨头，两个人单独聊；想把人凑齐，先确认屋里没有他。');
+      details.push('💡 聚会是当众场合——只要屋里还有「初步理解」阶段的硬骨头，他就会当场表态。想摸清谁是硬骨头，两个人单独聊；想把人凑齐，先确认屋里没有他。');
       r.details=details.concat(r.details||[]);
       return r;
     }

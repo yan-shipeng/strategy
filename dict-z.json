@@ -780,5 +780,6 @@
  "🧊 ${a} 还半信半疑——这次活动对他的作用打了对折（-${b}）。想让他吃满效果，先用一对一动作把他推过「有限认同」。": "🧊 ${a} is still on the fence — this event's effect on him was halved (-${b}). To get full value, push him past \"Qualified Buy-in\" with one-on-one actions first.",
  "🧊 ${a} 半信半疑，这次活动基本没打动他（作用近乎为零）。": "🧊 ${a} is half-convinced; the event barely moved him (effect nearly zero).",
  "🌟 ${a} 以「过来人」身份现身说法${b}——被转化的硬骨头是组活动里最值钱的存在。": "🌟 ${a} showed up as a \"been-there-done-that\" convert${b} — a converted hardliner is the most valuable presence in any group event.",
- "，${a} 个同伴额外被打动（+2，经他的关系带动）": ", ${a} companions were extra moved (+2, carried through his ties)"
+ "，${a} 个同伴额外被打动（+2，经他的关系带动）": ", ${a} companions were extra moved (+2, carried through his ties)",
+ "💡 聚会是当众场合——只要屋里还有「初步理解」阶段的硬骨头，他就会当场表态。想摸清谁是硬骨头，两个人单独聊；想把人凑齐，先确认屋里没有他。": "💡 A gathering is a public setting — as long as a stage-1 hardliner is in the room, he'll speak up on the spot. To find out who's a hardliner, talk one-on-one; to gather a group, first make sure he's not in it."
 }
