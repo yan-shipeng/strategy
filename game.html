@@ -4709,20 +4709,30 @@ function syncNodeDecor(g,id){
     bbg.setAttribute('fill', rev?'#0d8b96':'#5a6a78');
     btx.textContent=rev?String(Math.round(p.score)):'?';
   }
-  /* 左下：访谈过且选了动作 → 对该动作类别的喜（▲）/恶（▼） */
+  /* v193：左下——访谈过且选了动作 → 对该动作类别的文字徽章：
+     中文「喜/厌」，英文「like/dislike」；药丸宽高按文字自适应 */
   const lk=g.querySelector('.nd-like'), lkBg=g.querySelector('.nd-like-bg');
   if(lk){
-    let show=false, txt='○', col='#8a97a3';
+    let show=false, txt='', col='#8a97a3';
     const a=(state.selectedAction!=null)?ACTIONS[state.selectedAction]:null;
+    const enL=!!(window.I18N&&I18N.lang==='en');
     if(rev && a && a.type){
       const m=(p.prefs&&p.prefs[actionCat(a.type)])||0;
-      if(m>=0.15){ show=true; txt='▲'; col='#2f9e5f'; }
-      else if(m<=-0.15){ show=true; txt='▼'; col='#d0453e'; }
+      if(m>=0.15){ show=true; txt=enL?'like':'喜'; col='#3ecf8e'; }
+      else if(m<=-0.15){ show=true; txt=enL?'dislike':'厌'; col='#ff6b62'; }
     }
     lk.style.display=show?'':'none';
     if(lkBg) lkBg.style.display=show?'':'none';
     lk.setAttribute('fill',col);
     lk.textContent=txt;
+    if(show&&lkBg){
+      const ns=window.__nodeScale||1;
+      const fs=(txt.length>1?7.5:9.5)*ns;
+      lk.setAttribute('font-size',fs);
+      const w=txt.length*fs*0.72+7*ns, h=12*ns;
+      lkBg.setAttribute('x',lkBg._cx-w/2); lkBg.setAttribute('y',lkBg._cy-h/2);
+      lkBg.setAttribute('width',w); lkBg.setAttribute('height',h);
+    }
   }
   /* 底部三格：初步理解（≥s1）/ 有限认同（≥s3）/ 完全配合（≥s4） */
   const cells=g.querySelectorAll('.nd-cell');
@@ -5016,12 +5026,13 @@ function drawNetwork(svgId, forceView){
       btx.setAttribute('font-size',9*NSCALE); btx.setAttribute('font-weight','800');
       btx.setAttribute('fill','#fff');
       nodeG.appendChild(bbg); nodeG.appendChild(btx);
-      const lkBg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      /* v193：喜恶文字徽章——圆角小药丸（▲/▼ 三角退役），宽高由 syncNodeDecor 按文字量 */
+      const lkBg=document.createElementNS('http://www.w3.org/2000/svg','rect');
       lkBg.setAttribute('class','nd-like-bg');
-      lkBg.setAttribute('cx',_cx-19*NSCALE); lkBg.setAttribute('cy',_cy+19*NSCALE);
-      lkBg.setAttribute('r',7.5*NSCALE);
-      lkBg.setAttribute('fill','rgba(6,17,26,.85)');
-      lkBg.setAttribute('stroke','rgba(255,255,255,.35)'); lkBg.setAttribute('stroke-width','1');
+      lkBg.setAttribute('rx',5*NSCALE);
+      lkBg._cx=_cx-19*NSCALE; lkBg._cy=_cy+19*NSCALE;
+      lkBg.setAttribute('fill','rgba(6,17,26,.88)');
+      lkBg.setAttribute('stroke','rgba(255,255,255,.4)'); lkBg.setAttribute('stroke-width','1');
       const lk=document.createElementNS('http://www.w3.org/2000/svg','text');
       lk.setAttribute('class','nd-like');
       lk.setAttribute('x',_cx-19*NSCALE); lk.setAttribute('y',_cy+19*NSCALE);
@@ -8154,6 +8165,8 @@ function syncTabbarMetrics(){
   document.documentElement.style.setProperty('--tabbar-h', Math.max(0, Math.round(h-sab))+'px');
 }
 window.addEventListener('resize', syncTabbarMetrics);
+/* v193：语言切换后喜恶徽章文字要换中/英——全量重同步一次节点标识 */
+window.addEventListener('i18n:changed',()=>{ try{ refreshTargetsUI(); }catch(_){} });
 
 /* v144：删除 v140 的"悬停选人区人名→网络图节点高亮"特效——
    人物介绍收起后地图放大到 420-540px，每次 mouseover 都重绘整张大地图
