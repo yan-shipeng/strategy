@@ -8166,10 +8166,12 @@ function syncTabbarMetrics(){
 }
 window.addEventListener('resize', syncTabbarMetrics);
 /* v193/v194：语言切换后喜恶徽章文字、SVG 里程序生成的名字折行都要重画——
-   MutationObserver 只能整节点翻译，管不了 zh 折行后的 tspan 碎片 */
+   MutationObserver 只能整节点翻译，管不了 zh 折行后的 tspan 碎片。
+   renderActions/renderTop 一起重刷：组标题等程序拼接串只在构建时取语言 */
 window.addEventListener('i18n:changed',()=>{ try{
   drawNetwork('networkSvg2', state.netView||'all');
   refreshTargetsUI();
+  renderTop(); renderActions(); updateRunButton();
 }catch(_){} });
 
 /* v144：删除 v140 的"悬停选人区人名→网络图节点高亮"特效——
@@ -8812,6 +8814,10 @@ document.addEventListener('keydown',(e)=>{
   // 渲染（不可见也没关系，以便进入模拟后直接可用）
   render();
   closeModal();
+  /* v194：老玩家本地记忆是英文时，引擎 boot 先于这里把 lang 置为 en 并派发过
+     i18n:changed——彼时本文件的监听还没注册。补派一次，让程序生成的 UI
+     （网络图人名/动作组标题/按钮）按英文重建，而不是靠碎片翻译兜底。 */
+  try{ if(window.I18N && I18N.lang==='en') window.dispatchEvent(new CustomEvent('i18n:changed')); }catch(_){}
 
   /* =========================================================
      在线排行榜（全班共享）
