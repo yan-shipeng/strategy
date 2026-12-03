@@ -4744,13 +4744,17 @@ function syncNodeDecor(g,id){
       lkBg.setAttribute('width',w); lkBg.setAttribute('height',h);
     }
   }
-  /* 底部三格：初步理解（≥s1）/ 有限认同（≥s3）/ 完全配合（≥s4） */
+  /* 底部三格：初步理解（≥s1）/ 有限认同（≥s3）/ 完全配合（≥s4）。
+     v197：未点亮也从 .14 提到 .22——空槽本身要能被看见，格数才有意义。 */
   const cells=g.querySelectorAll('.nd-cell');
   if(cells.length===3){
     const lit=[p.status>=1, p.status>=3, p.status>=4];
     const cols=['#2c5f99','#0d8b96','#2a6f28'];
-    cells.forEach((c,i)=>c.setAttribute('fill', lit[i]?cols[i]:'rgba(255,255,255,.14)'));
+    cells.forEach((c,i)=>c.setAttribute('fill', lit[i]?cols[i]:'rgba(255,255,255,.22)'));
   }
+  /* v197：完全转化的绿罩显隐（转化可能在回合中发生，增量同步要跟上） */
+  const conv=g.querySelector('.nd-conv');
+  if(conv) conv.style.display=(p.status===4)?'':'none';
 }
 /* =========================================================
    网络图：增量重绘（v13）
@@ -5009,6 +5013,16 @@ function drawNetwork(svgId, forceView){
       // 额外光栅表面，是网络图掉帧大户；未选中只用低透明度表达
       img.setAttribute('opacity', isFocused ? '1' : '0.18');
       nodeG.appendChild(img);
+      /* v197：完全转化 → 头像整体罩绿（清晰标识终态）。遮罩叠在头像上，
+         透明度 0.62 保留面部可辨；syncNodeDecor 按 status 显隐。 */
+      const conv=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      conv.setAttribute('class','nd-conv');
+      conv.setAttribute('cx',XF(p.x)); conv.setAttribute('cy',YF(p.y)); conv.setAttribute('r',23*NSCALE);
+      conv.setAttribute('fill','#16a34a'); conv.setAttribute('fill-opacity','0.62');
+      conv.setAttribute('stroke','#4ade80'); conv.setAttribute('stroke-width','2');
+      conv.setAttribute('pointer-events','none');
+      conv.style.display=(p.status===4)?'':'none';
+      nodeG.appendChild(conv);
       }
     } else {
       const glyph=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -5053,9 +5067,12 @@ function drawNetwork(svgId, forceView){
       for(let k=0;k<3;k++){
         const cell=document.createElementNS('http://www.w3.org/2000/svg','rect');
         cell.setAttribute('class','nd-cell');
-        cell.setAttribute('x',_cx+(-10.5+k*8)*NSCALE); cell.setAttribute('y',_cy+21.5*NSCALE);
-        cell.setAttribute('width',6.5*NSCALE); cell.setAttribute('height',4.5*NSCALE);
-        cell.setAttribute('rx',1.5);
+        /* v197：从头像下缘（21.5，被头像盖住看不见）挪到头像与名字之间的空档，
+           加宽加亮——三阶段状态在图上真正可见 */
+        cell.setAttribute('x',_cx+(-11+k*8.5)*NSCALE); cell.setAttribute('y',_cy+29*NSCALE);
+        cell.setAttribute('width',7*NSCALE); cell.setAttribute('height',5*NSCALE);
+        cell.setAttribute('rx',2);
+        cell.setAttribute('stroke','rgba(255,255,255,.35)'); cell.setAttribute('stroke-width','.75');
         nodeG.appendChild(cell);
       }
     }
