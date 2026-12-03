@@ -112,13 +112,18 @@
     .mh-line.spread{border-top-style:dashed;border-top-color:#3ecf9a}
     .mh-snow{flex:0 0 auto;color:#8fb9d4;font-size:13px}
     .mh-tap{flex:0 0 auto;color:#8fb9d4;font-size:13px;font-weight:800}
-    /* v178：决策页底部默认不放字——图例/提示行默认隐藏，按「? 读图」才展开。
-       省下的纵向空间全归网络图（照 ESG 读图设计，按用户要求默认收起）。
-       选择器要压过后面的 .legend{display:flex}（同优先级后者胜），用 #decisionStage 提权。 */
-    #decisionStage .stage-legend,#decisionStage .map-slot-hint{display:none}
-    #decisionStage.help-open .stage-legend{display:flex}
+    /* v181(user)：图下常驻一行最基础解读（照 ESG 图例行式，桌面用 · 分隔）——
+       默认显示，不再随「读图」开合；操作提示行仍默认隐藏。 */
+    #decisionStage .map-slot-hint{display:none}
     #decisionStage.help-open .map-slot-hint{display:block}
-    .stage-legend{margin:4px 0 5px;font-size:11px;gap:5px 12px;color:#8fb2c2}
+    #decisionStage .stage-legend{margin:6px 2px 0;font-size:11.5px;gap:4px 13px;color:#8fb2c2;align-items:center}
+    #decisionStage .stage-legend .lg-item{display:inline-flex;align-items:center;gap:6px}
+    #decisionStage .stage-legend .lg-item .lg-line-svg{width:22px;height:8px;flex:0 0 auto}
+    #decisionStage .stage-legend .lg-item .lg-tier-svg{width:26px;height:10px;flex:0 0 auto}
+    #decisionStage .stage-legend .lg-item .lg-ring{width:11px;height:11px;border-radius:50%;border:2.5px solid #ff5a5a;flex:0 0 auto}
+    @media (min-width:821px){
+      #decisionStage .stage-legend .lg-item+.lg-item::before{content:'·';color:rgba(143,178,194,.42);margin-right:7px}
+    }
     .map-slot-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.45}
     /* 动作抽屉：停在推进栏之上，收起彻底出屏 */
     .action-rail{position:fixed;left:0;right:0;top:auto;bottom:var(--footer-h,56px);z-index:1250;max-height:min(72dvh, calc(100dvh - var(--footer-h,56px) - 18px));overflow:auto;overscroll-behavior:contain;transform:translateY(calc(100% + var(--footer-h,56px) + 28px));transition:transform .26s ease;border-radius:18px 18px 0 0;padding:0 14px 14px;border-bottom:none;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
@@ -5062,54 +5067,30 @@ function updateNodePosition(svgId, personId){
 function renderLegend(){
   const box=el('legendBox'); if(!box) return;
   const view=state.netView||'all';
-  // v173：三阶段用「底部三格」同款样式做图例；并把「会不会掉分」直接写在图例上
+  /* v181(user)：图下常驻一行最基础解读（照 ESG 图例行式，附图为准）——
+     汇报线 · 私交 · 初步理解 · 有限认同 · 完全配合 · 已选目标。
+     会不会掉分、线多粗什么含义等细节都在「? 读图」里，这行只负责扫一眼能懂。 */
   const CELL_COLS=['#2c5f99','#0d8b96','#2a6f28'];
-  const statusItems = [0,3,4].map(i=>{
-    const inf=statusInfo(i);
-    const mark = inf.decay<0
-      ? '<span style="color:#e05068;font-weight:700">会掉分</span>'
-      : '<span style="color:#5ab84a;font-weight:700">不掉分</span>';
-    const cells=[0,1,2].map(k=>
-      `<rect x="${-11+k*8}" y="6" width="6.5" height="4.5" rx="1.5" fill="${i>=[1,3,4][k]?CELL_COLS[k]:'rgba(255,255,255,.14)'}"></rect>`
-    ).join('');
-    return `
-    <div class="legend-item" title="${inf.what}">
-      <svg class="legend-svg" viewBox="-12 -12 24 24" aria-hidden="true">
-        <circle cx="0" cy="0" r="9" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)" stroke-width="1.5"></circle>
-        ${cells}
-      </svg>
-      <span>${STATUS_LABELS[i]} · ${mark}</span>
-    </div>`;
-  }).join('')
-  + `<div class="legend-item" style="grid-column:1/-1;margin-top:2px;opacity:.85">
-      <span style="font-size:11px;line-height:1.45">「初步理解」的人每回合会自己冷掉，越冷掉得越快；进了「有限认同」就站得住，不再自然掉分。人物底部三格＝走到哪一阶段。</span>
-    </div>`;
-
-  let edgeItems='';
+  const tierSvg=(n)=>`<svg class="lg-tier-svg" viewBox="0 0 26 10" aria-hidden="true">${
+    [0,1,2].map(k=>`<rect x="${k*9}" y="0" width="6.5" height="10" rx="2" fill="${k<n?CELL_COLS[n-1]:'rgba(255,255,255,.16)'}"></rect>`).join('')
+  }</svg>`;
+  let items='';
   if(view!=='informal'){
-    edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><defs><marker id="lg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,.8 L9.2,5 L0,9.2 z" fill="#7f93a3"/></marker></defs><line x1="2" y1="12" x2="19" y2="12" stroke="#7f93a3" stroke-width="1.6" marker-end="url(#lg-arr)"/></svg><span>正式汇报关系（箭头指向被管理者）</span></div>`;
+    items+=`<span class="lg-item legend-item"><svg class="lg-line-svg" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="#7f93a3" stroke-width="2"/><path d="M17,1 L23,4 L17,7 z" fill="#7f93a3"/></svg>汇报线</span>`;
   }
   if(view!=='formal'){
-    edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="#e0a03a" stroke-width="1.4" stroke-dasharray="2 4"/></svg><span>私交（刚建立）</span></div>`;
-    edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="#e0a03a" stroke-width="3.4" stroke-dasharray="2 4"/></svg><span>私交（越粗越深，扩散越省力）</span></div>`;
-    edgeItems += `<div class="legend-item"><svg class="legend-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="2" y1="12" x2="22" y2="12" stroke="var(--success)" stroke-width="2.4" stroke-dasharray="4 3"/></svg><span>完全配合者向邻居扩散</span></div>`;
-    /* v177(user)：决策页图例里的「扩散影响圈」一行删除 */
+    items+=`<span class="lg-item legend-item"><svg class="lg-line-svg" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="#e0a03a" stroke-width="2" stroke-dasharray="4 3"/></svg>私交</span>`;
   }
-  /* v90：场上有人离场时，图例点一句「图上少的人去哪了」 */
-  let replacedItem='';
+  items+=`<span class="lg-item legend-item">${tierSvg(1)}初步理解</span>`;
+  items+=`<span class="lg-item legend-item">${tierSvg(2)}有限认同</span>`;
+  items+=`<span class="lg-item legend-item">${tierSvg(3)}完全配合</span>`;
+  items+=`<span class="lg-item legend-item"><i class="lg-ring"></i>已选目标</span>`;
+  /* v90：场上有人离场时点一句「图上少的人去哪了」 */
   try{
     const _rn=replacedCount();
-    if(_rn>0){
-      replacedItem = `<div class="legend-item" style="grid-column:1/-1">
-        <svg class="legend-svg" viewBox="-14 -14 28 28" aria-hidden="true">
-          <circle cx="0" cy="0" r="11" fill="none" stroke="#8a8f98" stroke-width="1.6" stroke-dasharray="3 3" opacity=".7"></circle>
-          <line x1="-6" y1="-6" x2="6" y2="6" stroke="#8a8f98" stroke-width="1.6" opacity=".7"></line>
-        </svg>
-        <span>已离场 <b>${_rn}</b> 人（被换掉的不在图上，但分母仍是 12）</span>
-      </div>`;
-    }
+    if(_rn>0) items+=`<span class="lg-item legend-item">已离场 <b>${_rn}</b> 人（被换掉的不在图上，分母仍是 12）</span>`;
   }catch(_){}
-  box.innerHTML = statusItems + replacedItem + edgeItems;
+  box.innerHTML=items;
 }
 
 /* v36：网络视图切换 */
