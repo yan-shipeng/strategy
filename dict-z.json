@@ -774,5 +774,11 @@
  "每个力度都有趁手的工具，但顺序不能乱：先铺开、再深做、最后打穿一个。": "Every intensity has a fitting tool, but the order matters: spread wide first, go deep next, and break through one person last.",
  "✕ 收起": "✕ Close",
  "汇报线": "Reporting line",
- "已选目标": "Selected"
+ "已选目标": "Selected",
+ "💥 ${a} 在现场公开抵制：「这套东西我们见过，没用的。」反噬——压力 +1，可信度 -1${b}。第一阶段的硬骨头在组活动里只会递话筒，先单独谈透他再拉他进群。": "💥 ${a} openly resisted on the spot: \"We've seen this before — it doesn't work.\" Backlash — pressure +1, credibility -1${b}. A stage-1 hardliner in a group event only grabs the mic; win him over one-on-one first.",
+ "，其余参与者也冷了场（各 -3）": ", and the rest of the room cooled off (-3 each)",
+ "🧊 ${a} 还半信半疑——这次活动对他的作用打了对折（-${b}）。想让他吃满效果，先用一对一动作把他推过「有限认同」。": "🧊 ${a} is still on the fence — this event's effect on him was halved (-${b}). To get full value, push him past \"Qualified Buy-in\" with one-on-one actions first.",
+ "🧊 ${a} 半信半疑，这次活动基本没打动他（作用近乎为零）。": "🧊 ${a} is half-convinced; the event barely moved him (effect nearly zero).",
+ "🌟 ${a} 以「过来人」身份现身说法${b}——被转化的硬骨头是组活动里最值钱的存在。": "🌟 ${a} showed up as a \"been-there-done-that\" convert${b} — a converted hardliner is the most valuable presence in any group event.",
+ "，${a} 个同伴额外被打动（+2，经他的关系带动）": ", ${a} companions were extra moved (+2, carried through his ties)"
 }

@@ -4217,6 +4217,56 @@ function contagionStrength(converterId, neighborId, hop){
   return Math.max(1, Math.round(base));
 }
 
+/* v190：小组活动 × 阻力者三阶段反应（信息打探不算小组活动，一对一动作也不算）。
+   参与组活动的本局随机阻力者，按自身所处阶段产生不同反应：
+     第一阶段（初步理解/听说了，status 0-1）：公开抵制 → 反噬（压力+1、可信度-1、其余参与者冷场 -3）
+     第二阶段（有点动心/有限认同，status 2-3）：半信半疑 → 这次活动对他的作用打对折
+     第三阶段（完全配合，status 4）：现身说法 → 其余未转化参与者额外 +2（走扩散通道，可溯源）
+   聚会的「当众顶回来」有自己的定制反噬（status 0 且 ≥3 人才翻脸），第一阶段反噬不再重复扣。 */
+const GROUP_RESISTER_ACTIONS=['gathering','broadcast','public-lecture','internal-training','showcase','kpi','incentive','training','pilot'];
+function groupResisterReaction(a, impact){
+  if(GROUP_RESISTER_ACTIONS.indexOf(a.id)<0) return;
+  const ids=(a.need===0)
+    ? Object.keys(state.people).filter(id=>id!=='pm'&&!state.people[id].removed)
+    : (state.selectedTargets||[]).filter(id=>state.people[id]&&!state.people[id].removed);
+  const res=ids.filter(id=>isResistant(id));
+  if(!res.length) return;
+  const s1=res.filter(id=>state.people[id].status<=1);
+  const s2=res.filter(id=>{const s=state.people[id].status;return s===2||s===3;});
+  const s3=res.filter(id=>state.people[id].status>=4);
+  impact.details=impact.details||[];
+  /* 第一阶段：反噬（聚会在自己的 run 里已有定制版，跳过避免双罚） */
+  if(s1.length && a.id!=='gathering'){
+    state.pressure=Math.min(10,state.pressure+1);
+    state.credibility=Math.max(0,state.credibility-1);
+    const others=ids.filter(id=>s1.indexOf(id)<0&&id!=='pm'&&!state.people[id].removed);
+    others.forEach(id=>{ const q=state.people[id]; q.score=Math.max(0,q.score-3); updateStatus(q); });
+    const names=s1.map(id=>state.people[id].name).join('、');
+    const coolTxt=others.length?'，其余参与者也冷了场（各 -3）':'';
+    impact.details.push(`💥 ${names} 在现场公开抵制：「这套东西我们见过，没用的。」反噬——压力 +1，可信度 -1${coolTxt}。第一阶段的硬骨头在组活动里只会递话筒，先单独谈透他再拉他进群。`);
+  }
+  /* 第二阶段：效果打对折（这次拿到的作用减半） */
+  s2.forEach(id=>{
+    const gained=(state.turnEvents||[]).filter(e=>e.id===id&&e.mode!=='spread').reduce((s,e)=>s+Math.max(0,e.amount),0);
+    const q=state.people[id];
+    if(gained>0){
+      const cut=Math.round(gained*0.5);
+      q.score=Math.max(0,q.score-cut); updateStatus(q);
+      impact.details.push(`🧊 ${q.name} 还半信半疑——这次活动对他的作用打了对折（-${cut}）。想让他吃满效果，先用一对一动作把他推过「有限认同」。`);
+    } else {
+      impact.details.push(`🧊 ${q.name} 半信半疑，这次活动基本没打动他（作用近乎为零）。`);
+    }
+  });
+  /* 第三阶段：现身说法，其余未转化参与者额外 +2 */
+  if(s3.length){
+    const others=ids.filter(id=>s3.indexOf(id)<0&&id!=='pm'&&state.people[id]&&!state.people[id].removed&&state.people[id].status<4);
+    others.forEach(id=>{ applyGain(id,2,a.type,'spread',s3[0]); });
+    const names=s3.map(id=>state.people[id].name).join('、');
+    const boostTxt=others.length?`，${others.length} 个同伴额外被打动（+2，经他的关系带动）`:'';
+    impact.details.push(`🌟 ${names} 以「过来人」身份现身说法${boostTxt}——被转化的硬骨头是组活动里最值钱的存在。`);
+  }
+}
+
 /* 处理一轮内的转化：一度扩散 + 二度扩散（限两跳）
    v17 修复：二度扩散传入 originActionType，避免 '扩散' 键名导致偏好失效
    v27：从"只是软化"升级为"真的传过去"——转化会实际推动邻居的分数 */
@@ -7311,6 +7361,8 @@ function runTurn(){
 
   state.activeActionId = a.id;   // v48：供 applyGain 判断档位匹配
   const impact = a.run(state.selectedTargets);
+  /* v190：组活动里的阻力者三阶段反应（反噬 / 打折 / 现身说法） */
+  try{ groupResisterReaction(a, impact); }catch(_){}
 
   /* v27：临界点（tipping point）
      组织里"有限认同及以上"的人一旦超过 1/3，规范就变了——观望者的心理成本突然变高。
