@@ -2256,11 +2256,11 @@
           <tbody>
             <tr><td>💬 沟通</td><td>进展通报</td><td>小组聚会 · 信息打探</td><td>私下劝说</td></tr>
             <tr><td>🧪 验证</td><td>专家背书</td><td>小规模试点 · 成功案例分享</td><td>亲身示范</td></tr>
-            <tr><td>🚀 赋能</td><td>—</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
+            <tr><td>🚀 赋能</td><td>公开课</td><td>外部培训 · 内部培训</td><td>公开表彰</td></tr>
             <tr><td>🏛 制度</td><td>调整奖惩</td><td>专项考核</td><td>调整汇报关系 · 裁撤人员</td></tr>
           </tbody>
         </table>
-        <div class="small muted" style="margin-top:10px">「—」表示这一段还缺对应力度的动作，工具箱并不完整。</div>
+        <div class="small muted" style="margin-top:10px">每个力度都有趁手的工具，但顺序不能乱：先铺开、再深做、最后打穿一个。</div>
       </div>
 
       <!-- v37：关键人物总览——开局先认识这 12 个人，再谈怎么推（移植 ESG v37-v39） -->
@@ -3054,6 +3054,30 @@ const ACTIONS=[
     }
     return r;
   }},
+  /* v175（移植 ESG v56）：公开课＝早期播种、后期退场。
+     早场没人做成时，大课把方向讲清、给全员一记启动推力；
+     一旦场上有 2+ 完全配合的人，大课变成泛泛而谈——听众想听「你怎么做到的」，
+     不想再听一遍为什么，收益下滑并明确提示改用小班（外部/内部培训）。 */
+  {id:'public-lecture',label:'公开课',weeks:2,cooldown:5,need:0,type:'赋能',reqCred:5,disrupt:0,adkar:'KN',
+   desc:'把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成外部培训、内部培训这样的小班。',
+   cooldownReason:'公开课要备课，人气也要攒。连着办，第二堂课就开始有人「刚好有事」。',
+   run(ids){
+     const convIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status===4 && !state.people[id].removed);
+     const conv=convIds.length;
+     if(conv===0){
+       const r=affectAll(9,'课堂把方向和方法讲透了，大家第一次听明白这件事要怎么做。','赋能');
+       r.details.unshift('🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课最划算的时机。');
+       return r;
+     }
+     if(conv===1){
+       const r=affectAll(7,'课堂有了一个证人：他讲自己怎么做到的，比讲义有力。','赋能');
+       r.details.unshift(`🎤 一位证人：${state.people[convIds[0]].name} 上台讲了十分钟自己的做法，现场感让这段话分量足。`);
+       return r;
+     }
+     const r=affectAll(3,'台下有人小声说「这些我们都听过了」——大课开始泛泛而谈。','赋能');
+     r.details.unshift(`⚠️ 大课贬值：已经有 ${conv} 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。`);
+     return r;
+   }},
   {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',run(ids){ return affectTargets(ids, Math.round(12*focusMul(ids.length)), ids.length===1?'一对一带着做，对方真的学会了。':'培训让他们获得了实际能力。', false, '赋能'); }},
   {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:4,type:'赋能',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
    desc:'让一个自己人上去带三个还没动的人——谁都能讲，但讲得好不好，看他自己走到了哪一步：走通的人讲得出做法，没走通的人只讲得出口号，学员听完可能比听之前更不信。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」也消不掉。先点讲师，再点三位学员。',
@@ -3455,7 +3479,7 @@ const ACTION_GROUPS = [
     ids:['ceo-endorse','pilot','showcase','exemplify'] },
   { key:'enable',   label:'🚀 赋能', en:'Empower & Quick Wins',
     hint:'第 5–6 步：拆掉「不会做」和「做不成」的障碍，把已经跑通的成果变成能复制的东西',
-    ids:['training','internal-training','honor'] },
+    ids:['public-lecture','training','internal-training','honor'] },
   { key:'anchor',   label:'🏛 制度', en:'Consolidate & Anchor',
     /* v86 时把背书放在制度；v174(user) 已挪去验证（专家背书），这里只剩纯制度安排 */
     hint:'第 7–8 步：把新做法变成正式安排——奖惩口径、考核、汇报关系、人事安排。让它不再依赖你个人去推',

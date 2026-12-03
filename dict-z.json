@@ -761,5 +761,15 @@
  "CEO对你的评分 -8（这么点事还要外人反复担保）。": "CEO's rating of you -8 (needing outsiders to vouch again and again for something this small).",
  "专家态度已冷淡。": "The expert has gone cold on you.",
  "业内备受尊敬的专家公开认可了你的做法，信号清晰。": "A highly respected industry expert publicly endorsed your approach — a clear signal.",
- "第 7–8 步：把新做法变成正式安排——奖惩口径、考核、汇报关系、人事安排。让它不再依赖你个人去推": "Steps 7–8: turn the new way into formal arrangements — incentives, metrics, reporting lines, staffing. Make it stick without depending on your personal push"
+ "第 7–8 步：把新做法变成正式安排——奖惩口径、考核、汇报关系、人事安排。让它不再依赖你个人去推": "Steps 7–8: turn the new way into formal arrangements — incentives, metrics, reporting lines, staffing. Make it stick without depending on your personal push",
+ "公开课": "Open Workshop",
+ "把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成外部培训、内部培训这样的小班。": "Bring everyone into one room and walk through the direction and methods with Q&A. It is an early-stage tool: when nobody has made it work yet, one session can clarify the direction and give everyone a push. But it has a ceiling — once two or three people have actually done it, another big session turns into generic talk; the audience is thinking \"I want to hear how HE did it, not why, one more time.\" That is the time to switch to small-group formats like external or internal training.",
+ "公开课要备课，人气也要攒。连着办，第二堂课就开始有人「刚好有事」。": "An open workshop takes preparation, and attendance has to build up. Run them back to back and the second session already has people \"suddenly busy\".",
+ "课堂把方向和方法讲透了，大家第一次听明白这件事要怎么做。": "The session made the direction and methods click — for the first time, everyone understood how to actually do this.",
+ "🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课最划算的时机。": "🌱 Early big session: nobody has made it work yet, but the direction is clear and everyone gets a starting push. This is the best time to run an open workshop.",
+ "课堂有了一个证人：他讲自己怎么做到的，比讲义有力。": "The session had a witness: he told the room how he actually did it — more powerful than any slide deck.",
+ "🎤 一位证人：${a} 上台讲了十分钟自己的做法，现场感让这段话分量足。": "🎤 One witness: ${a} spent ten minutes on stage explaining how he did it — the live presence gave every word extra weight.",
+ "台下有人小声说「这些我们都听过了」——大课开始泛泛而谈。": "Someone in the audience muttered \"we've heard all this before\" — the big session is turning generic.",
+ "⚠️ 大课贬值：已经有 ${a} 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。": "⚠️ Big-session depreciation: ${a} people have already made it work, and the audience wants \"how did YOU do it\", not the direction one more time. Everyone gets only +3 push — time to switch to external training (small hands-on groups) or internal training (your own people teaching).",
+ "每个力度都有趁手的工具，但顺序不能乱：先铺开、再深做、最后打穿一个。": "Every intensity has a fitting tool, but the order matters: spread wide first, go deep next, and break through one person last."
 }
