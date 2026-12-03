@@ -109,9 +109,12 @@
     .mh-line.spread{border-top-style:dashed;border-top-color:#3ecf9a}
     .mh-snow{flex:0 0 auto;color:#8fb9d4;font-size:13px}
     .mh-tap{flex:0 0 auto;color:#8fb9d4;font-size:13px;font-weight:800}
-    /* 展开读图时图例让位 */
-    #decisionStage.help-open .stage-legend,
-    #decisionStage.help-open .map-slot-hint{display:none}
+    /* v178：决策页底部默认不放字——图例/提示行默认隐藏，按「? 读图」才展开。
+       省下的纵向空间全归网络图（照 ESG 读图设计，按用户要求默认收起）。
+       选择器要压过后面的 .legend{display:flex}（同优先级后者胜），用 #decisionStage 提权。 */
+    #decisionStage .stage-legend,#decisionStage .map-slot-hint{display:none}
+    #decisionStage.help-open .stage-legend{display:flex}
+    #decisionStage.help-open .map-slot-hint{display:block}
     .stage-legend{margin:4px 0 5px;font-size:11px;gap:5px 12px;color:#8fb2c2}
     .map-slot-hint{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.45}
     /* 动作抽屉：停在推进栏之上，收起彻底出屏 */
@@ -4673,16 +4676,48 @@ function drawNetwork(svgId, forceView){
   /* v162：动态视野（移植 ESG v25/v126）——按容器宽高比与活人分布算 viewBox：
      横屏拉宽 X 向间距，竖屏调 Y 向缩放，人物和名字不再挤成一团 */
   const _narrow = (window.innerWidth < 821);
-  const PADL = 48, PADR = 48;
-  const NAME_DY = 44;
-  let YSP = _narrow ? 1.12 : 1.06, YC = 165;
+  /* v178（照 ESG v120）：窄屏头像放大 1.3 倍——手机上人名、徽章、头像都加大一档 */
+  const NSCALE=_narrow?1.3:1;
+  window.__nodeScale=NSCALE;
+  const PADL = 48*NSCALE, PADR = 48*NSCALE;   /* v178：留白随头像放大，大号两行名字不贴边/不出血 */
+  /* v178：手机上行距收紧（照 ESG 35/41 模型×NSCALE）——名字贴近头像，
+     两行名字不再扎进下一排人物的徽章底下 */
+  const NAME_DY = (_narrow?36:44)*NSCALE;
+  const NAME_LH = 15*NSCALE;                  /* v178（照 ESG）：两行名字的行距 */
+  let YSP = _narrow ? 1.28 : 1.06, YC = 165;
   const YF = y => YC + (y - YC) * YSP;
   window.__netY = YF;
-  const LABELBOT = NAME_DY + 30;   /* 名字底线以下留白（徽章区） */
+  /* v178（照 ESG v25/v118）：名字先整名翻译、再折行——
+     英文按单词平衡折两行（不再半中半英）；纯中文 ≤8 字对半折两行。
+     手机头像放大后名字也大了一号，不折行必然互相重叠。 */
+  const dispName=(nm)=> (window.I18N && I18N.lang==='en') ? (I18N.t(nm)||nm) : nm;
+  const wrapName=(nm)=>{
+    if(window.I18N && I18N.lang==='en'){
+      /* v178：≤12 字符才允许单行——「Sales Supervisor」这类 16 字符的名字
+         单行会盖住邻居（手机上两列间距只有 ~105px），一律折两行 */
+      if(nm.length<=12 || nm.indexOf(' ')<0) return [nm];
+      const words=nm.split(' ');
+      let cut=1, best=1e9;
+      for(let i=1;i<words.length;i++){
+        const d=Math.abs(words.slice(0,i).join(' ').length - words.slice(i).join(' ').length);
+        if(d<best){ best=d; cut=i; }
+      }
+      return [words.slice(0,cut).join(' '), words.slice(cut).join(' ')];
+    }
+    if(nm.length<=4) return [nm];
+    if(nm.length<=8 && /^[一-鿿]+$/.test(nm)){
+      const mid=Math.ceil(nm.length/2);
+      return [nm.slice(0,mid), nm.slice(mid)];
+    }
+    return [nm];
+  };
+  /* LABELBOT 在铺图段按最长名字行数计算（见下） */
   const _wrap = svg.parentElement;
   const _rect = (_wrap && _wrap.getBoundingClientRect) ? _wrap.getBoundingClientRect() : {width:560, height:420};
   const _ar = (_rect.width > 4 && _rect.height > 4) ? _rect.width / _rect.height : 4 / 3;
   const _alive = Object.values(state.people).filter(p => !p.removed);
+  const _maxLines=Math.max(1,..._alive.map(pp=>wrapName(dispName(pp.name)).length));
+  const LABELBOT=NAME_DY+(_maxLines-1)*NAME_LH+15*NSCALE;   /* 多行名字的高度也算进底部留白 */
   const _AX = _alive.map(p => p.x), _AY = _alive.map(p => YF(p.y));
   const _spanX = Math.max(120, Math.max(..._AX) - Math.min(..._AX));
   const _spanY = Math.max(120, Math.max(..._AY) - Math.min(..._AY));
@@ -4693,6 +4728,9 @@ function drawNetwork(svgId, forceView){
   } else {
     YSP = Math.min(2.9, Math.max(1.02, ((_vbH0 / _ar) - _padY) / _spanY));
   }
+  /* v178：窄屏纵向间距硬下限 1.42——两行名字（占 NAME_DY+NAME_LH）要能
+     完全让开下一排人物的徽章区，宁可整体略小也不叠字 */
+  if(_narrow) YSP=Math.max(YSP,1.42);
   const XF = x => 170 + (x - 170) * XSP;
   window.__netX = XF;
   const _BX = _alive.map(p => XF(p.x));
@@ -4745,7 +4783,7 @@ function drawNetwork(svgId, forceView){
       if(dir!=='lat'){
         const senior = dir==='down' ? p : q;
         const junior = dir==='down' ? q : p;
-        const AR=24;   // 让箭头露在节点圆圈外
+        const AR=24*NSCALE;   // 让箭头露在节点圆圈外（v178：随头像放大）
         const jx=XF(junior.x), jy=YF(junior.y), sx=XF(senior.x), sy=YF(senior.y);
         const dx=jx-sx, dy=jy-sy, len=Math.hypot(dx,dy)||1;
         line.setAttribute('x1',sx); line.setAttribute('y1',sy);
@@ -4802,7 +4840,7 @@ function drawNetwork(svgId, forceView){
     circle.setAttribute('class','bg');
     circle.setAttribute('cx',XF(p.x));
     circle.setAttribute('cy',YF(p.y));
-    circle.setAttribute('r','26');
+    circle.setAttribute('r',26*NSCALE);
     nodeG.appendChild(circle);
 
     // Avatar image (if available)
@@ -4810,12 +4848,12 @@ function drawNetwork(svgId, forceView){
       if(id==='pm'){
         // "You" = plain teal circle with 你 label, no avatar
         const pmCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        pmCircle.setAttribute('cx',XF(p.x)); pmCircle.setAttribute('cy',YF(p.y)); pmCircle.setAttribute('r','22');
+        pmCircle.setAttribute('cx',XF(p.x)); pmCircle.setAttribute('cy',YF(p.y)); pmCircle.setAttribute('r',22*NSCALE);
         pmCircle.setAttribute('fill','#0d9488'); pmCircle.setAttribute('stroke','#fff'); pmCircle.setAttribute('stroke-width','3');
         nodeG.appendChild(pmCircle);
         const pmTxt=document.createElementNS('http://www.w3.org/2000/svg','text');
-        pmTxt.setAttribute('x',XF(p.x)); pmTxt.setAttribute('y',YF(p.y)+5);
-        pmTxt.setAttribute('text-anchor','middle'); pmTxt.setAttribute('font-size','13');
+        pmTxt.setAttribute('x',XF(p.x)); pmTxt.setAttribute('y',YF(p.y)+5*NSCALE);
+        pmTxt.setAttribute('text-anchor','middle'); pmTxt.setAttribute('font-size',13*NSCALE);
         pmTxt.setAttribute('fill','#fff'); pmTxt.setAttribute('font-weight','bold');
         pmTxt.textContent='你';
         nodeG.appendChild(pmTxt);
@@ -4824,14 +4862,14 @@ function drawNetwork(svgId, forceView){
       const clipPath=document.createElementNS('http://www.w3.org/2000/svg','clipPath');
       clipPath.setAttribute('id','clip-'+svgId+'-'+id);
       const clipCircle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      clipCircle.setAttribute('cx',XF(p.x)); clipCircle.setAttribute('cy',YF(p.y)); clipCircle.setAttribute('r','23');
+      clipCircle.setAttribute('cx',XF(p.x)); clipCircle.setAttribute('cy',YF(p.y)); clipCircle.setAttribute('r',23*NSCALE);
       clipPath.appendChild(clipCircle);
       defs.appendChild(clipPath);
       nodeG.appendChild(defs);
       const img=document.createElementNS('http://www.w3.org/2000/svg','image');
       img.setAttribute('href',AVATARS[id]);
-      img.setAttribute('x',XF(p.x)-23); img.setAttribute('y',YF(p.y)-23);
-      img.setAttribute('width','46'); img.setAttribute('height','46');
+      img.setAttribute('x',XF(p.x)-23*NSCALE); img.setAttribute('y',YF(p.y)-23*NSCALE);
+      img.setAttribute('width',46*NSCALE); img.setAttribute('height',46*NSCALE);
       img.setAttribute('clip-path','url(#clip-'+svgId+'-'+id+')');
       img.setAttribute('preserveAspectRatio','xMidYMid slice');
       img.setAttribute('pointer-events','none');
@@ -4856,35 +4894,35 @@ function drawNetwork(svgId, forceView){
     if(id!=='pm'){
       const bbg=document.createElementNS('http://www.w3.org/2000/svg','circle');
       bbg.setAttribute('class','nd-badge-bg');
-      bbg.setAttribute('cx',_cx+19); bbg.setAttribute('cy',_cy-19);
-      bbg.setAttribute('r','8.5');
+      bbg.setAttribute('cx',_cx+19*NSCALE); bbg.setAttribute('cy',_cy-19*NSCALE);
+      bbg.setAttribute('r',8.5*NSCALE);
       bbg.setAttribute('stroke','#fff'); bbg.setAttribute('stroke-width','1.5');
       const btx=document.createElementNS('http://www.w3.org/2000/svg','text');
       btx.setAttribute('class','nd-badge-txt');
-      btx.setAttribute('x',_cx+19); btx.setAttribute('y',_cy-19);
+      btx.setAttribute('x',_cx+19*NSCALE); btx.setAttribute('y',_cy-19*NSCALE);
       btx.setAttribute('text-anchor','middle'); btx.setAttribute('dominant-baseline','central');
-      btx.setAttribute('font-size','9'); btx.setAttribute('font-weight','800');
+      btx.setAttribute('font-size',9*NSCALE); btx.setAttribute('font-weight','800');
       btx.setAttribute('fill','#fff');
       nodeG.appendChild(bbg); nodeG.appendChild(btx);
       const lkBg=document.createElementNS('http://www.w3.org/2000/svg','circle');
       lkBg.setAttribute('class','nd-like-bg');
-      lkBg.setAttribute('cx',_cx-19); lkBg.setAttribute('cy',_cy+19);
-      lkBg.setAttribute('r','7.5');
+      lkBg.setAttribute('cx',_cx-19*NSCALE); lkBg.setAttribute('cy',_cy+19*NSCALE);
+      lkBg.setAttribute('r',7.5*NSCALE);
       lkBg.setAttribute('fill','rgba(6,17,26,.85)');
       lkBg.setAttribute('stroke','rgba(255,255,255,.35)'); lkBg.setAttribute('stroke-width','1');
       const lk=document.createElementNS('http://www.w3.org/2000/svg','text');
       lk.setAttribute('class','nd-like');
-      lk.setAttribute('x',_cx-19); lk.setAttribute('y',_cy+19);
+      lk.setAttribute('x',_cx-19*NSCALE); lk.setAttribute('y',_cy+19*NSCALE);
       lk.setAttribute('text-anchor','middle'); lk.setAttribute('dominant-baseline','central');
-      lk.setAttribute('font-size','10'); lk.setAttribute('font-weight','800');
+      lk.setAttribute('font-size',10*NSCALE); lk.setAttribute('font-weight','800');
       lk.setAttribute('style','display:none');
       nodeG.appendChild(lkBg); nodeG.appendChild(lk);
       for(let k=0;k<3;k++){
         const cell=document.createElementNS('http://www.w3.org/2000/svg','rect');
         cell.setAttribute('class','nd-cell');
-        cell.setAttribute('x',_cx-10.5+k*8); cell.setAttribute('y',_cy+21.5);
-        cell.setAttribute('width','6.5'); cell.setAttribute('height','4.5');
-        cell.setAttribute('rx','1.5');
+        cell.setAttribute('x',_cx+(-10.5+k*8)*NSCALE); cell.setAttribute('y',_cy+21.5*NSCALE);
+        cell.setAttribute('width',6.5*NSCALE); cell.setAttribute('height',4.5*NSCALE);
+        cell.setAttribute('rx',1.5);
         nodeG.appendChild(cell);
       }
     }
@@ -4893,15 +4931,15 @@ function drawNetwork(svgId, forceView){
     const stubbornChars = ['union','ops','engineer'];
     if(stubbornChars.includes(id) && knowsSecret(id)){
       const stubbornBadge=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      stubbornBadge.setAttribute('cx',XF(p.x)-17); stubbornBadge.setAttribute('cy',YF(p.y)-17);
-      stubbornBadge.setAttribute('r','7');
+      stubbornBadge.setAttribute('cx',XF(p.x)-17*NSCALE); stubbornBadge.setAttribute('cy',YF(p.y)-17*NSCALE);
+      stubbornBadge.setAttribute('r',7*NSCALE);
       stubbornBadge.setAttribute('fill','#c00');
       stubbornBadge.setAttribute('stroke','#fff'); stubbornBadge.setAttribute('stroke-width','1.5');
       stubbornBadge.setAttribute('pointer-events','none');
       const stubbornText=document.createElementNS('http://www.w3.org/2000/svg','text');
-      stubbornText.setAttribute('x',XF(p.x)-17); stubbornText.setAttribute('y',YF(p.y)-17);
+      stubbornText.setAttribute('x',XF(p.x)-17*NSCALE); stubbornText.setAttribute('y',YF(p.y)-17*NSCALE);
       stubbornText.setAttribute('text-anchor','middle'); stubbornText.setAttribute('dominant-baseline','central');
-      stubbornText.setAttribute('font-size','8'); stubbornText.setAttribute('font-weight','800');
+      stubbornText.setAttribute('font-size',8*NSCALE); stubbornText.setAttribute('font-weight','800');
       stubbornText.setAttribute('fill','#fff'); stubbornText.setAttribute('pointer-events','none');
       stubbornText.textContent='🔒';
       nodeG.appendChild(stubbornBadge);
@@ -4913,9 +4951,17 @@ function drawNetwork(svgId, forceView){
     const text=document.createElementNS('http://www.w3.org/2000/svg','text');
     text.setAttribute('class','label');
     text.setAttribute('x',XF(p.x));
-    text.setAttribute('y',YF(p.y)+44);
+    text.setAttribute('y',YF(p.y)+NAME_DY);
     text.setAttribute('text-anchor','middle');
-    text.textContent = p.name;
+    text.style.fontSize=(_narrow?13:12)+'px';   /* v178（照 ESG：手机 12.5/桌面 13）：字号小幅上调——放大太多拉丁名会互相重叠 */
+    /* v178（照 ESG v118）：名字先翻译再折行，英文按单词折、中文对半折——两行不再互相重叠 */
+    wrapName(dispName(p.name)).forEach((ln,i)=>{
+      const ts=document.createElementNS('http://www.w3.org/2000/svg','tspan');
+      ts.setAttribute('x',XF(p.x));
+      ts.setAttribute('dy',i===0?0:NAME_LH);
+      ts.textContent=ln;
+      text.appendChild(ts);
+    });
     nodeG.appendChild(text);
 
     nodeG.addEventListener('click',()=>{
@@ -4957,6 +5003,8 @@ function updateNodePosition(svgId, personId){
   const svg=el(svgId); if(!svg) return;
   const p=state.people[personId];
   const _xf=(svg.__xf)||(x=>x), _yf=(svg.__yf)||(y=>y);
+  /* v178：节点装饰坐标随 NSCALE 缩放（与 drawNetwork 同源） */
+  const _s=window.__nodeScale||1, _ndy=44*_s;
   const nodeG = svg.querySelector(`g.node[data-id="${personId}"]`);
   if(nodeG){
     const circle = nodeG.querySelector('circle.bg');
@@ -4972,17 +5020,18 @@ function updateNodePosition(svgId, personId){
     const statusGlyph = nodeG.querySelector('text.status-glyph');
     if(circle){ circle.setAttribute('cx',_xf(p.x)); circle.setAttribute('cy',_yf(p.y)); }
     if(glyph){ glyph.setAttribute('x',_xf(p.x)); glyph.setAttribute('y',_yf(p.y)); }
-    if(label){ label.setAttribute('x',_xf(p.x)); label.setAttribute('y',_yf(p.y)+44); }
-    if(img){ img.setAttribute('x',_xf(p.x)-23); img.setAttribute('y',_yf(p.y)-23); }
+    if(label){ label.setAttribute('x',_xf(p.x)); label.setAttribute('y',_yf(p.y)+_ndy);
+      label.querySelectorAll('tspan').forEach(ts=>ts.setAttribute('x',_xf(p.x))); }
+    if(img){ img.setAttribute('x',_xf(p.x)-23*_s); img.setAttribute('y',_yf(p.y)-23*_s); }
     if(clipCircle){ clipCircle.setAttribute('cx',_xf(p.x)); clipCircle.setAttribute('cy',_yf(p.y)); }
     if(pmCircle){ pmCircle.setAttribute('cx',_xf(p.x)); pmCircle.setAttribute('cy',_yf(p.y)); }
-    if(pmText){ pmText.setAttribute('x',_xf(p.x)); pmText.setAttribute('y',_yf(p.y)+5); }
-    if(statusRing){ statusRing.setAttribute('cx',_xf(p.x)+17); statusRing.setAttribute('cy',_yf(p.y)+17); }
-    if(statusGlyph){ statusGlyph.setAttribute('x',_xf(p.x)+17); statusGlyph.setAttribute('y',_yf(p.y)+17); }
+    if(pmText){ pmText.setAttribute('x',_xf(p.x)); pmText.setAttribute('y',_yf(p.y)+5*_s); }
+    if(statusRing){ statusRing.setAttribute('cx',_xf(p.x)+17*_s); statusRing.setAttribute('cy',_yf(p.y)+17*_s); }
+    if(statusGlyph){ statusGlyph.setAttribute('x',_xf(p.x)+17*_s); statusGlyph.setAttribute('y',_yf(p.y)+17*_s); }
     const revBadge = nodeG.querySelector('circle.revealed-badge');
     const revBadgeTxt = nodeG.querySelector('text.revealed-badge-txt');
-    if(revBadge){ revBadge.setAttribute('cx',_xf(p.x)+20); revBadge.setAttribute('cy',_yf(p.y)+20); }
-    if(revBadgeTxt){ revBadgeTxt.setAttribute('x',_xf(p.x)+20); revBadgeTxt.setAttribute('y',_yf(p.y)+20); }
+    if(revBadge){ revBadge.setAttribute('cx',_xf(p.x)+20*_s); revBadge.setAttribute('cy',_yf(p.y)+20*_s); }
+    if(revBadgeTxt){ revBadgeTxt.setAttribute('x',_xf(p.x)+20*_s); revBadgeTxt.setAttribute('y',_yf(p.y)+20*_s); }
   }
   // 更新关联边
   p.ties.forEach(t=>{
@@ -5520,12 +5569,17 @@ function bindFullProfile(){
 function bindMapHelp(){
   const btn=el('mapHelpBtn'), panel=el('mapHelp'), stage=el('decisionStage');
   if(!btn||!panel) return;
-  btn.addEventListener('click',()=>{
-    const openNow=panel.hidden;
-    panel.hidden=!openNow;
-    btn.setAttribute('aria-expanded',openNow?'true':'false');
-    if(stage) stage.classList.toggle('help-open',openNow);
-  });
+  const set=(open)=>{
+    panel.hidden=!open;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.textContent=open?'✕ 收起':'? 读图';
+    if(stage) stage.classList.toggle('help-open',open);
+    /* v178：底部图例随读图开合——合上时图例收起、网络图占满，量完容器重画 */
+    try{ syncStageSize(); }catch(_){}
+    if(open){ try{ panel.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(_){} }
+  };
+  btn.addEventListener('click',()=>{ set(panel.hidden); });
+  document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && !panel.hidden) set(false); });
 }
 /* v163：一次性绑定 + 重播 + Esc */
 (function bindV163(){
