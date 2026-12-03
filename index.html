@@ -4212,6 +4212,8 @@ function contagionStrength(converterId, neighborId, hop){
   if(c.status<4) return 0;
   if(q.status>=4) return 0;
   let base = 7;
+  /* v187：硬骨头转化后是超级传播者——只认死理的人一旦真被说动，回头替你说话的分量更重（×1.5） */
+  if(isResistant(converterId)) base *= 1.5;
   if(isBridge(converterId)) base *= 1.55;            // 桥梁人物：一个人带动一片
   base *= informalMul(converterId,neighborId,1.25,0.30);   // 有私交：×1.25 → ×1.55
   if(isResistant(neighborId)) base *= 0.55; // 硬骨头：只认自己的判断（v167：每局随机）
@@ -4251,7 +4253,8 @@ function handleConversions(newlyConverted, details, originActionType){
       }
     });
     if(pushed.length){
-      details.push(`🗣 ${state.people[id].name} 转化后开始替你说话：${pushed.join('、')} 被带动着往前走了一步。`);
+      details.push(`🗣 ${state.people[id].name} 转化后开始替你说话：${pushed.join('、')} 被带动着往前走了一步。`
+        + (isResistant(id) ? '（硬骨头被啃下来了——他松口比别人替你说话更有分量。）' : ''));
     }
     // v26：非正式关系——私下的信任让说服成本更低
     const partners = Object.keys(state.people).filter(x=>x!==id&&x!=='pm'&&state.people[x].status<3&&isInformalPair(id,x));
@@ -4647,13 +4650,13 @@ function syncNodeDecor(g,id){
   const p=state.people[id];
   const isTargeted=(state.selectedTargets||[]).includes(id);
   const isFocused=state.focusedNode===id||isTargeted;
-  const isFaded=state.selectedAction!==null && (state.selectedTargets||[]).length===0 && !isFocused;
+  /* v187（照 ESG v40）：全程满亮显示——选了动作没选人时也不再淡化其他人 */
   const old=g.getAttribute('class')||'';
   const cls=old.replace(/\s*(selected|faded)\s*/g,' ').trim()
-    +(isFocused?' selected':'')+(isFaded?' faded':'');
+    +(isFocused?' selected':'');
   g.setAttribute('class',cls);
   const im=g.querySelector('image');
-  if(im) im.setAttribute('opacity', isFocused?'1':'0.18');
+  if(im) im.setAttribute('opacity','1');
   if(!p||id==='pm') return;
   /* 右上：没访谈过 = 灰色"?"；打探过 = 当前接受度 */
   const rev=!!state.revealed[id];
@@ -4856,11 +4859,11 @@ function drawNetwork(svgId, forceView){
     if(p.removed) return;
     const nodeG=document.createElementNS('http://www.w3.org/2000/svg','g');
     const isFocused=state.focusedNode===id||state.selectedTargets.includes(id);
-    const isFaded=state.selectedAction!==null && state.selectedTargets.length===0 && !isFocused;
+    /* v187（照 ESG v40）：不淡化——选人全程满亮，selected 圈已足够标识 */
     const isDim = view==='informal' && id!=='pm' && !informalNodes.has(id);
     const isInfluenced=!!state.softened[id];
     const factionClass = p.faction==='总部'?'faction-hq':p.faction==='当地'?'faction-local':p.faction==='外部'?'faction-external':'';
-    nodeG.setAttribute('class',`node s${p.status} ${factionClass} ${isFocused?'selected':''} ${isFaded?'faded':''} ${isInfluenced?'influenced':''} ${isDim?'dim':''}`);
+    nodeG.setAttribute('class',`node s${p.status} ${factionClass} ${isFocused?'selected':''} ${isInfluenced?'influenced':''} ${isDim?'dim':''}`);
     nodeG.setAttribute('data-id',id);
     nodeG.setAttribute('tabindex','0');
     nodeG.setAttribute('role','button');
