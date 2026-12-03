@@ -75,11 +75,13 @@
     .stage-tools{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:wrap}
     .stage-tool{padding:5px 10px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(6,17,26,.78);color:#b9d5e0;font:700 11.5px/1.2 'Noto Sans SC',sans-serif;transition:border-color .15s ease,background .15s ease,color .15s ease}
     /* v169（照 ESG v118）：图上实时消耗读数 */
-    .stage-cost{position:absolute;top:8px;left:8px;z-index:5;pointer-events:none;
+    /* v179：消耗读数改置顶居中——原来贴左上角会盖住总部CEO的问号徽章，
+       顶边中点在两侧人物之间是空的（桌面/手机同） */
+    .stage-cost{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
       display:flex;flex-direction:column;gap:1px;min-width:138px;padding:6px 10px;border-radius:10px;
       border:1px solid rgba(224,160,58,.42);background:rgba(6,17,26,.84);backdrop-filter:blur(6px);
       color:#e6d2a8;font:700 11.5px/1.3 'Noto Sans SC',sans-serif;
-      box-shadow:0 6px 18px rgba(0,0,0,.32);transform-origin:left top}
+      box-shadow:0 6px 18px rgba(0,0,0,.32);transform-origin:center top}
     .stage-cost[hidden]{display:none}
     .stage-cost .sc-row{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
     .stage-cost .sc-people{font-size:11px;color:#9fc0cf}
@@ -172,6 +174,11 @@
     @media (max-width:820px){
       #decisionStage{padding:8px 8px 6px !important}
       .map-slot-hint{display:none}
+      /* v179（照 ESG v118）：手机上图的四角都被节点占着——消耗读数改成图下方的一条横带，
+         不压节点也不压视图切换条 */
+      #decisionStage .stage-cost{position:static;transform:none;width:100%;box-sizing:border-box;
+        flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;
+        gap:2px 10px;min-width:0;margin:6px 0 0}
     }
 
     .cards{display:grid;gap:12px}
@@ -2295,7 +2302,8 @@
               <span class="nv-note" id="netViewNote"></span>
             </div>
             <div class="svg-wrapper" id="mapSlotHost"><svg id="networkSvg2"></svg></div>
-            <!-- v169（照 ESG v118）：选人时的实时消耗读数——贴着图，点一个人就变一次 -->
+            <!-- v169（照 ESG v118）：选人时的实时消耗读数——贴着图，点一个人就变一次
+                 v179：桌面浮在图内顶边居中；手机是图下方的一条（见媒体查询），不压任何节点 -->
             <div class="stage-cost" id="stageCost" aria-live="polite" hidden></div>
             <div class="map-help" id="mapHelp" hidden>
               <div class="mh-title">这张图怎么读</div>
