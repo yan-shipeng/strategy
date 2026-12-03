@@ -4279,6 +4279,22 @@ function groupResisterReaction(a, impact){
   }
 }
 
+/* v198(user)：一对一硬推 × 一阶段阻力者。亲身示范/私下劝说撞上没有谈透的硬骨头，
+   他当面顶回来：压力 +1、可信度 -1。私下单挑没有旁观者，所以不牵连其他人
+   （组活动反噬的「冷场 -3」是当众效应，一对一不复制）。
+   教学指向与组活动一致：先信息打探摸清偏好和忌惮，换他吃的那套再来。 */
+const SOLO_RESISTER_ACTIONS=['exemplify','persuade'];
+function soloResisterReaction(a, impact){
+  if(SOLO_RESISTER_ACTIONS.indexOf(a.id)<0) return;
+  const tid=(state.selectedTargets||[])[0];
+  if(!tid || !state.people[tid] || state.people[tid].removed) return;
+  if(!isResistant(tid) || state.people[tid].status>1) return;
+  state.pressure=Math.min(10,state.pressure+1);
+  state.credibility=Math.max(0,state.credibility-1);
+  impact.details=impact.details||[];
+  impact.details.push(`💥 ${state.people[tid].name} 不吃这一套：「你做得再多，也证明不了这事跟我有什么关系。」当面顶了回来——压力 +1，可信度 -1。第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。`);
+}
+
 /* 处理一轮内的转化：一度扩散 + 二度扩散（限两跳）
    v17 修复：二度扩散传入 originActionType，避免 '扩散' 键名导致偏好失效
    v27：从"只是软化"升级为"真的传过去"——转化会实际推动邻居的分数 */
@@ -7414,6 +7430,9 @@ function runTurn(){
   const impact = a.run(state.selectedTargets);
   /* v190：组活动里的阻力者三阶段反应（反噬 / 打折 / 现身说法） */
   try{ groupResisterReaction(a, impact); }catch(_){}
+  /* v198(user)：硬骨头不只在小组里发难——一对一硬推（亲身示范/私下劝说）撞上一阶段
+     阻力者，他一样当面顶回来：压力 +1、可信度 -1。没有旁观者，所以不牵连其他人。 */
+  try{ soloResisterReaction(a, impact); }catch(_){}
 
   /* v27：临界点（tipping point）
      组织里"有限认同及以上"的人一旦超过 1/3，规范就变了——观望者的心理成本突然变高。
