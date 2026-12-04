@@ -4832,7 +4832,7 @@ function syncNodeDecor(g,id){
 /* =========================================================
    网络图：增量重绘（v13）
    ========================================================= */
-function drawNetwork(svgId, forceView){
+function drawNetworkImpl(svgId, forceView){
   const svg = el(svgId);
   if(!svg) return;
   svg.innerHTML='';
@@ -5228,6 +5228,23 @@ function drawNetwork(svgId, forceView){
   });
 
   svg.appendChild(g);
+}
+
+/* v205：v204 的纵向错开排布仅桌面生效。手机竖屏列内上下间距天然充裕，
+   十几个不同 x 坐标在 390px 宽度里反而互相压头像、盖名字（CFO↔厂长、
+   工程师↔工会主席实测重叠）；窄屏绘制时临时回退到四列基线坐标，画完即还原。 */
+const _COL_BASE_X = {ceo:40,cfo:40,gov:40,pm:140,plant:140,engineer:140,region:240,ops:240,sales:240,union:240,hr:340,customer:340,finance:340};
+function drawNetwork(svgId, forceView){
+  const narrow = window.innerWidth < 821;
+  const saved = {};
+  if(narrow){
+    Object.keys(_COL_BASE_X).forEach(id=>{
+      const p = (typeof state!=='undefined' && state && state.people) ? state.people[id] : null;
+      if(p){ saved[id]=p.x; p.x=_COL_BASE_X[id]; }
+    });
+  }
+  try{ drawNetworkImpl(svgId, forceView); }
+  finally{ Object.keys(saved).forEach(id=>{ if(state.people[id]) state.people[id].x = saved[id]; }); }
 }
 
 function updateNodePosition(svgId, personId){
