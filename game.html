@@ -5500,7 +5500,7 @@ function buildActionCard(a, idx){
 
     const reasonChips = [];
     if(credBad) reasonChips.push('<span class="chip warn reason-chip">信誉 '+state.credibility+'/'+a.reqCred+' · 压力 +'+Math.min(3,Math.ceil((a.reqCred-state.credibility)/2))+'</span>');
-    if(wait>0) reasonChips.push('<span class="chip warn reason-chip">冷却还差'+wait+'轮 · 硬开压力 +1</span>');
+    if(wait>0) reasonChips.push('<span class="chip warn reason-chip">冷却还差 '+wait+' 轮 · 硬开压力 +1</span>');
     if(shortRes) reasonChips.push('<span class="chip warn reason-chip">资源不够（需 '+actionCostMin(a)+'）· 硬开压力 +2</span>');
 
     /* v168：卡片上不再有「⛔ 不可用」。有代价的动作挂一个琥珀色提醒，
@@ -5865,7 +5865,7 @@ function endingNarratives(type){
     const dScore = now - (state.passScore||0);
     const per = gain>0 ? (Math.round(dScore/gain*10)/10) : 0;
     const tail = gain>0
-      ? `平均下来，这 ${gain} 个回合里多推一个人只值 ${per} 分——动作越打越轻，资源和压力还在扣系数，这就是边际收益递减的样子。`
+      ? `平均下来，这 ${state.passFatigue||0} 个回合里多推一个人只值 ${per} 分——动作越打越轻，资源和压力还在扣系数，这就是边际收益递减的样子。`
       : `这一段一个人都没多推出来——动作越打越轻，边际收益已经掉到零了。`;
     return `\n\n<b>这一局真正的考题在这里：</b>你在第 ${state.passRound} 回合就已经跨过 50%（当时 ${state.passConv}/${passTotal()} 人、${state.passScore||0} 分）。你没有收手，又推了 ${state.passFatigue||0} 个回合——多转化 ${gain>=0?'+':''}${gain} 人，总分从 ${state.passScore||0} 变成 ${now}（${dScore>=0?'+':''}${dScore}）。${tail}越往后，同一个动作越轻，最后那几个人往往不是被说服的，是被磨下来的。`;
   })();
@@ -6650,7 +6650,9 @@ function passTotal(){ return Object.keys(state.people).filter(id=>id!=='pm').len
 
 function stopAtPass(){
   if(!state.passReached || state.ended) return;
-  state.passChoice = 'stop';
+  /* v207：深推过再点收工，不覆盖 passChoice——否则结算页会把「推了 2 轮才收手」
+     讲成「刚过线就停了」，跳过边际收益递减的复盘段。 */
+  if(!state.passChoice) state.passChoice = 'stop';
   state.ended = true;
   state.endingType = convertedRate()>=75 ? 'win-deep' : 'win-pass';
   closeModal();
