@@ -2516,14 +2516,14 @@ const safeStorage = (function(){
 // 类型：示范/政治/对话/沟通/培训/试点/规则（v73：随段名一起换词——原「赋能/验证/制度」与段名撞车，
 //       改成「培训/试点/规则」；偏好键必须与动作类型一一对应）
 const PEOPLE={
-  ceo:{name:'总部CEO',role:'总部最高决策者',desc:'总部最高决策者，能提供公开背书，也决定这个项目的预算与时间表。',faction:'总部',ladder:0,score:18,status:0,x:40,y:30,ties:['pm','cfo'],hidden_ties:[],
+  ceo:{name:'总部CEO',role:'总部最高决策者',desc:'总部最高决策者，能提供公开背书，也决定这个项目的预算与时间表。',faction:'总部',ladder:0,score:18,status:0,x:30,y:30,ties:['pm','cfo'],hidden_ties:[],
     hidden_goal:'快速实现ROI，维持股价，避免重大失误',
     goals:[{t:'快速实现ROI，维持股价，避免重大失误',cat:'制度'},{t:'想在董事会上拿得出整合的公开进展',cat:'沟通'},{t:'先看到一个区域真正跑通的数据，再决定投入力度',cat:'验证'}],
     prefs:{'试点':0.25,'政治':0.20,'对话':-0.15,'沟通':-0.05}},
   pm:{name:'你',role:'海外整合负责人',desc:'跨总部与当地组织协调推进，是整个变革的发起者。',ladder:0,score:100,status:4,x:140,y:75,ties:['ceo','region'],hidden_ties:[],
     hidden_goal:'在总部要求与当地合法性之间找到平衡',
     prefs:{}},
-  cfo:{name:'总部CFO',role:'总部资源把关人',desc:'总部资源把关人，掌管预算与财务口径。',faction:'总部',ladder:0,score:12,status:0,x:40,y:120,ties:['ceo'],hidden_ties:['region'],
+  cfo:{name:'总部CFO',role:'总部资源把关人',desc:'总部资源把关人，掌管预算与财务口径。',faction:'总部',ladder:0,score:12,status:0,x:82,y:120,ties:['ceo'],hidden_ties:['region'],
     hidden_goal:'控制成本，确保财务指标达成',
     goals:[{t:'控制成本，确保财务指标达成',cat:'制度'},{t:'任何新投入都要先有小范围试点的回报测算',cat:'验证'},{t:'希望团队先具备新流程的操作能力，别推倒重来',cat:'赋能'}],
     prefs:{'规则':0.25,'试点':0.15,'沟通':-0.20,'对话':-0.10}},
@@ -2531,39 +2531,39 @@ const PEOPLE={
     hidden_goal:'维持当地团队稳定，保护既得利益',
     goals:[{t:'维持当地团队稳定，保护既得利益',cat:'沟通'},{t:'想先确认变革不耽误交付、不伤客户',cat:'验证'},{t:'借整合把区域的自主权写进正式章程',cat:'制度'}],
     prefs:{'对话':0.25,'培训':0.15,'规则':-0.15}},
-  plant:{name:'当地厂长',role:'生产运营部主管',desc:'生产运营部主管，管现场排产与执行节奏。',faction:'当地',ladder:2,score:10,status:0,x:140,y:165,ties:['region','engineer','union'],hidden_ties:[],
+  plant:{name:'当地厂长',role:'生产运营部主管',desc:'生产运营部主管，管现场排产与执行节奏。',faction:'当地',ladder:2,score:10,status:0,x:118,y:165,ties:['region','engineer','union'],hidden_ties:[],
     hidden_goal:'保护现场工艺和工人信任，避免生产中断',
     goals:[{t:'保护现场工艺和工人信任，避免生产中断',cat:'赋能'},{t:'先在小范围试跑成功，他才好跟工人交代',cat:'验证'},{t:'最烦上面只喊话不下场——想看到负责人亲自到一线',cat:'沟通'}],
     prefs:{'培训':0.25,'试点':0.20,'规则':-0.20}},
-  hr:{name:'当地HR总监',role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',ladder:3,score:14,status:0,x:340,y:120,ties:['ops'],hidden_ties:['engineer','union'],
+  hr:{name:'当地HR总监',role:'人力行政部主管',desc:'人力行政部主管，管人才与流程，向运营主管汇报。',faction:'当地',ladder:3,score:14,status:0,x:318,y:120,ties:['ops'],hidden_ties:['engineer','union'],
     hidden_goal:'防止关键人才流失，维持组织稳定',
     goals:[{t:'防止关键人才流失，维持组织稳定',cat:'赋能'},{t:'整合的事要让大家先充分理解，别让谣言满天飞',cat:'沟通'},{t:'希望新考核和汇报线一次定清楚，别反复折腾',cat:'制度'}],
     prefs:{'对话':0.20,'培训':0.20,'沟通':0.15}},
-  sales:{name:'当地销售主管',role:'销售客户部主管',desc:'销售客户部主管，管客户关系，向运营主管汇报。',faction:'当地',ladder:3,score:11,status:0,x:240,y:210,ties:['ops','customer'],hidden_ties:[],
+  sales:{name:'当地销售主管',role:'销售客户部主管',desc:'销售客户部主管，管客户关系，向运营主管汇报。',faction:'当地',ladder:3,score:11,status:0,x:274,y:210,ties:['ops','customer'],hidden_ties:[],
     hidden_goal:'维持客户关系，保护销售团队独立性',
     goals:[{t:'维持客户关系，保护销售团队独立性',cat:'沟通'},{t:'最好有新的成功案例帮他稳住大客户',cat:'验证'},{t:'别让培训占用拜访客户的时间',cat:'赋能'}],
     prefs:{'沟通':0.20,'对话':0.15,'规则':-0.20}},
-  ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',ladder:2,score:8,status:0,x:240,y:120,ties:['region','hr','sales'],hidden_ties:[],
+  ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',ladder:2,score:8,status:0,x:206,y:120,ties:['region','hr','sales'],hidden_ties:[],
     hidden_goal:'保护现有流程权力，维持运营自主权',
     goals:[{t:'保护现有流程权力，维持运营自主权',cat:'制度'},{t:'先跑通一个小流程验证，再谈全面推广',cat:'验证'},{t:'希望跨部门的事有人坐下来跟他把话说透',cat:'沟通'}],
     prefs:{'试点':0.25,'培训':0.15,'规则':-0.15,'沟通':-0.10}},
-  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:140,y:255,ladder:3,ties:['plant'],hidden_ties:[],
+  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:166,y:255,ladder:3,ties:['plant'],hidden_ties:[],
     hidden_goal:'保护自己的权力和职位，维持老团队利益',
     goals:[{t:'保护自己的权力和职位，维持老团队利益',cat:'制度'},{t:'只信自己亲手试出来的数据',cat:'验证'},{t:'想先学会新工具新流程，别让他蒙头干',cat:'赋能'}],
     prefs:{'规则':-0.25,'对话':0.20,'培训':0.20}},
-  union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:240,y:300,ladder:3,ties:['plant'],hidden_ties:['gov','hr'],
+  union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:206,y:300,ladder:3,ties:['plant'],hidden_ties:['gov','hr'],
     hidden_goal:'防止裁员，保护薪酬和工作条件',
     goals:[{t:'防止裁员，保护薪酬和工作条件',cat:'制度'},{t:'工人的诉求必须有人认真听、公开回应',cat:'沟通'},{t:'希望工人先得到实实在在的培训，再谈改流程',cat:'赋能'}],
     prefs:{'规则':-0.25,'培训':0.25,'沟通':0.15}},
-  gov:{name:'当地骨干工人',role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:40,y:300,ties:['plant'],hidden_ties:['union'],ladder:3,
+  gov:{name:'当地骨干工人',role:'生产运营部下属',desc:'生产运营部下属，一线骨干工人。',faction:'当地',score:10,status:0,x:30,y:300,ties:['plant'],hidden_ties:['union'],ladder:3,
     hidden_goal:'维护工人利益，确保工资和福利不下降，防止裁员',
     goals:[{t:'维护工人利益，确保工资和福利不下降，防止裁员',cat:'制度'},{t:'想先学会新技能，别到时候跟不上被边缘化',cat:'赋能'},{t:'眼见为实——先看身边人试点成了再跟',cat:'验证'}],
     prefs:{'培训':0.25,'对话':0.20,'规则':-0.25}},
-  customer:{name:'大客户销售',role:'销售客户部下属',desc:'销售客户部下属，对接大客户。',faction:'当地',score:12,status:0,x:340,y:210,ladder:4,ties:['sales'],hidden_ties:['ceo'],
+  customer:{name:'大客户销售',role:'销售客户部下属',desc:'销售客户部下属，对接大客户。',faction:'当地',score:12,status:0,x:362,y:210,ladder:4,ties:['sales'],hidden_ties:['ceo'],
     hidden_goal:'维持客户满意度，确保订单稳定，保护销售团队的提成',
     goals:[{t:'维持客户满意度，确保订单稳定，保护销售团队的提成',cat:'沟通'},{t:'希望看到流程改变后交付更快更稳',cat:'验证'},{t:'别动他的提成规则——要动也得写成明文',cat:'制度'}],
     prefs:{'试点':0.25,'规则':0.15,'沟通':0.10}},
-  finance:{name:'当地数据分析师',role:'销售客户部下属',desc:'销售客户部下属，负责数据、成本与风险分析。',faction:'当地',score:13,status:0,x:340,y:300,ladder:4,ties:['sales'],hidden_ties:['cfo'],
+  finance:{name:'当地数据分析师',role:'销售客户部下属',desc:'销售客户部下属，负责数据、成本与风险分析。',faction:'当地',score:13,status:0,x:318,y:300,ladder:4,ties:['sales'],hidden_ties:['cfo'],
     hidden_goal:'确保财务安全，跟随强势方',
     goals:[{t:'确保财务安全，跟随强势方',cat:'沟通'},{t:'数据口径要先统一清楚，别两边报表对不上',cat:'制度'},{t:'想先拿到培训，学会新系统再上岗',cat:'赋能'}],
     prefs:{'规则':0.20,'政治':0.15,'沟通':-0.10}}
@@ -5136,15 +5136,24 @@ function drawNetwork(svgId, forceView){
       lk.setAttribute('font-size',10*NSCALE); lk.setAttribute('font-weight','800');
       lk.setAttribute('style','display:none');
       nodeG.appendChild(lkBg); nodeG.appendChild(lk);
+      /* v204：三格从头像与名字的夹缝（被名字盖住，两端皆然）挪到头像下缘，
+         加深色底托压住照片底色——三阶段状态常驻可见，与名字不再打架。
+         配合本版纵向错开排布，同列人物不再共用一条竖线。 */
+      const cellBack=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      cellBack.setAttribute('x',_cx-13*NSCALE); cellBack.setAttribute('y',_cy+16.5*NSCALE);
+      cellBack.setAttribute('width',27.5*NSCALE); cellBack.setAttribute('height',8*NSCALE);
+      cellBack.setAttribute('rx',3*NSCALE);
+      cellBack.setAttribute('fill','rgba(6,17,26,.78)');
+      cellBack.setAttribute('pointer-events','none');
+      nodeG.appendChild(cellBack);
       for(let k=0;k<3;k++){
         const cell=document.createElementNS('http://www.w3.org/2000/svg','rect');
         cell.setAttribute('class','nd-cell');
-        /* v197：从头像下缘（21.5，被头像盖住看不见）挪到头像与名字之间的空档，
-           加宽加亮——三阶段状态在图上真正可见 */
-        cell.setAttribute('x',_cx+(-11+k*8.5)*NSCALE); cell.setAttribute('y',_cy+29*NSCALE);
+        cell.setAttribute('x',_cx+(-11+k*8.5)*NSCALE); cell.setAttribute('y',_cy+18*NSCALE);
         cell.setAttribute('width',7*NSCALE); cell.setAttribute('height',5*NSCALE);
         cell.setAttribute('rx',2);
         cell.setAttribute('stroke','rgba(255,255,255,.35)'); cell.setAttribute('stroke-width','.75');
+        cell.setAttribute('pointer-events','none');
         nodeG.appendChild(cell);
       }
     }
