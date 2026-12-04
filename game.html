@@ -71,7 +71,7 @@
     #decisionStage{margin-bottom:0;background:linear-gradient(180deg,rgba(13,30,42,.97),rgba(13,30,42,.93));border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px 8px}
     #decisionStage .stage-map{position:relative}
     /* v180：底部栏与图之间的空白收编——图容器吃满到推进栏上方（原来 -478 留下 ~150px 死区） */
-    #decisionStage .stage-map .svg-wrapper{height:max(320px, calc(100dvh - 350px));max-width:none;margin:0 auto}
+    #decisionStage .stage-map .svg-wrapper{height:max(320px, calc(100dvh - 350px - var(--footer-h,56px) - 18px));max-width:none;margin:0 auto}
     /* 读图工具 / 重播：图上方，右对齐 */
     .stage-tools{position:static;display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:wrap}
     .stage-tool{padding:5px 10px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(6,17,26,.78);color:#b9d5e0;font:700 11.5px/1.2 'Noto Sans SC',sans-serif;transition:border-color .15s ease,background .15s ease,color .15s ease}
@@ -135,7 +135,7 @@
     body:not(.decision-active) .action-rail{display:none}
     .as-backdrop{display:block;position:fixed;top:0;left:0;right:0;bottom:var(--footer-h,56px);z-index:1240;background:rgba(4,10,16,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}
     .as-backdrop.open{opacity:1;pointer-events:auto}
-    .as-grab{display:flex;align-items:center;gap:10px;padding:2px 2px 10px;cursor:pointer;position:sticky;top:0;z-index:3;background:var(--surface)}
+    .as-grab{display:flex;align-items:center;gap:10px;padding:2px 2px 10px;cursor:pointer;position:sticky;top:0;z-index:30;background:#06111a;box-shadow:0 8px 16px rgba(3,8,13,.85)}
     .as-bar{flex:0 0 44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25)}
     .as-glabel{flex:1;font-size:13px;font-weight:800;color:var(--text);text-align:center}
     .as-gclose{flex:0 0 auto;width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);font-size:13px}
@@ -651,6 +651,14 @@
     }
     @media (max-width:768px){.hud{grid-template-columns:repeat(3,1fr)}.title{font-size:28px}.hero h2{font-size:32px}.layout{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start}.action{padding:12px}.chips{flex-wrap:wrap}.targets{flex-direction:column}.target{width:100%}.modal-card{padding:20px}.sidebar{margin-top:20px}}
     @media (max-width:640px){.hud{grid-template-columns:repeat(2,1fr)}.title{font-size:24px}.hero h2{font-size:28px}.section{padding:16px}.action{padding:10px;font-size:13px}.action-header{flex-direction:column}.chip{font-size:11px}.landing{grid-template-columns:1fr}.sidebar{margin-top:20px}}
+    /* v206：矮屏（如 1280×800）压缩开屏，保证开始按钮在首屏内 */
+    @media (max-height:840px){
+      .hero{padding:18px 22px;margin-bottom:12px}
+      .hero h2{font-size:26px;margin:0 0 8px}
+      .hero p{font-size:13px;margin:0 0 8px}
+      .section{padding:16px 20px}
+      .app{padding-top:10px}
+    }
     /* v15：移动端标签小字号降级 */
     @media (max-width:480px){
       .chip{font-size:10px;padding:2px 6px}
@@ -2607,7 +2615,7 @@ const PROFILE_POOLS={
   ],
   sales:[
     {prefs:{"沟通":0.2,"制度":-0.2},desc:"一切从客户出发。帮他稳住客户关系的他感激，横空出世的规矩他先问\"影响交付吗\"。"},
-    {prefs:{"沟通":0.25,"验证":0.1,"制度":-0.2,"赋能":-0.1},desc:"大客户压身：试点出了成果他立刻有故事可讲。最没空的是培训——销售的时间按小时算钱。"},
+    {prefs:{"沟通":0.25,"验证":0.1,"制度":-0.2,"赋能":-0.1},desc:"大客户压身：试点出了成果她立刻有故事可讲。最没空的是培训——销售的时间按小时算钱。"},
     {prefs:{"验证":0.2,"沟通":0.2,"制度":-0.15},desc:"结果导向：谁的方案能让客户点头他就站台。反感绕开客户谈内部政治。"},
   ],
   ops:[
@@ -5122,20 +5130,8 @@ function drawNetworkImpl(svgId, forceView){
       btx.setAttribute('font-size',9*NSCALE); btx.setAttribute('font-weight','800');
       btx.setAttribute('fill','#fff');
       nodeG.appendChild(bbg); nodeG.appendChild(btx);
-      /* v193：喜恶文字徽章——圆角小药丸（▲/▼ 三角退役），宽高由 syncNodeDecor 按文字量 */
-      const lkBg=document.createElementNS('http://www.w3.org/2000/svg','rect');
-      lkBg.setAttribute('class','nd-like-bg');
-      lkBg.setAttribute('rx',5*NSCALE);
-      lkBg._cx=_cx-19*NSCALE; lkBg._cy=_cy+19*NSCALE;
-      lkBg.setAttribute('fill','rgba(6,17,26,.88)');
-      lkBg.setAttribute('stroke','rgba(255,255,255,.4)'); lkBg.setAttribute('stroke-width','1');
-      const lk=document.createElementNS('http://www.w3.org/2000/svg','text');
-      lk.setAttribute('class','nd-like');
-      lk.setAttribute('x',_cx-19*NSCALE); lk.setAttribute('y',_cy+19*NSCALE);
-      lk.setAttribute('text-anchor','middle'); lk.setAttribute('dominant-baseline','central');
-      lk.setAttribute('font-size',10*NSCALE); lk.setAttribute('font-weight','800');
-      lk.setAttribute('style','display:none');
-      nodeG.appendChild(lkBg); nodeG.appendChild(lk);
+      /* v206：先画三格、再画喜恶徽章——徽章永远压在三格之上，
+         英文「dislike」宽，不会再被三格裁成「dislil」。 */
       /* v204：三格从头像与名字的夹缝（被名字盖住，两端皆然）挪到头像下缘，
          加深色底托压住照片底色——三阶段状态常驻可见，与名字不再打架。
          配合本版纵向错开排布，同列人物不再共用一条竖线。 */
@@ -5156,6 +5152,20 @@ function drawNetworkImpl(svgId, forceView){
         cell.setAttribute('pointer-events','none');
         nodeG.appendChild(cell);
       }
+      /* v193：喜恶文字徽章——圆角小药丸（▲/▼ 三角退役），宽高由 syncNodeDecor 按文字量 */
+      const lkBg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      lkBg.setAttribute('class','nd-like-bg');
+      lkBg.setAttribute('rx',5*NSCALE);
+      lkBg._cx=_cx-19*NSCALE; lkBg._cy=_cy+19*NSCALE;
+      lkBg.setAttribute('fill','rgba(6,17,26,.88)');
+      lkBg.setAttribute('stroke','rgba(255,255,255,.4)'); lkBg.setAttribute('stroke-width','1');
+      const lk=document.createElementNS('http://www.w3.org/2000/svg','text');
+      lk.setAttribute('class','nd-like');
+      lk.setAttribute('x',_cx-19*NSCALE); lk.setAttribute('y',_cy+19*NSCALE);
+      lk.setAttribute('text-anchor','middle'); lk.setAttribute('dominant-baseline','central');
+      lk.setAttribute('font-size',10*NSCALE); lk.setAttribute('font-weight','800');
+      lk.setAttribute('style','display:none');
+      nodeG.appendChild(lkBg); nodeG.appendChild(lk);
     }
 
     // v189：硬骨头标识跟随本局随机名单（且已打探才显示）
@@ -5551,7 +5561,7 @@ function buildActionCard(a, idx){
               : '执行此动作消耗的资源数';
             return `<span class="chip" title="${tip}">⏱ ${label} 资源</span>`;
           })()}
-          <span class="chip ${a.need===0?'good':''}" title="${a.roleMode==='teacher'?'先点一位讲师——谁都能讲，成色看他自己走到哪一步，再点三位学员':a.roleMode==='transfer'?'先点要调整的人，再点他新的上级':(a.need?'需要指定 '+tRangeText(a)+' 个目标人物':'此动作影响所有人物，无需选择目标')}">${a.roleMode==='teacher'?'🎓 1 讲师 + 3 学员':a.roleMode==='transfer'?'🔁 1 人 + 1 新上级':(a.need?'👤 '+tRangeText(a)+'人':'🌐 全体')}</span>
+          <span class="chip ${a.need===0?'good':''}" title="${a.roleMode==='teacher'?'先点一位讲师——谁都能讲，成色看他自己走到哪一步，再点三位学员':a.roleMode==='transfer'?'先点要调整的人，再点他新的上级':(a.need?'需要指定 '+tRangeText(a)+' 个目标人物':'此动作影响所有人物，无需选择目标')}">${(()=>{const _en=!!(window.I18N&&I18N.lang==='en'); return a.roleMode==='teacher'?(_en?'🎓 1 instructor + 3 learners':'🎓 1 讲师 + 3 学员'):a.roleMode==='transfer'?(_en?'🔁 1 person + 1 new boss':'🔁 1 人 + 1 新上级'):(a.need?(_en?'👤 '+tRangeText(a)+' people':'👤 '+tRangeText(a)+'人'):(_en?'🌐 Everyone':'🌐 全体'))})()}</span>
           ${a.id==='showcase' ? (()=>{
             const n=convertedCount();
             const aw=Object.keys(state.people).filter(id=>id!=='pm'&&state.people[id].status>=2).length;
@@ -5590,6 +5600,9 @@ function buildActionCard(a, idx){
     </div>`;
     card.addEventListener('click',(e)=>{
       if(e.target.classList.contains('target')) return;
+      /* v206：「查看详细参数」的 summary/折叠区是独立交互——点它只开合折叠，
+         不选中动作、不关抽屉（原来会冒泡到卡片触发 chooseAction）。 */
+      if(e.target.closest('.action-details')||e.target.closest('summary')) return;
       /* v163：「ⓘ 说明」弹出动作简介浮窗——只读介绍，不选中动作；
          卡片其余任何一处点下去都等于选它（沿用 v70）。 */
       if(e.target.closest('.desc-toggle')){ openActionInfo(idx); return; }
@@ -5672,9 +5685,10 @@ function updateFlowBar(){
   btn.disabled=!ready;
   const needMore = a.need>0 ? Math.max(0, tMin(a)-state.selectedTargets.length) : 0;
   const costly = wait>0 || state.resources<costNow;
+  const enL=!!(window.I18N&&I18N.lang==='en');
   btn.textContent = !ready
-    ? `② 还要在图上选 ${needMore} 人`
-    : (costly ? '▶ 仍然执行' : `▶ 执行「${a.label}」`);
+    ? (enL ? `② Pick ${needMore} more on the map` : `② 还要在图上选 ${needMore} 人`)
+    : (costly ? (enL?'▶ Execute anyway':'▶ 仍然执行') : (enL?`▶ Run "${a.label}"`:`▶ 执行「${a.label}」`));
   setStep(ready ? 3 : 2);
   let h=`已选动作：${a.label}`;
   const problems=[];
@@ -6373,6 +6387,20 @@ function showModal(){
     body.appendChild(se);
   }
 
+  /* v206：事件行里的「（现 X）」是事发当下的读数，同一回合后来的回复/衰减
+     会让顶部 KPI 变成另一个数，玩家以为状态栏没同步。这里给一行回合净变化，
+     与顶部 KPI 严格同源（都是 state 现值），消除「日志和状态栏打架」的观感。 */
+  if(state._netBefore){
+    const nb=state._netBefore;
+    const dP=state.pressure-nb.pressure, dC=state.credibility-nb.cred, dR=state.resources-nb.res;
+    const fmt=v=> (v>0?'+':'')+v;
+    const net=document.createElement('div');
+    net.className='small muted';
+    net.style.cssText='margin:2px 0 0;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);font-size:12px';
+    net.textContent=`📊 回合结算后（与顶栏一致）：压力 ${state.pressure}（${fmt(dP)}）· 可信度 ${state.credibility}（${fmt(dC)}）· 资源 ${state.resources}（${fmt(dR)}）`;
+    body.appendChild(net);
+  }
+
   // v26：逐人影响表——这一步到底动了谁、动了多少、为什么
   if(x.people && x.people.length){
     const box=document.createElement('div'); box.className='log-item';
@@ -6635,8 +6663,10 @@ function stopAtPass(){
 function pushBeyondPass(){
   if(!state.passReached || state.ended || state.passChoice) return;
   state.passChoice = 'push';
-  state.passFatigue = 0;
-  state.passFatigueRound = null;
+  /* v206：深推折扣从「选择继续」这一刻起算——第 1 个深推回合就 ×postRate，
+     与过线弹窗、cheatToast 的文案一致（原来清 0 导致第 1 回合 ×1.0、第 2 回合才打折）。 */
+  state.passFatigue = (state.passFatigue||0) + 1;
+  state.passFatigueRound = state.round;
   closeModal();
   updatePassBanner();
   render();
@@ -7070,7 +7100,9 @@ function diagnose(){
     if(p.status>=4) return null;
     const thr=isResistant(id) ? THR_STUBBORN[p.status] : THR[p.status];
     return {id, name:p.name, gap:Math.round(thr-p.score), status:p.status};
-  }).filter(x=>x && x.gap>0 && x.gap<=8);
+    /* v206：分数与差距是打探才解锁的情报——教练提示不得替玩家侦察。
+       只统计已打探的人；没打探的冷人只能靠玩家自己去摸。 */
+  }).filter(x=>x && x.gap>0 && x.gap<=8 && knowsSecret(x.id));
   if(near.length>=2){
     near.sort((a,b)=>a.gap-b.gap);
     out.push({k:'warn', tag:'临门一脚', w:95,
@@ -7448,6 +7480,8 @@ function runTurn(){
     return;
   }
   const a=ACTIONS[state.selectedAction];
+  /* v206：回合净变化的基准读数——结果弹窗用它和 state 现值对账（见 showModal） */
+  state._netBefore={cred:state.credibility, pressure:state.pressure, res:state.resources};
   const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
   const credOk=state.credibility>=a.reqCred;
   // v20: 允许在可信度不足时强行执行，但承担额外压力代价
