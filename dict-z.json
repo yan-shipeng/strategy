@@ -822,5 +822,15 @@
   "消耗 ${a} 资源（剩余 ${b} 资源）": "Spent ${a} resources (${b} left)",
   " 个人离下一档只差 1-8 分：": " person(s) are 1-8 points from the next tier: ",
   "。这个位置最亏——你已经付了 90% 的成本，却没拿到那一档。下一轮把定向动作压到他们身上，比开新战场划算得多。": " — the most expensive spot to stall: you have paid 90% of the cost without collecting the tier. Next round, aim targeted actions at them instead of opening a new front.",
-  "📊 回合结算后（与顶栏一致）：压力 ${a}（${b}）· 可信度 ${c}（${d}）· 资源 ${e}（${f}）": "📊 After this round (matches the top bar): pressure ${a} (${b}) · credibility ${c} (${d}) · resources ${e} (${f})"
+  "📊 回合结算后（与顶栏一致）：压力 ${a}（${b}）· 可信度 ${c}（${d}）· 资源 ${e}（${f}）": "📊 After this round (matches the top bar): pressure ${a} (${b}) · credibility ${c} (${d}) · resources ${e} (${f})",
+  "💸 资源不足：这一步要 ${a} 份资源，你只剩 ${b}。先换个便宜的动作，或等攒够资源再做。": "💸 Not enough resources: this step needs ${a}, you only have ${b}. Pick a cheaper action, or wait until you have enough.",
+  "💸 资源不足（需 ${a}，剩 ${b}）": "💸 Need ${a} resources (left ${b})",
+  "💸 Need ${a} resources (left ${b})": "💸 Need ${a} resources (left ${b})",
+  "资源不足（需 ${a}，剩 ${b}）——不能执行，换个便宜动作或等攒够资源": "Insufficient resources (need ${a}, left ${b}) — cannot execute. Pick a cheaper action or wait.",
+  "资源不足（${a} 人需 ${b}，剩 ${c}）——不能执行，换个便宜动作或等攒够资源": "Insufficient resources (${a} people need ${b}, left ${c}) — cannot execute. Pick a cheaper action or wait.",
+  "资源不够（需 ${a}，剩 ${b}）——不能执行，换个便宜动作或等攒够资源": "Not enough resources (need ${a}, left ${b}) — cannot execute. Pick a cheaper action or wait.",
+  "资源不够（需 ${a}，剩 ${b}）：不能执行——换个便宜动作，或等攒够资源再做": "Not enough resources (need ${a}, left ${b}): cannot execute — pick a cheaper action or come back when you have enough.",
+  "🚫 资源不足 · 不能执行": "🚫 Insufficient resources · cannot execute",
+  "🚫 资源不足": "🚫 Not enough resources",
+  "💸 资源不足（需 ${a}，剩 ${b}）——不能执行": "💸 Not enough resources (need ${a}, left ${b}) — cannot execute"
 }

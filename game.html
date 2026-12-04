@@ -5466,9 +5466,8 @@ function buildActionCard(a, idx){
     card.setAttribute('aria-pressed', state.selectedAction===idx ? 'true' : 'false');
     const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
     const credBad=state.credibility<a.reqCred;
-    /* v168(user，照 ESG v133)：所有动作永远可选——冷却没到、资源不够，都不再锁卡，
-       只是选了以后有后果（抢跑 +1 压力、透支 +2 压力）。
-       卡片只负责把「现在点下去要付什么代价」说清楚。 */
+    /* v168(user，照 ESG v133)：卡片永远可选——冷却没到只是「抢跑 +1 压力」的预告，不锁卡。
+       v208(user)：资源不够恢复硬闸门——卡片上明确标「不能执行」，选了也跑不起来。 */
     const shortRes = state.resources < actionCostMin(a);
     if(credBad) card.classList.add('cred-override');   // 可信度不足：照样能做，代价更大
     else if(wait>0 || shortRes) card.classList.add('costly');  // 有代价但不拦
@@ -5512,9 +5511,9 @@ function buildActionCard(a, idx){
       : (wait>0 || shortRes)
         ? `<span class="disabled-badge" style="background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)" title="${[
             wait>0?`冷却中还差 ${wait} 轮——硬开算抢跑，组织压力 +1`:'',
-            shortRes?`资源不够（需 ${actionCostMin(a)}，剩 ${state.resources}）——硬开会挪别的预算，压力 +2`:''
+            shortRes?`资源不够（需 ${actionCostMin(a)}，剩 ${state.resources}）——不能执行，换个便宜动作或等攒够资源`:''
           ].filter(Boolean).join(' · ')}">
-            ${wait>0?'⚠️ 抢跑 · 有代价':'⚠️ 资源不够 · 有代价'}
+            ${wait>0?'⚠️ 抢跑 · 有代价':'🚫 资源不足 · 不能执行'}
           </span>`
         : '';
     
@@ -5526,7 +5525,7 @@ function buildActionCard(a, idx){
     const successHint = (() => {
       if(credBad) return { label: '⚠️ 强行', cls: 'warn', tip: '可信度不足，强行执行将增加压力' };
       if(wait>0) return { label: '⏩ 抢跑', cls: 'warn', tip: `冷却还差 ${wait} 轮：照样能做，但组织会当你在重复表态，压力 +1` };
-      if(shortRes) return { label: '💸 透支', cls: 'warn', tip: `资源不够（需 ${actionCostMin(a)}，剩 ${state.resources}）：照样能做，但要挪别的预算，压力 +2` };
+      if(shortRes) return { label: '🚫 资源不足', cls: 'warn', tip: `资源不够（需 ${actionCostMin(a)}，剩 ${state.resources}）：不能执行——换个便宜动作，或等攒够资源再做` };
       if(a.disrupt >= 3 && isEarlyChange()) return { label: '⚡ 高风险', cls: 'bad', tip: '早期使用高扰动动作会引发组织反弹' };
       return { label: '✓ 可执行', cls: 'good', tip: '当前条件满足，可以执行此动作' };
     })();
@@ -5679,27 +5678,28 @@ function updateFlowBar(){
   const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
   const credOk=state.credibility>=a.reqCred;
   /* v168(user，照 ESG v133)：唯一还拦着的是「人还没选够」——那不是动作不可用，是这一步没填完。
-     冷却、资源、信誉都只决定代价，按钮照样亮。 */
+     冷却、信誉只决定代价，按钮照样亮。v208(user)：资源不足恢复为硬闸门——不能执行。 */
   const costNow=actionCostNow(a);
   const ready=tCountOk(a,state.selectedTargets.length);
-  btn.disabled=!ready;
+  const resOk=state.resources>=costNow;
+  btn.disabled=!ready || !resOk;
   const needMore = a.need>0 ? Math.max(0, tMin(a)-state.selectedTargets.length) : 0;
-  const costly = wait>0 || state.resources<costNow;
+  const costly = wait>0;
   const enL=!!(window.I18N&&I18N.lang==='en');
   btn.textContent = !ready
     ? (enL ? `② Pick ${needMore} more on the map` : `② 还要在图上选 ${needMore} 人`)
-    : (costly ? (enL?'▶ Execute anyway':'▶ 仍然执行') : (enL?`▶ Run "${a.label}"`:`▶ 执行「${a.label}」`));
-  setStep(ready ? 3 : 2);
+    : (!resOk
+        ? (enL ? `💸 Need ${costNow} resources (left ${state.resources})` : `💸 资源不足（需 ${costNow}，剩 ${state.resources}）`)
+        : (costly ? (enL?'▶ Execute anyway':'▶ 仍然执行') : (enL?`▶ Run "${a.label}"`:`▶ 执行「${a.label}」`)));
+  setStep(ready&&resOk ? 3 : 2);
   let h=`已选动作：${a.label}`;
   const problems=[];
   const warnings=[];
   if(a.need>0 && state.selectedTargets.length<tMin(a)) problems.push(`还需在图上点选 ${tMin(a)-state.selectedTargets.length} 人（最少 ${tMin(a)} 人）`);
+  if(!resOk) problems.push(a.need>0
+    ? `资源不足（${state.selectedTargets.length} 人需 ${costNow}，剩 ${state.resources}）——不能执行，换个便宜动作或等攒够资源`
+    : `资源不足（需 ${costNow}，剩 ${state.resources}）——不能执行，换个便宜动作或等攒够资源`);
   if(wait>0) warnings.push(`冷却还差 ${wait} 轮——硬开算抢跑，执行后压力 +1`);
-  if(state.resources<costNow){
-    warnings.push(a.need>0
-      ? `资源不足（${state.selectedTargets.length} 人需 ${costNow}，剩 ${state.resources}）——硬开算透支，执行后压力 +2`
-      : `资源不足（需 ${costNow}，剩 ${state.resources}）——硬开算透支，执行后压力 +2`);
-  }
   if(a.reqPressure && state.pressure < a.reqPressure) warnings.push(`⚠️ 当前压力为 ${state.pressure}，此动作需要压力 ≥ ${a.reqPressure} 才有实质效果（执行后会浪费资源）`);
   if(!credOk) warnings.push(`💳 信誉不足（${state.credibility}/${a.reqCred}）——照样能执行，代价是压力 +${Math.min(3, Math.ceil((a.reqCred-state.credibility)/2))}，这次也换不来认可`);
   if(problems.length){ say(h + ' · ' + problems.join('；'), 'warn'); }
@@ -7490,20 +7490,22 @@ function runTurn(){
   /* v91：信誉不再是闸门。哪怕信誉见底，动作也做得了——只是要付代价（压力涨、换不来认可）。 */
   const credOverride = !credOk;
   const turnCost=actionCost(a, state.selectedTargets.length);   // v85：按实际带的人数算
-  /* v168(user，照 ESG v133)：动作永远可选——只有「人没选够」还拦（那是这一步没填完，不是动作不可用）。
-     冷却没到 = 抢跑（压力 +1），资源不够 = 透支（压力 +2），都放行，代价当场结算。 */
+  /* v168(user，照 ESG v133)：冷却没到 = 抢跑（压力 +1），照样放行、代价当场结算。
+     v208(user)：资源不够不再放行——那是硬闸门，runTurn 开头直接拦住（见上）。 */
   if(!tCountOk(a,state.selectedTargets.length)){
     cheatToast(`🎯 「${a.label}」还差人：先选够目标人物（${tRangeText(a)}）再执行。`);
+    return;
+  }
+  /* v208(user)：资源不足 = 硬闸门——这一步做不了，先换个便宜动作或等攒够资源。
+     （冷却抢跑、信誉不足维持 v168 设计：可执行，但当场付代价。） */
+  if(state.resources < turnCost){
+    cheatToast(`💸 资源不足：这一步要 ${turnCost} 份资源，你只剩 ${state.resources}。先换个便宜的动作，或等攒够资源再做。`);
     return;
   }
   const rushPenalty=[];
   if(wait>0){
     state.pressure = Math.min(10, state.pressure + 1);
     rushPenalty.push(`⏩ 抢跑：这个动作冷却还差 ${wait} 轮就硬开——组织当你在重复表态，不再认真听。压力 +1（现 ${state.pressure}）。`);
-  }
-  if(state.resources < turnCost){
-    state.pressure = Math.min(10, state.pressure + 2);
-    rushPenalty.push(`💸 透支：这一步要 ${turnCost} 份资源，你只剩 ${state.resources}——只能挪别的预算顶上。压力 +2（现 ${state.pressure}）。`);
   }  /* v91：这里原来有一道「可信度 0 就不许动」的硬闸门，已撤掉。信誉只影响代价，不影响能不能做。 */
 
   // v51：先放节拍，再算账——过场结束才揭结果
