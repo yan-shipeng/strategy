@@ -3005,7 +3005,7 @@ const ACTIONS=[
      拆开之后：打探只给信息（1 分），劝说只给推力（不吃偏好）。
      打探的价值不再是「解锁劝说」，而是「让你发现这个人该用哪把工具」。 */
   {id:'recon',label:'信息打探',weeks:1,cooldown:1,need:4,min:1,costFn:k=>(k<=1?0:(k===2?1:(k===3?2:4))),type:'沟通',reqCred:3,disrupt:0,adkar:'AW',
-   desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。第一次只谈一个人不耗资源——摸底本该从一个人开始；之后人越多越省回合，但总花费非线性上涨：2 人耗 1 份、3 人耗 2 份、4 人耗 4 份。无论谈几个，每个人的动作偏好、人物底细、当前档位、隐藏目标和台面下的关系都一次解锁：打探过的人，社会网络图节点旁会直接标出他的接受度，人物介绍也要打探之后才看得到——每个人的口味每局都不同，别背答案。它几乎不推人：一次只值 1 分。被同一场约谈卷进来的人，彼此也会熟络一分。',
+   desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。第一次只谈一个人不耗资源——摸底本该从一个人开始；之后人越多越省回合，但总花费非线性上涨：2 人耗 1 份、3 人耗 2 份、4 人耗 4 份。无论谈几个，每个人的动作偏好、人物底细、当前档位、隐藏目标和台面下的关系都一次解锁：打探过的人，社会网络图节点旁会直接标出他的接受度，人物介绍也要打探之后才看得到——每个人的口味每局都不同，别背答案。它几乎不推人：一次只值 1 分。打探只是听——不替他表态，不替他攒关系，也惊动不了硬骨头。',
    cooldownReason:'摸底可以频繁做，但连着找同一个人问，他会觉得你只调研不表态。',
    run(ids){
      const n=ids.length;
@@ -3025,7 +3025,7 @@ const ACTIONS=[
      const r = affectTargets(ids, 1, '你只是听，没有推。信息拿到了，人还没动。', false, '沟通');
      r.details.unshift(`🔓 已解锁：${ids.map(i=>state.people[i].name).join('、')} 的动作偏好、当前档位与隐藏目标（查看节点详情）。`);
      if(n>=2){
-       r.details.unshift(`👥 一次谈了 ${n} 个人（耗 ${cost} 资源）：每个人的信息都挖齐了，被同一场约谈卷进来的几个人，彼此也熟络了一分。`);
+       r.details.unshift(`👥 一次谈了 ${n} 个人（耗 ${cost} 资源）：每个人的信息都挖齐了。打探只是听——不累积关系，也不惊动硬骨头。`);
      }
      /* v167：打探到随机跨层级连线的任一端，这条台面下的关系就浮出来——图上可见，转化后的推动也会顺着它传 */
      const foundHidden=[];
@@ -3804,6 +3804,9 @@ function updateTrust(){
   if(!state.informal) state.informal=new Set();
   if(!state.newInformal) state.newInformal=[];
   if(!state.coop) state.coop={};
+  /* v209(user)：信息打探是侦察不是合作——只解锁情报，不累积信任、不长私交。
+     （原设计「被同一场约谈卷进来的人彼此熟络一分」撤回。） */
+  if(state.activeActionId==='recon') return;
   const direct=new Set(state.selectedTargets||[]);
   /* v74：只有「点名指定了几个人」的动作才会长出私交。
      原来全体动作（进展通报 / 亲身示范 / 总部背书 / 调整奖惩）会把全场 12 个人
@@ -4435,7 +4438,9 @@ function describePrefHit(personId, actionType){
 function applyConsequences(action, impact){
   const notes=[];
   const targetId = state.selectedTargets[0];
-  const isResistanceRole = targetId && isResistant(targetId);   // v167：核心抵抗角色每局随机，失败惩罚加倍
+  /* v209(user)：信息打探不触发硬骨头的任何反弹——最后一搏、盟友干扰、杠杆效应都跳过。
+     坐下来听不算推他，他没有「被推动」的实感，就不会发动抵抗。 */
+  const isResistanceRole = targetId && isResistant(targetId) && action.id!=='recon';   // v167：核心抵抗角色每局随机，失败惩罚加倍
 
   // v20: noCredChange flag — action explicitly opted out of credibility change (e.g. zero-pressure team-building)
   if(impact.noCredChange){
@@ -4524,7 +4529,7 @@ function applyConsequences(action, impact){
   }
 
   /* v189：盟友干扰——对本局随机的阻力角色推动失败时，其盟友（正式汇报线 + 已结私交）士气受挫 */
-  if(impact.fail && targetId && isResistant(targetId)){
+  if(impact.fail && targetId && isResistant(targetId) && action.id!=='recon'){   // v209：打探不触发
     const allies = [...new Set([
       ...((state.people[targetId] && state.people[targetId].ties) || []),
       ...Object.keys(state.people).filter(x => x!==targetId && isInformalPair(targetId,x))
@@ -4543,7 +4548,7 @@ function applyConsequences(action, impact){
   }
 
   /* v189：最后一搏——本局随机的阻力角色接近被转化时，会进行最后的抵抗 */
-  if(!impact.fail && targetId && isResistant(targetId)){
+  if(!impact.fail && targetId && isResistant(targetId) && action.id!=='recon'){   // v209：打探不触发
     const p = state.people[targetId];
     if(p.status === 3 && p.score >= 45 && p.score < 50){
       // 触发最后一搏事件
