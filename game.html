@@ -3607,6 +3607,7 @@ function initState(){
     coop:{},                  // {'a|b': n} 合作次数，决定信任累积速度
     netView:'all',            // 网络视图：all / formal / informal
     newInformal:[],           // 本回合新建立的非正式关系
+    satSlowed:[],             // v211：本回合被私交饱和度减速的关系对（用于结果页提示）
     turnEvents:[],            // 本回合每个人的得分变化事件
     // v27：临界点
     tippingPointReached:false,
@@ -3810,6 +3811,7 @@ function updateTrust(){
   if(!state.trust) state.trust={};
   if(!state.informal) state.informal=new Set();
   if(!state.newInformal) state.newInformal=[];
+  if(!state.satSlowed) state.satSlowed=[];
   if(!state.coop) state.coop={};
   /* v209(user)：信息打探是侦察不是合作——只解锁情报，不累积信任、不长私交。
      （原设计「被同一场约谈卷进来的人彼此熟络一分」撤回。） */
@@ -3837,8 +3839,10 @@ function updateTrust(){
       const coop=state.coop[k]||0;
       step += Math.min(6, coop*2);
       /* v210(user)：私交有饱和度——任一端已有 ≥3 条私交时，新信任攒起来只剩三成。
-         不禁止、只减速：后期不会全网皆私交，前期建网的回报不受影响。 */
-      if(informalDegree(a)>=3 || informalDegree(b)>=3) step=Math.max(1,Math.round(step*0.3));
+         不禁止、只减速：后期不会全网皆私交，前期建网的回报不受影响。
+         v211：只卡「新伙伴」——已建立私交的老搭档继续深化（40→100 对应 ×1.6→×2.1）不受影响，
+         与机制卡「再和新伙伴攒信任只剩三成速度」的表述一致。 */
+      if(!state.informal.has(k) && (informalDegree(a)>=3 || informalDegree(b)>=3)){ step=Math.max(1,Math.round(step*0.3)); state.satSlowed.push(`${state.people[a].name}·${state.people[b].name}`); }
       state.coop[k]=coop+1;
       const v=clamp((state.trust[k]||0)+step,0,100);
       state.trust[k]=v;
@@ -3860,6 +3864,9 @@ function seedTrust(a,b,step){
   if(!state.informal) state.informal=new Set();
   if(!state.newInformal) state.newInformal=[];
   const k=pairKey(a,b);
+  /* v211：与 updateTrust 同一饱和度规则——只卡「新伙伴」，不卡已建立私交的老搭档深化。
+     不留「聚会/内训破圈特权」，规则全游戏一致。 */
+  if(!state.informal.has(k) && (informalDegree(a)>=3 || informalDegree(b)>=3)){ step=Math.max(1,Math.round(step*0.3)); if(!state.satSlowed) state.satSlowed=[]; state.satSlowed.push(`${state.people[a].name}·${state.people[b].name}`); }
   const before=state.trust[k]||0;
   const v=clamp(before+step,0,100);
   state.trust[k]=v;
@@ -4775,6 +4782,7 @@ function renderDetail(id, boxId){
     • 汇报对象：${p.reportsTo&&state.people[p.reportsTo]?state.people[p.reportsTo].name:'—'}<br/>
     • 紧密关系：${p.ties.map(t=>state.people[t]?.name).filter(Boolean).join('、') || '—'}<br/>
     ${trustLine}
+    ${id==='pm'?'':`<span style="${informalDegree(id)>=3?'color:#c0392b':''}">• 私交：${informalDegree(id)} / 3${informalDegree(id)>=3?' · 已饱和（新伙伴攒信任只剩三成速度）':''}</span><br/>`}
     ${p.hidden_goal && !state.revealed[id]?`• 隐藏目标：<em style="color:var(--muted)">[未解锁]</em>`:p.hidden_goal && state.revealed[id]?`• 隐藏目标：${p.hidden_goal}`:''}
   </div>
   ${informalSection}
@@ -7545,7 +7553,7 @@ function runTurn(){
   // v17.7：累计动作使用次数 + 记录上一轮动作
   state.actionUseCount[a.id] = (state.actionUseCount[a.id]||0) + 1;
   state.touchedThisTurn = new Set(); state.lastDecayChanges = [];
-  state.turnEvents = []; state.newInformal = [];
+  state.turnEvents = []; state.newInformal = []; state.satSlowed = [];
   // 被选中的目标视为触及，广覆盖则所有人
   if(a.need===0) { Object.keys(state.people).forEach(id=>state.touchedThisTurn.add(id)); }
   else { state.selectedTargets.forEach(id=>state.touchedThisTurn.add(id)); }
@@ -7721,6 +7729,12 @@ function runTurn(){
 
   // v26：把合作累积成信任，再结算本回合逐人影响
   updateTrust();
+  /* v211：私交饱和要让学生「看见」——把本回合被减速的关系写进结果页，
+     否则后期信任只涨 +2 而不是 +18，玩家会以为是 Bug。 */
+  if(state.satSlowed && state.satSlowed.length){
+    const uniq=[...new Set(state.satSlowed)];
+    sideEffects.push({ kind:'neutral', text:`🧂 私交已饱和（3/3）：${uniq.slice(0,3).join('、')}${uniq.length>3?`等${uniq.length}对`:''}与新伙伴攒信任只剩三成速度——守住老搭档深耕更划算` });
+  }
   const peopleImpact = buildPeopleImpact(before, after);
   const newRelations = (state.newInformal||[]).slice();
 
