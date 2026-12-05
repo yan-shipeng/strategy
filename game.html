@@ -2264,7 +2264,7 @@
           <div class="mech-card">
             <div class="mech-icon">🤝</div>
             <div class="mech-title">一起做事会长出私交</div>
-            <div class="mech-text">同一个动作里被你<b>点名</b>的那几个人，信任会累积。过线之后工作关系之外多一层私交；合作次数越多，这层私交越深，扩散加成从 ×1.6 一路涨到 ×2.1。<b>把同几个人反复放进同一个动作里，比每次换人更值钱。</b>全体动作（通报、示范、背书、改制度）不产生任何私交——一起收到一封邮件不叫一起做事。</div>
+            <div class="mech-text">同一个动作里被你<b>点名</b>的那几个人，信任会累积。过线之后工作关系之外多一层私交；合作次数越多，这层私交越深，扩散加成从 ×1.6 一路涨到 ×2.1。<b>把同几个人反复放进同一个动作里，比每次换人更值钱。</b>全体动作（通报、示范、背书、改制度）不产生任何私交——一起收到一封邮件不叫一起做事。私交也有饱和度：一个人已有 3 条私交后，再和新伙伴攒信任只剩三成速度——广撒网不如守住几个真走得近的。</div>
           </div>
           <div class="mech-card">
             <div class="mech-icon">🔥</div>
@@ -3798,6 +3798,13 @@ const TRUST_INFORMAL = 40;
 function pairKey(a,b){ return [a,b].sort().join('|'); }
 function isInformalPair(a,b){ return !!(state.informal && state.informal.has(pairKey(a,b))); }
 function trustOf(a,b){ return (state.trust && state.trust[pairKey(a,b)]) || 0; }
+/* v210(user)：私交有饱和度——一个人真正走得近的同事就两三个。
+   返回此人当前的非正式关系条数，供 updateTrust 判断攒信任是否要减速。 */
+function informalDegree(id){
+  let n=0;
+  (state.informal||new Set()).forEach(k=>{ const [a,b]=String(k).split('|'); if(a===id||b===id) n++; });
+  return n;
+}
 
 function updateTrust(){
   if(!state.trust) state.trust={};
@@ -3829,6 +3836,9 @@ function updateTrust(){
       // v36：合作过越多次，越容易再深一层
       const coop=state.coop[k]||0;
       step += Math.min(6, coop*2);
+      /* v210(user)：私交有饱和度——任一端已有 ≥3 条私交时，新信任攒起来只剩三成。
+         不禁止、只减速：后期不会全网皆私交，前期建网的回报不受影响。 */
+      if(informalDegree(a)>=3 || informalDegree(b)>=3) step=Math.max(1,Math.round(step*0.3));
       state.coop[k]=coop+1;
       const v=clamp((state.trust[k]||0)+step,0,100);
       state.trust[k]=v;
