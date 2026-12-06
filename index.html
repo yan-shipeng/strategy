@@ -4255,6 +4255,7 @@ function renderActions(){
     const header = groupWrap.querySelector('.action-group-header');
     // v42：点开一组就把其他组收起；点当前组则收起自己
     const toggleGroup = ()=>{
+      if(!state.groupOpen){ state.groupOpen={}; ACTION_GROUPS.forEach(g=>{ state.groupOpen[g.key]=false; }); }
       const willOpen = state.groupOpen[group.key] !== true;
       ACTION_GROUPS.forEach(g=>{ state.groupOpen[g.key] = false; });
       state.groupOpen[group.key] = willOpen;
@@ -5515,6 +5516,8 @@ function chooseAction(idx, opts){
   state.detailsOpen.add(a.id);
   const g=ACTION_GROUPS.find(x=>x.ids.includes(a.id));
   if(g){
+    /* v212.4：服务端权威模式下 state 来自服务端序列化，老后端没有 groupOpen 字段——兜底重建 */
+    if(!state.groupOpen){ state.groupOpen={}; ACTION_GROUPS.forEach(x=>{ state.groupOpen[x.key]=false; }); }
     ACTION_GROUPS.forEach(x=>{ state.groupOpen[x.key]=false; });
     state.groupOpen[g.key]=true;
   }
