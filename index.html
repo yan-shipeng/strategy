@@ -6184,7 +6184,7 @@ function postPassMul(){
 }
 function postPassMulText(m){ return '×' + (Math.round(m*100)/100).toFixed(2).replace(/0$/,''); }
 
-function scoreBreakdown(){ if(state.liveScore&&state.liveScoreAt===state.round) return state.liveScore; if(state.final&&state.final.breakdown) return state.final.breakdown; return {total:0,parts:{outcome:0,efficiency:0,orgPct:0},conv:0,need:0,rounds:1,rate:0,coef:1,orgPct:0,totalPeople:12}; }
+function scoreBreakdown(){ if(!state.ended&&state.liveScore&&state.liveScoreAt===state.round) return state.liveScore; if(state.final&&state.final.breakdown) return state.final.breakdown; return {total:0,parts:{outcome:0,efficiency:0,orgPct:0},conv:0,need:0,rounds:1,rate:0,coef:1,orgPct:0,totalPeople:12}; }
 function scoreGrade(){ if(state.final&&state.final.grade) return state.final.grade; return {k:'?',label:''}; }
 
 /* v212：回合纯核心——只改 state、构建 lastImpact，不碰任何 UI。
