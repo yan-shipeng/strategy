@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>战略落地模拟</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2881,74 +2882,7 @@ const GATHERING_ACTION = {
   disrupt:1,
   desc:'把 2-4 个人叫到一块儿——人少就是深谈，人多就是热闹一场。人越少，话越深、越推得动，两个人还能顺手把关系拉近；人越多，越能把场子松下来，也越容易有人当着大家的面给你难堪。资源按人头算，人越多越贵。',
   cooldownReason:'聚会靠的是「一起待过」这件事的分量。一周办三场，就没人当回事了。',
-  run(ids){
-    const n=ids.length;
-    const details=[];
-    const push = n<=2 ? 8 : (n===3 ? 7 : 6);
-    const relief = n<=2 ? 0 : (n===3 ? 1 : 2);
-    const trustStep = n<=2 ? 8 : (n===3 ? 6 : 10);
-    details.unshift(`🪑 ${n} 个人在场：${ids.map(id=>state.people[id].name).join('、')}。`);
 
-    if(relief>0){
-      const cut=Math.min(relief, state.pressure);
-      state.pressure-=cut;
-      details.push(cut>0
-        ? `🌿 气氛松下来，组织压力 -${cut}（现 ${state.pressure}）。`
-        : `🌿 场子本来就不紧，这一聚没起到放气的作用。`);
-    }
-
-    /* 硬骨头：v191 起不再要求 ≥3 人——聚会上只要有 0 档的阻力者，他就当众翻脸。
-       （原设计「两个人是一对一，不会翻脸」撤回：聚会本身就是当众场合，人少也是当众。） */
-    const stubborn = ids.filter(id=>isResistant(id) && state.people[id].status===0);
-    if(stubborn.length){
-      state.pressure=Math.min(10, state.pressure+1);
-      state.credibility=Math.max(0,state.credibility-1);
-      stubborn.forEach(id=>{
-        const q=state.people[id], before=q.status;
-        q.score=Math.max(0,q.score-3); updateStatus(q);
-        state.touchedThisTurn.add(id);
-        const down=(STATUS_LABELS[q.status]!==STATUS_LABELS[before])?`（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）`:'';
-        details.push(`💥 ${q.name} 当着所有人的面顶了回来：「又是总部那一套。」被当众施压，他反而更抵触了（-3${down}）。`);
-      });
-      const others=ids.filter(id=>!stubborn.includes(id));
-      const r = others.length
-        ? affectTargets(others, Math.round(push*0.6), '有人当场顶了回来，剩下的人开始往后坐。', false, '沟通')
-        : {story:'屋里没人接话，这场聚会开成了僵局。', details:[]};
-      details.push('⚠️ 场面僵住：剩下的人只拿到六成的推动。压力 +1，可信度 -1。');
-      details.push('💡 聚会是当众场合——只要屋里还有「初步理解」阶段的硬骨头，他就会当场表态。想摸清谁是硬骨头，两个人单独聊；想把人凑齐，先确认屋里没有他。');
-      r.details=details.concat(r.details||[]);
-      return r;
-    }
-
-    /* 已经认同的人，人堆里推不动——他不是没被说服，是不需要再听一遍。
-       饭桌也好、小会也好，这一档只对他起到「别让他冷掉」的作用。 */
-    const deepIds = ids.filter(id=>state.people[id].status===3);
-    const doneIds = ids.filter(id=>state.people[id].status===4);
-    const liveIds = ids.filter(id=>state.people[id].status<3);
-    const r = liveIds.length
-      ? affectTargets(liveIds, push, '几个人坐在一起，话就摊开了。', true, '沟通')
-      : {story:'这一场聚会没推动任何人。', details:[]};
-    deepIds.forEach(id=>{
-      applyGain(id, 2, '沟通', 'direct');
-      details.push(`${state.people[id].name}已经在「${statusText(state.people[id].status)}」了——这种场合只能松动一点点，真正推得动他的是别的东西。`);
-    });
-    doneIds.forEach(id=>{
-      details.push(`${state.people[id].name}已经完全配合了——这场聚会对他只是维系，推不动，也不至于冷。`);
-    });
-    const grown=[];
-    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){
-      const g=seedTrust(ids[i],ids[j],trustStep);
-      if(g>0) grown.push(`${state.people[ids[i]].name}↔${state.people[ids[j]].name} +${g}`);
-    }
-    if(grown.length) details.push(`🤝 一起待过就算「一起做事」：${grown.join('、')}（信任）。`);
-    details.push(n<=2
-      ? '🕯 就两个人，反而聊得深——但这不是摸底，听不到台面下的东西。'
-      : n===3
-        ? '👥 三个人，场面还算收得住；再多一个，话题就要往表面走了。'
-        : '🍻 一桌四个人，热闹是热闹，但每个人只分到几分钟——推得浅，关系长得快。');
-    r.details=details.concat(r.details||[]);
-    return r;
-  }
 };
 
 const ACTIONS=[
@@ -2958,47 +2892,11 @@ const ACTIONS=[
   {id:'exemplify',label:'亲身示范',weeks:2,cooldown:4,need:1,min:1,type:'验证',reqCred:2,disrupt:0,adkar:'DE',
     desc:'你亲自做给一个人看：不是讲道理，是让他看见你真的这么做。它两头都管用——一开始用来给还没动心的人种下样本，等他过了 50 分，再示范一次能把最后那一跳补齐。同一人连着做会边际递减，但不会倒扣可信度：想清楚给谁看，比不敢用更重要。',
     cooldownReason:'示范建立的是信任，信任需要时间沉淀。连着给同一个人看，效果会一次比一次薄。',
-    run(ids){
-      const id = ids[0]; const p = state.people[id];
-      if(!p || p.removed) return {story:'这个人已经不在场上了。', details:['换一个人示范。'], fail:true};
-      state.demoCount = state.demoCount || {};
-      state.demoCount[id] = (state.demoCount[id]||0) + 1;
-      const n = state.demoCount[id];
-      const soft = n>=2 ? Math.max(0.45, 0.75-(n-2)*0.15) : 1;
-      const r = affectTargets(ids, Math.round(10*soft), `你做给${p.name}看：说到做到的样子，他自己看得见。`, true, '验证');
-      if(n>=2){
-        r.details.unshift(`📉 对${p.name}已是第 ${n} 次示范：他还记得上一次，这次的分量薄了（×${soft.toFixed(2)}），但不会倒扣可信度。换个还没看过的人，或等他过了 50 分再来补最后一跳，更划算。`);
-      } else {
-        r.details.unshift(`🎬 定点示范：整场只围着他一个人做，${p.name}看到的是真动作，不是口号。`);
-      }
-      return r;
-    }},
+},
   /* v174(user)：总部背书 → 专家背书，类别从制度挪到验证。
       fiction 从「CEO 站台」改成「请动行业内受尊敬的第三方专家公开认可」——
      它证明的是"这事经得起专业推敲"，属于验证，不是正式权力。机制不变。 */
-  {id:'ceo-endorse',label:'专家背书',weeks:2,cooldown:5,need:0,type:'验证',reqCred:2,disrupt:1,adkar:'DE',desc:'请动行业里受尊敬的第三方专家公开认可你的做法，提升正当性。首次背书信号最强；反复求助会消耗与专家的关系。',cooldownReason:'专家的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是"作秀"而非真正的认可。',run(ids){
-    const useN = state.actionUseCount[this.id] || 1; // 本次包含在内
-    // 第二次及以后使用——专家耐心耗尽
-    if(useN >= 2){
-      state.credibility = Math.max(0, state.credibility - 2);
-      state.pressure = Math.min(10, state.pressure + 1);
-      const ceo = state.people['ceo'];
-      const ceoHit = [];
-      if(ceo && ceo.status < 4){
-        const oldScore = ceo.score;
-        ceo.score = Math.max(0, ceo.score - 8);
-        if(ceo.score !== oldScore){ updateStatus(ceo); ceoHit.push(ceo.name); }
-      }
-      const r = affectAll(2, '你再次请专家站台，但这一次信号强度明显衰减。', '验证');
-      r.details.unshift(
-        `⚠️ 关系透支：这已是你第 ${useN} 次请专家背书，组织内部开始议论「是不是自己搞不定」。`,
-        `可信度 -2，压力 +1。` + (ceoHit.length ? `CEO对你的评分 -8（这么点事还要外人反复担保）。` : '专家态度已冷淡。')
-      );
-      return r;
-    }
-    // 首次使用——信号清晰
-    return affectAll(7,'业内备受尊敬的专家公开认可了你的做法，信号清晰。','验证');
-  }},
+  {id:'ceo-endorse',label:'专家背书',weeks:2,cooldown:5,need:0,type:'验证',reqCred:2,disrupt:1,adkar:'DE',desc:'请动行业里受尊敬的第三方专家公开认可你的做法，提升正当性。首次背书信号最强；反复求助会消耗与专家的关系。',cooldownReason:'专家的每次公开表态都会被组织内部反复解读。频繁的背书反而会削弱信号的可信度，让人觉得这是"作秀"而非真正的认可。',},
   /* v92：把「私人约谈」拆成两件事。
      原来一张卡同时干三件事——摸清底细、解锁隐藏目标、还顺手推 12 分，
      而且是全场最便宜的一张（1 周、1 资源、冷却 2）。所有机器人开局第一手都是它，
@@ -3008,86 +2906,17 @@ const ACTIONS=[
   {id:'recon',label:'信息打探',weeks:1,cooldown:1,need:4,min:1,costFn:k=>(k<=1?0:(k===2?1:(k===3?2:4))),type:'沟通',reqCred:3,disrupt:0,adkar:'AW',
    desc:'坐下来问，不劝。摸清他到底在担心什么、吃哪一套、跟谁真正走得近。第一次只谈一个人不耗资源——摸底本该从一个人开始；之后人越多越省回合，但总花费非线性上涨：2 人耗 1 份、3 人耗 2 份、4 人耗 4 份。无论谈几个，每个人的动作偏好、人物底细、当前档位、隐藏目标和台面下的关系都一次解锁：打探过的人，社会网络图节点旁会直接标出他的接受度，人物介绍也要打探之后才看得到——每个人的口味每局都不同，别背答案。它几乎不推人：一次只值 1 分。打探只是听——不替他表态，不替他攒关系，也惊动不了硬骨头。',
    cooldownReason:'摸底可以频繁做，但连着找同一个人问，他会觉得你只调研不表态。',
-   run(ids){
-     const n=ids.length;
-     /* v105/v134：无论谈几个人，每个人的偏好、档案描述、档位、隐藏目标、台面下关系都一次解锁——
-        取舍只在资源价格（2/3/4 人 = 1/2/4 非线性）和回合数，不在信息多少。 */
-     ids.forEach(id=>{
-       state.revealed[id]=true;
-       state.deepReveal[id]=true;
-     });
-     /* 反复找同一个人问，他会开始烦——只摸底不表态，是最消耗信任的一种接触 */
-     const overused=[];
-     ids.forEach(id=>{
-       state.reconCount[id]=(state.reconCount[id]||0)+1;
-       if(state.reconCount[id]>=3) overused.push(id);
-     });
-     const cost=actionCost(this,n);
-     const r = affectTargets(ids, 1, '你只是听，没有推。信息拿到了，人还没动。', false, '沟通');
-     r.details.unshift(`🔓 已解锁：${ids.map(i=>state.people[i].name).join('、')} 的动作偏好、当前档位与隐藏目标（查看节点详情）。`);
-     if(n>=2){
-       r.details.unshift(`👥 一次谈了 ${n} 个人（耗 ${cost} 资源）：每个人的信息都挖齐了。打探只是听——不累积关系，也不惊动硬骨头。`);
-     }
-     /* v167：打探到随机跨层级连线的任一端，这条台面下的关系就浮出来——图上可见，转化后的推动也会顺着它传 */
-     const foundHidden=[];
-     (state.seedHidden||[]).forEach(pr=>{
-       const k=pairKey(pr.a,pr.b);
-       if(!state.seedHiddenReveal[k] && (ids.includes(pr.a)||ids.includes(pr.b))){
-         state.seedHiddenReveal[k]=true;
-         foundHidden.push(`${state.people[pr.a].name} ↔ ${state.people[pr.b].name}`);
-       }
-     });
-     if(foundHidden.length){
-       r.details.push(`🕵️ 顺带打探出一条台面下的关系：${foundHidden.join('、')}——这条线以后会在图上显示，转化后的推动也会顺着它传。`);
-     }
-     if(overused.length){
-       state.credibility=Math.max(0,state.credibility-1);
-       r.details.push(`⚠️ ${overused.map(i=>state.people[i].name).join('、')} 已经被你找过 3 次以上。他们开始觉得你「只问不做」——可信度 -1。`);
-     }
-     return r;
-   }},
+},
   {id:'persuade',label:'私下劝说',weeks:2,cooldown:3,need:1,min:1,type:'沟通',reqCred:3,disrupt:0,adkar:'AW',
    desc:'关起门来一对一地劝，一次只谈一个人，耗 2 份资源。它属于「沟通」这一类：对吃关系的人推得格外顺，对烦这一套的人效果打折。它哪里都能用、也不需要你先摸清他的底，所以永远不是最优解——真正划算的，是先「信息打探」问出他的口味，再决定用不用它、还是换一把更对路的工具。',
    cooldownReason:'反复劝同一个人，从「关心」会变成「纠缠」。',
-   run(ids){
-     const id=ids[0]; const p=state.people[id];
-     const before=p.status;
-     state.persuadeCount[id]=(state.persuadeCount[id]||0)+1;
-     if(state.persuadeCount[id]>=3){
-       state.credibility=Math.max(0,state.credibility-1);
-       p.score=Math.max(0,p.score-4); updateStatus(p);
-       const r=affectTargets(ids, 4, '他又听了一遍，但这次开始走神了。', false, '沟通');
-       r.details.unshift(`⚠️ 这是你第 ${state.persuadeCount[id]} 次劝${p.name}。他已经听过了——再劝下去是纠缠，不是说服（${p.name} -4，可信度 -1）。`);
-       return r;
-     }
-     /* v102：私下劝说一次只谈一个人（一对一、2 资源）。它不吃偏好、也不看档位：
-        你不知道他吃哪套，就只能硬劝。 */
-     const r=affectTargets(ids, 8, '你把话讲透了：为什么变、对他有什么好处、下一步要他做什么。', true, '沟通');
-     if(!state.revealed[id]){
-       r.details.push('💡 你还没摸清他的口味：这一下沟通偏好撞没撞上，全凭运气——先做一次「信息打探」，再决定用什么工具推他。');
-     }
-     const delta=(STATUS_LABELS[p.status]!==STATUS_LABELS[before])?`（${STATUS_LABELS[before]}→${statusText(p.status)}）`:'';
-     r.details.unshift(`🕯 一对一劝说：${p.name}${delta}。整场谈话只围着他一个人转，所以推得动。`);
-     return r;
-   }},
+},
   /* v169（照 ESG v53）：从「惩罚驱动」改成「进展放大器」。
      旧版靠倒扣可信度逼人晚发：0 案例扣 2、1 案例扣 1、攒够 2 个才给 7 分——早期用了纯亏，
      学生学到的是「别碰这张卡」，而不是「沟通该什么时候用」。
      新版：任何时机都能发，不扣分；推力从 3 起，随进展分平滑升到 9。
      进展分把「有限认同 / 有点动心」也算进去，所以早期有人开始理解就能看到通报变强。 */
-  {id:'broadcast',label:'进展通报',weeks:2,cooldown:3,need:0,type:'沟通',reqCred:5,disrupt:0,adkar:'AW',desc:'一封全员邮件加一次站会，把方向、进展和下一步一次说清。它是一台放大器：组织里已经往前走的人越多，通报能引用的真东西越多，推力越大。早期一个人都还没动也能发，不会倒扣可信度，只是推力有限。它和公开表彰的分工是，表彰给具体的人一个名分（点名），通报把整体走到哪了讲给所有人听（不点名）。',cooldownReason:'通报成本低，但注意力是稀缺的。发得太密，大家就开始跳过你的消息。',run(ids){
-    const pr = broadcastProgress();
-    const story = pr.score>0
-      ? '通报把已经发生的变化讲给还在观望的人听。'
-      : '通报把方向和承诺讲清楚了，只是暂时还没有人真正往前走。';
-    const r = affectNonAdopters(pr.amount, story, '沟通');
-    if(pr.score===0){
-      r.details.unshift('🌱 早期通报：还没有人真正往前走，通报只能把方向讲清，推力有限，但不会倒扣可信度。先推动一两个人动起来，同一封通报下次会更值。');
-    } else {
-      r.details.unshift(`📈 进展分 ${pr.score}（完全配合 ${pr.conv}×3、有限认同 ${pr.agree}×2、有点动心 ${pr.warm}×1）：通报把已经发生的变化讲给观望的人听，推力 ${pr.amount}，进展越足越有分量。`);
-    }
-    return r;
-  }},
+  {id:'broadcast',label:'进展通报',weeks:2,cooldown:3,need:0,type:'沟通',reqCred:5,disrupt:0,adkar:'AW',desc:'一封全员邮件加一次站会，把方向、进展和下一步一次说清。它是一台放大器：组织里已经往前走的人越多，通报能引用的真东西越多，推力越大。早期一个人都还没动也能发，不会倒扣可信度，只是推力有限。它和公开表彰的分工是，表彰给具体的人一个名分（点名），通报把整体走到哪了讲给所有人听（不点名）。',cooldownReason:'通报成本低，但注意力是稀缺的。发得太密，大家就开始跳过你的消息。',},
   /* v175（移植 ESG v56）：公开课＝早期播种、后期退场。
      早场没人做成时，大课把方向讲清、给全员一记启动推力；
      一旦场上有 2+ 完全配合的人，大课变成泛泛而谈——听众想听「你怎么做到的」，
@@ -3095,107 +2924,13 @@ const ACTIONS=[
   {id:'public-lecture',label:'公开课',weeks:2,cooldown:5,need:0,type:'赋能',reqCred:5,disrupt:0,adkar:'KN',
    desc:'把全员请进一间教室，把方向和方法一次讲清，现场问答。它是早期工具：组织还没人走通时，一堂课能把方向讲透、给所有人垫一脚。但它有天花板——一旦场上有两三个人真做成，再开大课就成了泛泛而谈，听众心里想的是「我要听他怎么做的，不是再听一遍为什么」。那时候该换成外部培训、内部培训这样的小班。',
    cooldownReason:'公开课要备课，人气也要攒。连着办，第二堂课就开始有人「刚好有事」。',
-   run(ids){
-     const convIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status===4 && !state.people[id].removed);
-     const conv=convIds.length;
-     if(conv===0){
-       const r=affectAll(9,'课堂把方向和方法讲透了，大家第一次听明白这件事要怎么做。','赋能');
-       r.details.unshift('🌱 早期大课：还没有人做成，但方向讲清了，全员各得启动推力。这是公开课最划算的时机。');
-       return r;
-     }
-     if(conv===1){
-       const r=affectAll(7,'课堂有了一个证人：他讲自己怎么做到的，比讲义有力。','赋能');
-       r.details.unshift(`🎤 一位证人：${state.people[convIds[0]].name} 上台讲了十分钟自己的做法，现场感让这段话分量足。`);
-       return r;
-     }
-     const r=affectAll(3,'台下有人小声说「这些我们都听过了」——大课开始泛泛而谈。','赋能');
-     r.details.unshift(`⚠️ 大课贬值：已经有 ${conv} 人走通，听众想听的是「你怎么做到的」，不是再听一遍方向。全员只各得 3 分推力——该换成外部培训（小班贴身教）或内部培训（自己人带）了。`);
-     return r;
-   }},
-  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',run(ids){ return affectTargets(ids, Math.round(12*focusMul(ids.length)), ids.length===1?'一对一带着做，对方真的学会了。':'培训让他们获得了实际能力。', false, '赋能'); }},
+},
+  {id:'training',label:'外部培训',weeks:2,cooldown:4,need:3,min:1,type:'赋能',reqCred:5,disrupt:1,adkar:'KN',desc:'请外面的人来教，帮想做但不会做的人掌握实际技能：把人从「不想」推到「不会」，再推到「会」。小班效果最好——只带一个人时能贴身教，人一多就变成走过场的公开课（一次最多带三个）。',cooldownReason:'培训需要精心设计和充分准备。频繁的培训会分散团队的注意力，也难以确保每次培训的质量。',},
   {id:'internal-training',label:'内部培训',weeks:2,cooldown:3,need:4,min:4,type:'赋能',reqCred:5,disrupt:1,adkar:'AB',roleMode:'teacher',
    desc:'让一个自己人上去带三个还没动的人——谁都能讲，但讲得好不好，看他自己走到了哪一步：走通的人讲得出做法，没走通的人只讲得出口号，学员听完可能比听之前更不信。外面请来的专家讲得再对，学员心里那句「你不懂我们这儿」也消不掉。先点讲师，再点三位学员。',
    cooldownReason:'内部讲师也要上自己的班，连续开课会拖垮他的本职。',
-   run(ids){
-     const tId=ids[0], t=state.people[tId];
-     if(!t || t.removed){
-       return {story:'这堂课没开成——你还没点讲师。', details:['⚠️ 先点一位讲师，再点三位学员。'], fail:true, noEffect:true};
-     }
-     const students=ids.slice(1).filter(id=>id!==tId && state.people[id] && !state.people[id].removed);
-     const details=[];
-     const newlyConverted=[];
-     const spreadSources=[];   // v169（照 ESG v58）：学员上完课会跟身边人讲，收尾统一结算
-     /* ── v168(user，照 ESG v133)：内训不再要求「讲师必须已转化」────────────────
-        谁都能上去讲，但效果全看讲师成色，两条规律说了算：
-          ① 档位越高教得越好：完全配合 > 有限认同 > 有点动心 > 初步理解；
-          ② 讲师自己喜欢「赋能」这类动作的，教得更好，反感的更差。
-        两条都踩空，这堂课会把学员往回带（负分）——讲师自己都没走过去，
-        讲出来的只是口号，学员听完比听之前更不信。 */
-     const _st=Math.max(0, Math.min(4, t.status|0));
-     const _statusQ={0:-0.85, 1:-0.55, 2:0.22, 3:0.72, 4:1.00}[_st];
-     const _prefMul=preferenceMultiplier(tId, '赋能');
-     const _q=_statusQ + (_prefMul-1);          // 偏好 ±0.25 → 质量 ±0.25
-     const _qRaw=15*_q;                          // 单人基础推力（可负）
-     const bridge=isBridge(tId);
-     const weak=(_q>0) && t.score<88;            // 「刚过线」折价只对正向课成立
-     const _tDesc = `${STATUS_LABELS[t.status]} ${Math.round(t.score)} 分${_prefMul>1.0001?'、吃这一套':(_prefMul<0.9999?'、不吃这一套':'')}`;
-     students.forEach(sid=>{
-       const q=state.people[sid];
-       let mul=1;
-       const tags=[];
-       if(bridge){ mul*=1.4; tags.push('讲师是桥梁 ×1.4'); }
-       if(isInformalPair(tId,sid)){ mul*=1.5; tags.push('两人本来就有私交 ×1.5'); }
-       if(isResistant(sid)){ mul*=0.6; tags.push(knowsSecret(sid)?'学员不服他 ×0.6':'配合度低 ×0.6'); }
-       if(weak){ mul*=0.6; tags.push('讲师自己刚过线 ×0.6'); }
-       /* v68：乘数封顶 1.8。桥梁（1.4）× 私交（1.5）= 2.1 时，
-          一个学员能一次拿走 34 分，三个学员加讲师一次顶别人两轮——
-          凑齐条件是本事，但不该一步登天。 */
-       const mulUsed=Math.min(1.8, mul);
-       if(mul>1.8+1e-9) tags.push('合计按 ×1.8 计');
-       /* v168：倍率只缩放「力度」，不改方向——私交深的坏课一样更能把人带偏 */
-       const amt=Math.max(-9, Math.min(20, Math.round(Math.sign(_qRaw)*Math.abs(_qRaw)*mulUsed)));
-       const before=q.status;
-       const r=applyGain(sid, amt, '赋能', 'direct');
-       if(r.newlyConverted) newlyConverted.push(sid);
-       const real=Math.round(r.amount);
-       const up = (STATUS_LABELS[q.status]!==STATUS_LABELS[before]) ? `（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）` : '';
-       const _gainTxt = real<0 ? `反而退了 ${Math.abs(real)} 分` : `+${real} 分`;
-       details.push(`${q.name} 听了 ${t.name} 的课，${_gainTxt}${up}${tags.length?'（'+tags.join('、')+'）':''}。`);
-       const gained=seedTrust(tId,sid,14);
-       /* v169（照 ESG v58）：学员上完课回去会跟身边的人讲——这里只登记，
-          由动作末尾统一按人合并、取最强一份，免得同一个人被三位学员各带一次。
-          坏课不制造「学员替讲师说话」的溢出——他们只会跟人说这课没用。 */
-       if(real>0) spreadSources.push({id:sid, amount:real, conc:spillConcentration(students.length)});
-       if(gained>0) details.push(`🤝 ${t.name} ↔ ${q.name} 信任 +${gained}——一起备课、答疑，比任何动作都长得快。`);
-     });
-     /* v168：开头一句把「这堂课到底有没有用」直接说破，学生才知道下次怎么挑讲师 */
-     const _verdict = _q>=0.9
-       ? '自己人讲自己走过的路，比外部专家更能推到底。'
-       : _q>=0.4
-         ? '讲师自己只走到一半：方向讲得清，做法讲不出。'
-         : _q>0
-           ? '讲师自己还没走通，学员听到的只是口号。'
-           : '讲师自己都没转过弯，这堂课把学员往回带了。';
-     details.unshift(`🎓 讲师成色：${_tDesc}。${_verdict}`);
-     /* v168：讲师本人也受益——但只有站到「有限认同」以上才拿得到；
-        自己都没走通的人讲完课不会更认同。 */
-     const _tGain = _st>=4 ? 4 : (_st===3 ? 3 : (_st===2 ? 1 : 0));
-     if(_tGain>0){
-       applyGain(tId, _tGain, '赋能', 'direct');
-       details.push(`${t.name} 讲完这一课，自己也更认这件事了（+${_tGain}）：公开讲过的话，自己更得做到。`);
-     } else {
-       details.push(`${t.name} 自己都还没走通，讲完这一课也没有更认同——讲不出做法的人，教不会别人。`);
-     }
-     state.pressure=Math.min(10, state.pressure+1);
-     details.push('⏳ 占用生产时间，压力 +1。');
-     /* v169（照 ESG v58）：学员上完课跟身边人讲——按人合并，取最强的一份 */
-     const _spreadDetail = applySpill(spreadSources, '赋能');
-     if(_spreadDetail) details.push(_spreadDetail);
-     /* v168：学员转化后照常触发社会传染（一度/二度扩散、非正式关系） */
-     if(newlyConverted.length) handleConversions(newlyConverted, details, '赋能');
-     return {story:`你让 ${t.name} 给 ${students.map(i=>state.people[i].name).join('、')} 讲了一堂课。`, details};
-   }},
-  {id:'pilot',label:'小规模试点',weeks:3,cooldown:5,need:3,type:'验证',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',run(ids){ return affectTargets(ids,16,'试点成功了，示范效应开始显现。',true,'验证'); }},
+},
+  {id:'pilot',label:'小规模试点',weeks:3,cooldown:5,need:3,type:'验证',reqCred:6,disrupt:2,adkar:'AB',desc:'把抽象的变革要求变成可以看得见、摸得着的实际成果。最能说服那些"眼见为实"的人。',cooldownReason:'试点需要充分的时间来观察效果和收集反馈。过于频繁的试点会导致组织疲劳，也难以区分不同试点的真实效果。',},
   /* v83：新增「成功案例分享」。
      验证段原来只有两件事：自己先做（示范）、小范围跑通（试点）——都是「造」证据，
      缺一件「把证据递到别人眼前」的事。案例分享补的就是这一环：
@@ -3205,132 +2940,9 @@ const ACTIONS=[
   {id:'showcase',label:'成功案例分享',weeks:2,cooldown:4,need:3,min:2,type:'验证',reqCred:4,disrupt:0,adkar:'AW',
    desc:'把一个已经跑通的人的做法整理出来，讲给 2-3 个情况相似、还没动的人听。不用请专家、不用停下手上的活——就是把「他是怎么做到的」讲清楚。成色看手里有什么：有人做成，讲的是做法；只有人动心，讲的是想法；一个人都没动，讲的只能是愿景——后两种照样能点，但听众不傻。',
    cooldownReason:'同一个案例讲第三遍就没人信了。要等新的案例，或者换一批听众。',
-   run(ids){
-     const details=[];
-     const convIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status===4);
-     /* v84：案例的成色分四档——「有人做成」才算真案例，
-        只有「有人动心」只能讲半成品，一个人都没动就是画饼。
-        点错不拦，但要付代价：这是这一段的教具，不是一道关卡。 */
-     const awareIds=Object.keys(state.people).filter(id=>id!=='pm' && state.people[id].status>=2);
-     const conv=convIds.length, aware=awareIds.length;
-     let amount, story;
-    if(conv>=3){
-       amount=8;
-       story='案例不止一个，听众开始对号入座。';
-     }else if(conv>=1){
-       amount=6;
-       story='有人真的做成了，讲出来就比道理管用。';
-     }else if(aware>=1){
-       amount=4;
-       story='你讲的还只是「有人开始动心」，不是「有人做成了」。';
-       state.credibility=Math.max(0, state.credibility-1);
-     }else{
-       amount=2;
-       story='你讲了一个谁都没见过的故事，听众客气地点头。';
-       state.credibility=Math.max(0, state.credibility-1);
-       state.pressure=Math.min(10, state.pressure+2);   // 自然回落 1，净 +1
-     }
-     const r=affectTargets(ids, Math.round(amount*focusMul(ids.length)), story, false, '验证');
-     // 听众和某个已经转化的人有私交：熟人讲的案例更可信
-     let warm=0;
-     ids.forEach(id=>{
-       if(convIds.some(c=>isInformalPair(c,id))) warm++;
-     });
-     if(warm>0){
-       const bonus=warm*2;
-       ids.forEach(id=>{
-         const src=convIds.find(c=>isInformalPair(c,id));
-         if(src) applyGain(id, bonus, '验证', 'spread', src);
-       });
-       details.push(`🤝 其中 ${warm} 个人跟案例主角本来就有私交，熟人讲的事更可信（每人再 +${bonus}）。`);
-     }
-     if(conv>=1) details.push(`📌 你手里有 ${conv} 个真实案例，讲的是「谁做成了、怎么做的」。`);
-     else if(aware>=1) details.push(`⚠️ 半成品：只有 ${aware} 个人到了「有点动心」，还没人做成。你讲的是想法，不是做法——听众会问「那到底成了没有」。可信度 -1。`);
-     else details.push('⚠️ 空案例：一个人都还没动，讲的只能是愿景。听众客气地点头，心里想的是「又是PPT」。可信度 -1、压力 +1——这一回合基本白花。');
-     details.unshift(`🎤 讲给 ${ids.length} 个人听：${ids.map(id=>state.people[id].name).join('、')}。`);
-     r.details=details.concat(r.details||[]);
-     return r;
-   }},
-  {id:'honor',label:'公开表彰',weeks:2,cooldown:3,need:1,type:'赋能',reqCred:7,disrupt:1,adkar:'RE',desc:'公开表彰一个有实际成果的人，同时把他的故事讲给他身边两个还没动的人听。表彰必须有火候：对象还没到「有限认同」就上台，会被当成捧杀，全组织都会质疑你的判断。',cooldownReason:'表彰是稀缺资源，给多了就不值钱。每次都要有分量。',run(ids){
-    const p=state.people[ids[0]];
-    if(!p) return {story:'没有可表彰的对象。', details:[], noEffect:true};
-
-    // 失败 A：完全未动——全组织觉得你在走形式
-    if(p.status === 0){
-      const factionCtx = p.faction==='当地' ? '在當地文化里，公开表彰毫无行动的人会被视为「走形式」，整个组织的信任感会集体下滑。' :
-                         p.faction==='外部' ? '外部利益相关者对表彰的判断更严苛——没有成果支撑的认可会被解读为公关噱头。' :
-                         '总部背景的人物对表彰的期望更高，表彰完全还没认同的人会被认为是「刷存在感」。';
-      /* v73：表彰不再靠"底子"挡住，代价改成信用和压力。
-         原来这一下是全场 -8，一个动作能把整局掀翻——那不是代价，那是判死刑。
-         现在：可信度 -2、压力 +2、被表彰的人 -6，代价照样疼，但留得住后面的路。 */
-      p.score = Math.max(0, p.score - 6);
-      updateStatus(p);
-      state.credibility = Math.max(0, state.credibility - 2);
-      state.pressure = Math.min(10, state.pressure + 2);
-      return {story:`你公开表彰了${p.name}，但台下的人面面相觑——他们都知道${p.name}还没有任何实质性的变革行动。`,
-        details:[
-          `❌ 表彰严重失当：${p.name}目前仍处于「${statusText(p.status)}」状态，尚未形成任何示范效应。可信度 -2、压力 +2，他本人 -6。`,
-          `📚 管理学原理：${factionCtx}`,
-          `👥 台下的人不会当场反驳你，但「这个领导的判断不能信」这句话会传得比你快。`,
-          `💡 建议：目标至少到「有限认同」再上台，表彰才有榜样效应。`
-        ].filter(Boolean),fail:true};
-    }
-
-    // 失败 B：火候未到——捧杀
-    if(p.status <= 2){
-      const old = p.score;
-      p.score = Math.max(0, p.score - 8);
-      if(p.score !== old) updateStatus(p);
-      state.credibility = Math.max(0, state.credibility - 1);
-      state.pressure = Math.min(10, state.pressure + 1);
-      return {story:`你公开表彰了${p.name}，但${p.name}还没有足够的成果——这次表彰让他/她感到被「捧杀」，同事也开始质疑你的判断。`,
-        details:[
-          `❌ 表彰时机失当：${p.name}当前处于「${statusText(p.status)}」状态，尚未有足够的成果支撑公开认可。他感到被孤立（-8），可信度 -1、压力 +1。`,
-          `📚 管理学原理：过早的公开表彰会让被表彰者在同事中显得「被特殊对待」，反而引发同伴压力和孤立效应（Peer Isolation Effect）。`,
-          `💡 建议：等${p.name}进入「有限认同」状态后再表彰。`
-        ],fail:true};
-    }
-
-    // 成功：表彰本人 + 故事顺着他的关系网传给两个还没动的人
-    const r = affectTargets(ids, 12, `你公开表彰了${p.name}，他的故事开始在组织里传。`, true, '赋能');
-    const heard=[];
-    (p.ties||[]).forEach(t=>{
-      if(heard.length>=2) return;
-      const q=state.people[t];
-      if(!q || q.status>=4 || t===ids[0]) return;
-      const before=q.status;
-      const rr=applyGain(t, 6, '沟通', 'spread', ids[0]);
-      heard.push(`${q.name}${(STATUS_LABELS[q.status]!==STATUS_LABELS[before])?'（'+STATUS_LABELS[before]+'→'+STATUS_LABELS[q.status]+'）':''}`);
-    });
-    if(heard.length){
-      r.details.push(`🗣 故事传开了：${heard.join('、')} 听说了${p.name}的事，各 +6。`);
-    } else {
-      r.details.push('🗣 这一圈人大多已经转化了，故事没找到新的听众——换一个身边还有观望者的人来表彰，效果会更好。');
-    }
-    return r;
-  }},
-  {id:'incentive',label:'调整奖惩',weeks:3,cooldown:6,need:0,type:'制度',reqCred:8,disrupt:3,adkar:'RE',desc:'把奖惩口径改掉：做了的人拿到好处，不做的人开始有成本。这是后期的重手段——一纸文件推动全体，代价是组织压力明显上升。还没有真实成果垫底时改奖惩，照样推得动，只是会被读成"又要考核我们了"。',cooldownReason:'奖惩口径的改变涉及复杂的人事和财务流程。频繁改变会导致员工困惑，也难以评估每次改变的真实效果。',run(ids){
-    const convCount = Object.entries(state.people).filter(([id,p])=>id!=='pm' && p.status===4).length;
-    /* v73：撤掉「至少 5 人完全配合」的硬门槛。
-       底子不再表现为"点不动"，而是"点了更贵"：没有成果垫底，同一纸文件会被读成又一次考核，
-       可信度掉 2、压力涨 2，效果只兑现一小半。动作永远可用，代价自己承担。 */
-    if(convCount < 3){
-      state.credibility = Math.max(0, state.credibility - 2);
-      state.pressure = Math.min(10, state.pressure + 2);
-      const r = affectAll(5,'奖惩口径改了，但组织里还没有一个能拿出来说的例子——大家只当是又一次「上面又要考核了」。','制度');
-      r.details.unshift(
-        '⚠️ 没有成果垫底的制度：可信度 -2、压力 +2，效果只兑现了一半。',
-        '💡 制度是放大器，不是发动机：先让三四个人真的走通，同一纸文件的分量会完全不同。'
-      );
-      state.ruleAnchor = 4;
-      r.details.push('🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷——这是制度第一次替你盯着，变革有一部分不再靠你亲自推。');
-      return r;
-    }
-    state.ruleAnchor = 4;
-    const r2 = affectAll(12,'奖惩制度开始产生效果。这个制度改变突破了后期的阈值锁限制，成为终极推动力。','制度');
-    r2.details.push('🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。这套机制开始替你盯着——而不是靠你天天去谈。');
-    return r2;
-  }},
+},
+  {id:'honor',label:'公开表彰',weeks:2,cooldown:3,need:1,type:'赋能',reqCred:7,disrupt:1,adkar:'RE',desc:'公开表彰一个有实际成果的人，同时把他的故事讲给他身边两个还没动的人听。表彰必须有火候：对象还没到「有限认同」就上台，会被当成捧杀，全组织都会质疑你的判断。',cooldownReason:'表彰是稀缺资源，给多了就不值钱。每次都要有分量。',},
+  {id:'incentive',label:'调整奖惩',weeks:3,cooldown:6,need:0,type:'制度',reqCred:8,disrupt:3,adkar:'RE',desc:'把奖惩口径改掉：做了的人拿到好处，不做的人开始有成本。这是后期的重手段——一纸文件推动全体，代价是组织压力明显上升。还没有真实成果垫底时改奖惩，照样推得动，只是会被读成"又要考核我们了"。',cooldownReason:'奖惩口径的改变涉及复杂的人事和财务流程。频繁改变会导致员工困惑，也难以评估每次改变的真实效果。',},
   /* v169（照 ESG v47/v58）：制度组的「小团体」动作——专项考核。
      与「调整奖惩」的分工：奖惩改全体，一纸文件铺到每个人；专项考核只改少数几个人的考核口径，
      口径贴身、反弹也小。制度类天然不吃 50 分锁——推不动还没开始的人，
@@ -3338,139 +2950,27 @@ const ACTIONS=[
   {id:'kpi',label:'专项考核',weeks:2,cooldown:5,need:3,min:2,type:'制度',reqCred:5,disrupt:1,adkar:'RE',
    desc:'给少数几个人单独设考核口径：做到什么算达标、做不到有什么后果，白纸黑字写清楚。和「调整奖惩」的分工是——奖惩改全体，一纸文件铺到每个人；专项考核只压这几个人，口径贴身，反弹也小。制度不看他现在到哪一档，只看他签不签字；一旦动起来，能一路推到底。',
    cooldownReason:'考核口径不能朝令夕改。这个月考核这个，下个月又改回去，下面只会学会不把考核当真。',
-   run(ids){
-     /* v169（照 ESG v58）：制度类的小团体也走溢出——考核口径只压这几个人，
-        但他们的下属看得见「这件事开始动真格了」。制度类不吃 50 分锁，溢出照样传递这层信号。 */
-     const r=affectTargets(ids, Math.round(9*focusMul(ids.length)), '你给这几个人单独设了考核口径：做得到的算达标，做不到的有代价。', true, '制度');
-     state.pressure=Math.min(10,state.pressure+1);
-     state.ruleAnchor=4;
-     r.details.unshift(
-       `📋 专项考核：${ids.map(id=>state.people[id].name).join('、')}。口径只压这几个人，但他们的下属看得见。`,
-       `⚠️ 代价：压力 +1（现 ${state.pressure}）。范围小，反弹也小；但被单独拎出来考核的人会有感觉。`,
-       '🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。'
-     );
-     return r;
-   }},
+},
   /* v169（照 ESG v45/v58）：两阶段 transfer——先点要调整的人，再点他新的上级，
      换到谁名下由玩家决定。总部 CEO / CFO 的汇报线在总部、区域总经理已直接向你汇报，
      都不是你能动的（toggleTarget 里拦住）。 */
   {id:'reorg',label:'调整汇报关系',weeks:2,cooldown:6,need:2,min:2,type:'制度',reqCred:6,disrupt:2,adkar:'RE',roleMode:'transfer',
    desc:'先点要调整的人，再点他新的上级——换到谁名下，由你决定。组织结构本身就是杠杆：换了汇报对象，信息流向、资源分配和压力传导都会跟着改道。新上级越认同这件事，这条汇报线越值钱。',
    cooldownReason:'动组织结构是大事，一年内反复调整会让人觉得你在乱折腾，反而摧毁可信度。',
-   run(ids){
-     const id=ids[0]; const p=state.people[id];
-     if(!p || ['ceo','cfo','region','pm'].includes(id)){
-       return {story:'这个人的汇报线不在你的调整权限内。',
-         details:['总部 CEO / CFO 的汇报线在总部，区域总经理已直接向你汇报——都不是你能动的。']};
-     }
-     const oldBossId=p.reportsTo; const oldBoss=oldBossId?state.people[oldBossId]:null;
-     /* v169（照 ESG v45）：新上级由玩家指定，不再自动选最高档位。校验在 toggleTarget 做；这里兜底。 */
-     let best=ids[1];
-     if(!best || best===id || !state.people[best] || state.people[best].removed || best===oldBossId){
-       return {story:'这次调整没成——新的上级不合规。',
-         details:['⚠️ 新上级必须是另一个还在场、且不是他当前上级的人。']};
-     }
-     const q=state.people[best];
-     const bossLabel = best==='pm' ? '你（整合负责人）' : q.name;
-     // 断旧线、接新线
-     if(oldBoss) oldBoss.ties=(oldBoss.ties||[]).filter(t=>t!==id);
-     p.ties=(p.ties||[]).filter(t=>t!==oldBossId);
-     p.reportsTo=best;
-     if(!p.ties.includes(best)) p.ties.push(best);
-     if(!q.ties.includes(id)) q.ties.push(id);
-     let gain=3, note='';
-     if(q.status>=3){ gain=14; note='新上级自己已经走通了，信息通道和资源通道同时打通。'; }
-     else if(q.status>=2){ gain=8; note='新上级已经在往这个方向走，汇报线一改，少了一层中间阻力。'; }
-     else { state.credibility=Math.max(0,state.credibility-1); note='但新上级自己都还没转过弯，这次调整在别人眼里更像一次人事操作。'; }
-     state.pressure=Math.min(10,state.pressure+2);
-     const prevStatus=p.status, scoreBefore=p.score;
-     p.score=clamp(p.score+gain,0,100); updateStatus(p);
-     state.touchedThisTurn.add(id); state.touchedThisTurn.add(best);
-     try{
-       state.turnEvents.push({id, mode:'action', actionType:'制度', base:gain, pref:1, soft:1,
-         amount:Math.round(p.score-scoreBefore), from:Math.round(scoreBefore), to:Math.round(p.score),
-         prev:prevStatus, now:p.status, locked:false});
-     }catch(_){}
-     state.ruleAnchor = 4;
-     return {
-       story:`你把${p.name}的汇报线从${oldBoss?oldBoss.name:'原上级'}改到了${bossLabel}名下。`,
-       details:[
-         `🏛 汇报关系变更：${p.name} → 汇报给 ${bossLabel}（原：${oldBoss?oldBoss.name:'—'}）。`,
-         state.revealed[id]
-           ? `📈 ${p.name} 说服度 +${Math.round(p.score-scoreBefore)}（现 ${Math.round(p.score)}）。${note}`
-           : `📈 ${p.name} 动了——具体到哪一格，得谈过才知道。${note}`,
-         `⚠️ 动组织结构的代价：压力 +2（现 ${state.pressure}），这类动作短期内不宜重复。`,
-         `💡 网络图上这条线已经改道——信息以后沿着新的汇报线流动。再推动${q.name}时，${p.name}受到的影响会更直接。`,
-         `🏛 制度开始生效：接下来 4 个回合，已经动起来的人不会自然回冷。`,
-         /* v169（照 ESG v58）：汇报线改道之后，信息要沿新线流一次——新上级身边的人也会听见。
-            只算一次、按人合并，避免"改一条线惊动半个组织"。 */
-         (function(){
-           const sp = applySpill([{id:best==='pm'?id:best, conc:1.0}], '制度');
-           if(!sp) return '';
-           const en = !!(window.I18N && I18N.lang === 'en');
-           const tail = sp.replace(en ? /^↗ Carried along through the network:\s*/ : /^↗ 顺带带动身边人：/, '');
-           return en
-             ? `↗ People around the new reporting line heard about it too: ${tail}`
-             : `↗ 新汇报线周围的人也跟着听见了：${tail}`;
-         })()
-       ].filter(Boolean)
-     };
-   }},
+},
   /* v90：制度组的第四张卡——人事权。
      前三张都是「加法」（合法性、激励、结构），这张是唯一的「减法」。 */
   {id:'replace',label:'裁撤人员',weeks:2,cooldown:4,need:1,min:1,max:1,type:'制度',reqCred:5,disrupt:2,adkar:'RE',
    desc:'把人从场上拿掉。前三张制度卡都是往人身上加东西——加合法性、加激励、加结构；这张是减法：不劝、不压，直接裁掉。它不会让过线变容易，因为分母永远是 12：你只是少了一个可以转化的人。它唯一的价值，是拆掉一个正在拖累邻居的人。',
    cooldownReason:'人事变动不能连着做。刚换完又换，剩下的人先想的是「什么时候轮到我」，不是「我该做什么」。',
-   run(ids){
-     const id=ids[0]; const p=state.people[id];
-     if(!p || p.removed) return {story:'这个人已经不在场上了。',details:['裁掉的人不能再裁一次。'],fail:true};
-     const n=replacedCount();
-     if(n>=REPLACE_CAP){
-       return {story:`你已经裁掉三个人了。再裁，这局就不是变革，是清洗。`,
-         details:[
-           `🚫 裁撤上限 ${REPLACE_CAP} 人：裁到第四个，剩下的人只会学会一件事——不表态最安全。`,
-           `💡 前三个已经够你拆掉传染源了。剩下的人，得靠你自己去谈。`
-         ],fail:true};
-     }
-     const cost=REPLACE_COST[n];
-     const near=(p.ties||[]).filter(t=>t!==id&&t!=='pm'&&state.people[t]&&!state.people[t].removed);
-     const nearSet=new Set(near);
-     const far=Object.keys(state.people).filter(k=>k!=='pm'&&k!==id&&!nearSet.has(k)&&!state.people[k].removed);
-     const beforeStatus=p.status, beforeScore=p.score;
-     /* 离场：人还在数据里（结局页要点名），但不再参与任何计算 */
-     p.removed=true; p.removedRound=state.round; p.score=0; p.status=0;
-     state.credibility=Math.max(0,state.credibility-cost.cred);
-     state.pressure=Math.min(10,state.pressure+cost.pres);
-     if(cost.res) state.resources=Math.max(0,state.resources-cost.res);
-     const nearHit=[], farHit=[];
-     const hit=(t,amt,mode)=>{
-       const q=state.people[t]; const b=q.score, prev=q.status;
-       q.score=Math.max(0,q.score-amt); updateStatus(q);
-       state.touchedThisTurn.add(t);
-       if(q.score===b) return 0;
-       try{
-         state.turnEvents.push({id:t, mode, actionType:'制度', base:-amt, pref:1, soft:1,
-           amount:Math.round(q.score-b), from:Math.round(b), to:Math.round(q.score),
-           prev, now:q.status, locked:false});
-       }catch(_){}
-       return Math.round(b-q.score);
-     };
-     near.forEach(t=>{ const d=hit(t,cost.near,'ruleNear'); if(d) nearHit.push(`${state.people[t].name} −${d}`); });
-     far.forEach(t=>{ const d=hit(t,cost.far,'ruleFar'); if(d) farHit.push(`${state.people[t].name} −${d}`); });
-     const d=[
-       `🪑 ${p.name} 离场（原状态：${STATUS_LABELS[beforeStatus]}，说服度 ${Math.round(beforeScore)}）。他不再参与这一局。`,
-       `⚠️ 代价：可信度 −${cost.cred}（现 ${state.credibility}）、压力 +${cost.pres}（现 ${state.pressure}）${cost.res?`、额外 ${cost.res} 份资源`:''}。`,
-       nearHit.length ? `😰 离他最近的人先慌了：${nearHit.join('、')}。他们想的是「下一个会不会是我」。` : '',
-       farHit.length ? `🗣 隔得远的人也听说了：${farHit.join('、')}。` : '',
-       `📐 分母还是 12：你少了一个能转化的人，过线门槛一点没降。裁撤只对「拆掉传染源」有用，不是提分手段。`
-     ].filter(Boolean);
-     if(n+1>=REPLACE_CAP){
-       d.push('🚨 再换一个就到上限了。到那时候，剩下的人只会做一件事：不表态。');
-     }
-     /* noCredChange：换人不该被算成「这次决策得到了认可」——它是代价，不是成绩 */
-     return {story:`你裁掉了${p.name}。位置空出来了，但事情还得有人做。`, details:d, noCredChange:true};
-   }},
+},
   GATHERING_ACTION];
+
+/* v212：动作执行逻辑与元数据分离——本表只在服务端部署（前端生产包剥离），
+   防止数值机制随静态文件泄露。 */
+const ACTION_RUNNERS={};   /* 生产包：动作逻辑在服务端 */
+function runAction(a, targets){ const f = ACTION_RUNNERS[a.id]; if(!f) return {story:'', details:['这个动作需要在服务端执行。'], fail:true}; return f.call(a, targets); }
+
 
 /* =========================================================
    全局常量（v15）
@@ -3710,15 +3210,7 @@ function isBridge(id){ const p=state.people[id]; return p && p.ties && p.ties.le
    这里统一归一到四大类；偏好键与动作类型从此一一对应。 */
 const PREF_ALIAS={'示范':'验证','试点':'验证','培训':'赋能','规则':'制度','政治':'制度','对话':'沟通','劝说':'沟通'};
 function actionCat(t){ return PREF_ALIAS[t] || t; }
-function preferenceMultiplier(personId, actionType){
-  if(!actionType) return 1.0;
-  actionType = actionCat(actionType);
-  const p=state.people[personId];
-  if(!p || !p.prefs) return 1.0;
-  let modifier = p.prefs[actionType];
-  if(typeof modifier !== 'number') return 1.0;
-  return 1.0 + modifier;  // 例如 -0.25 → 0.75
-}
+
 
 /* =========================================================
    v48：档位匹配
@@ -3753,50 +3245,13 @@ const STAGE_FIT_LABEL={
   honor:              '他已经在做，缺的是被看见',
   reorg:              '换掉他头上的人，对他一直有效'
 };
-function stageFit(actionId, status){
-  const t=STAGE_FIT[actionId];
-  if(!t) return 1;
-  const v=t[status];
-  return (typeof v==='number') ? v : 1;
-}
+
 /* 给界面用的话：不提分数，只说「他还没到哪一档」——学生要记的是人，不是乘数 */
-function stageTierOf(status){ return status>=4 ? 2 : (status>=3 ? 1 : 0); }
-function bestStageOf(actionId){
-  const t=STAGE_FIT[actionId]; if(!t) return null;
-  let best=null, bv=-1;
-  Object.keys(t).forEach(k=>{ const v=t[k]; if(v>bv){ bv=v; best=+k; } });
-  return best;
-}
-function stageFitTag(actionId, status){
-  const v=stageFit(actionId,status);
-  if(!STAGE_FIT[actionId]) return {k:'', v:1, t:'', tip:''};
-  if(v>=1.2) return {k:'good', v, t:'正当时', tip:'这是他现在最需要的动作'};
-  if(v>0.8)  return {k:'', v, t:'', tip:''};
-  const best=bestStageOf(actionId);
-  /* v65：错配只说「效果可能削弱」，不说「空转」——他仍然会动，只是推得慢一些 */
-  if(stageTierOf(best) > stageTierOf(status)){
-    const label=STATUS_LABELS[best];
-    return {k:'bad', v, t:'时机偏早', tip:'他还没到「'+label+'」这一步，现在做，效果可能会削弱'};
-  }
-  const label=STATUS_LABELS[status];
-  return {k:'bad', v, t:'时机偏晚', tip:'他已经在「'+label+'」了，这一步对他作用有限，效果可能会削弱'};
-}
 
-
-function broadResistanceFactor(personId){
-  // 仅对「面向全体 / 面向观望者」的广覆盖动作生效
-  const p=state.people[personId];
-  // v27：过了临界点，观望的心理成本变高——广覆盖的渗透力整体上浮
-  const tip = state.tippingPointReached ? 1.45 : 1.0;
-  if(p.status===0) return Math.min(0.58, 0.40*tip);
-  if(p.status===1) return Math.min(0.90, 0.70*tip);
-  return 1.00;
-}
 
 /* v26：一对人之间的信任与非正式关系
    合作（被同一个动作点名、一起被推动）会让信任累积，过线后工作关系之外多一层私交。
    v74：全体动作不再算「合作」——见 updateTrust 里的提前返回。 */
-const TRUST_INFORMAL = 40;
 function pairKey(a,b){ return [a,b].sort().join('|'); }
 function isInformalPair(a,b){ return !!(state.informal && state.informal.has(pairKey(a,b))); }
 function trustOf(a,b){ return (state.trust && state.trust[pairKey(a,b)]) || 0; }
@@ -3808,106 +3263,16 @@ function informalDegree(id){
   return n;
 }
 
-function updateTrust(){
-  if(!state.trust) state.trust={};
-  if(!state.informal) state.informal=new Set();
-  if(!state.newInformal) state.newInformal=[];
-  if(!state.satSlowed) state.satSlowed=[];
-  if(!state.coop) state.coop={};
-  /* v209(user)：信息打探是侦察不是合作——只解锁情报，不累积信任、不长私交。
-     （原设计「被同一场约谈卷进来的人彼此熟络一分」撤回。） */
-  if(state.activeActionId==='recon') return;
-  const direct=new Set(state.selectedTargets||[]);
-  /* v74：只有「点名指定了几个人」的动作才会长出私交。
-     原来全体动作（进展通报 / 亲身示范 / 总部背书 / 调整奖惩）会把全场 12 个人
-     一起塞进 touchedThisTurn，一次通报就给 66 对关系各加几分——不用花心思，人人自来熟。
-     一起被卷进同一件事才叫合作；一起收到一封邮件不叫。
-     全体动作仍然会「触及」所有人（那是防止自然回冷用的），但不再产生任何一对私交。 */
-  if(!direct.size) return;
-  const touched=[...state.touchedThisTurn].filter(id=>id!=='pm'&&state.people[id]);
-  for(let i=0;i<touched.length;i++){
-    for(let j=i+1;j<touched.length;j++){
-      const a=touched[i], b=touched[j];
-      const pa=state.people[a], pb=state.people[b];
-      const linked=(pa.ties||[]).includes(b)||(pb.ties||[]).includes(a);
-      let step=4;
-      if(direct.has(a)&&direct.has(b)) step=18;        // 一起被卷进同一件事：合作最深
-      else if(direct.has(a)||direct.has(b)) step=10;   // 一方直接、一方被带动
-      // v36：组织图上没有直接关系的人，一起做事也会熟起来，只是慢一些
-      if(!linked) step=Math.round(step*0.45);
-      const k=pairKey(a,b);
-      // v36：合作过越多次，越容易再深一层
-      const coop=state.coop[k]||0;
-      step += Math.min(6, coop*2);
-      /* v210(user)：私交有饱和度——任一端已有 ≥3 条私交时，新信任攒起来只剩三成。
-         不禁止、只减速：后期不会全网皆私交，前期建网的回报不受影响。
-         v211：只卡「新伙伴」——已建立私交的老搭档继续深化（40→100 对应 ×1.6→×2.1）不受影响，
-         与机制卡「再和新伙伴攒信任只剩三成速度」的表述一致。 */
-      if(!state.informal.has(k) && (informalDegree(a)>=3 || informalDegree(b)>=3)){ step=Math.max(1,Math.round(step*0.3)); state.satSlowed.push(`${state.people[a].name}·${state.people[b].name}`); }
-      state.coop[k]=coop+1;
-      const v=clamp((state.trust[k]||0)+step,0,100);
-      state.trust[k]=v;
-      if(v>=TRUST_INFORMAL && !state.informal.has(k)){
-        state.informal.add(k);
-        state.newInformal.push({k,a,b,v});
-      }
-    }
-  }
-}
 
 /* v31：在两个人之间种一点信任（休闲聚会专用）。
    updateTrust 只在"已有工作关系"的人之间累积，这符合"一起做事长出私交"的逻辑；
    但聚会是另一回事——本来不搭界的人坐在一桌，也会认识起来，这就是弱连接。 */
-function seedTrust(a,b,step){
-  if(a===b||a==='pm'||b==='pm') return 0;
-  if(!state.people[a]||!state.people[b]) return 0;
-  if(!state.trust) state.trust={};
-  if(!state.informal) state.informal=new Set();
-  if(!state.newInformal) state.newInformal=[];
-  const k=pairKey(a,b);
-  /* v211：与 updateTrust 同一饱和度规则——只卡「新伙伴」，不卡已建立私交的老搭档深化。
-     不留「聚会/内训破圈特权」，规则全游戏一致。 */
-  if(!state.informal.has(k) && (informalDegree(a)>=3 || informalDegree(b)>=3)){ step=Math.max(1,Math.round(step*0.3)); if(!state.satSlowed) state.satSlowed=[]; state.satSlowed.push(`${state.people[a].name}·${state.people[b].name}`); }
-  const before=state.trust[k]||0;
-  const v=clamp(before+step,0,100);
-  state.trust[k]=v;
-  if(v>=TRUST_INFORMAL && !state.informal.has(k)){
-    state.informal.add(k);
-    state.newInformal.push({k,a,b,v});
-  }
-  return v-before;
-}
 
-function softeningBonus(targetId){  if(!(state.softened[targetId]>0)) return 1.0;
-  // 扩散加成：私交最灵，其次桥梁节点，最后普通关系
-  const origin = state.softenedOrigin[targetId];
-  if(origin && isInformalPair(origin,targetId)) return informalMul(origin,targetId,1.60,0.50);  // 1.60 → 2.10
-  if(origin && isBridge(origin)) return 1.60;
-  return 1.40;
-}
+
 
 /* v68：广覆盖的「50 分以上打三折」不再一刀切。
    制度和通报本来就是「对已经认同的人重新定规矩」，它们在决胜带该留一点力气；
    喊话、示范、奖惩仍是三折——喊话推不动最后那一跳，这一课不能丢。 */
-const BROAD_LOCK_RATE = { incentive:0.45, broadcast:0.50 };
-function broadLockRate(){
-  const id=state.activeActionId;
-  return (id && BROAD_LOCK_RATE[id]) ? BROAD_LOCK_RATE[id] : 0.30;
-}
-function thresholdLock(personId, gainedAmount, viaDirectOrSpread, actionType){
-  // 从 50 → 85 的最后跳必须来自定向或扩散
-  const p=state.people[personId];
-  /* v91：制度不看你现在到哪一档，只看你签不签字。
-     奖惩、汇报关系这类「规则」型动作不吃 50 分锁——这正是纯制度路线唯一的活路：
-     它推不动还没开始的人（对最冷的人只有四折），但一旦人动起来了，它能一直推到底。
-     通报、表彰这些「沟通」型动作照旧被锁，它们靠的是共识，不是权限。 */
-  if(actionType==='制度') return gainedAmount;
-  if(p.score>=50 && !viaDirectOrSpread){
-    return Math.round(gainedAmount * broadLockRate());
-  }
-  return gainedAmount;
-}
-
 /* v90：人事权——把人从场上拿掉。
    这是唯一「减法」型的制度动作：前三张卡都是往人身上加东西（合法性、激励、结构），
    这张是把人移出去。被换掉的人不再在场，但分母永远是 12——
@@ -3920,210 +3285,17 @@ const REPLACE_COST = [
   {cred:6, pres:4, near:8, far:3, res:1}
 ];
 const REPLACE_CAP = 3;
-function replacedList(){
-  return Object.entries(state.people)
-    .filter(([id,p])=>id!=='pm'&&p.removed)
-    .map(([id,p])=>p.name);
-}
-function replacedCount(){ return replacedList().length; }
 
-function applyGain(personId, rawAmount, actionType, mode, via){
-  // mode: 'direct' | 'broad' | 'spread'
-  // via：扩散源头人物 id（v131：结果页要标出"经谁的关系带动"）
-  const p=state.people[personId];
-  /* v90：离场的人不再接受任何推动——他在这一局里已经不存在了 */
-  if(!p || p.removed) return { prev: p?p.status:0, now: p?p.status:0, amount:0, newlyConverted:false };
-  /* v169（照 ESG v55）：制度只对我以下的人生效。全体奖惩铺不到总部 CEO / CFO 头上——
-     他们不受你的考核口径管辖。定向制度动作已在 toggleTarget 拦住，这里补全体动作的漏。 */
-  if(actionType==='制度' && (personId==='ceo'||personId==='cfo'))
-    return { prev:p.status, now:p.status, amount:0, newlyConverted:false };
-  let amount = rawAmount;
-  const baseAmount = rawAmount;
-  // 偏好
-  const prefMul = preferenceMultiplier(personId, actionType);
-  amount = amount * prefMul;
-  /* v167：隐藏目标「对症下药」（照 ESG v111）——直接推动命中本局抽中的目标类别时 ×1.15。
-     只作用于 direct：扩散 / 广覆盖不吃，打探信息换的是「精准」而非全面加成。 */
-  let goalMul = 1;
-  if(mode==='direct' && p.goalCat && actionType && actionCat(actionType)===p.goalCat){ goalMul=1.15; amount=amount*goalMul; }
-  // 广覆盖阻力
-  if(mode==='broad') amount = amount * broadResistanceFactor(personId);
-  // v48：定向动作看档位匹配——同一把锤子，砸在不同阶段的人身上效果不同
-  let stageMul = 1;
-  if(mode==='direct' && state.activeActionId){
-    stageMul = stageFit(state.activeActionId, p.status);
-    amount = amount * stageMul;
-    // v48：累计"工具用对/用错"的次数，供复盘诊断
-    if(stageMul>=1.2) state.fitHit=(state.fitHit||0)+1;
-    else if(stageMul<=0.8) state.fitMiss=(state.fitMiss||0)+1;
-  }
-  // 扩散软化加成（对直接/扩散均生效）
-  let softMul = 1;
-  if(mode!=='broad'){ softMul = softeningBonus(personId); amount = amount * softMul; }
-  else if(state.softened[personId]>0) amount = amount * (1.0 + 0.15);  // 广覆盖也享受一点软化
-  // v59：过线之后，同一套动作越来越轻——深推的边际收益就是从这里开始掉的
-  const postMul = postPassMul();
-  if(postMul < 1) amount = amount * postMul;
-  /* v169（照 ESG v54）：过线专精——50 分锁把广覆盖砍到三折，本意是让最后 50→85 这一跳只能靠定向。
-     但原来定向也只是「不打折」，推力不够，最后一跳谁都推不动，教学点落空。
-     这里给一对一精准工具（示范 / 劝说）专属加成：目标已过 50 分时 ×1.8。
-     只有 direct 生效——spill / 广覆盖不吃，避免群体动作借它绕过阈值锁。 */
-  let closerMul = 1;
-  if(mode==='direct' && p.score>=50 && state.activeActionId &&
-     ['exemplify','persuade'].indexOf(state.activeActionId)>=0){
-    closerMul = 1.8;
-    amount = amount * closerMul;
-  }
-  /* v36：非正式关系越多，社会传染越猛（只作用于扩散，不作用于直接推动）。
-     v169（照 ESG v58）：扩散不再吃过线疲劳——疲劳讲的是「你自己的动作被听腻了」，
-     而扩散是别人替你说话，过多少线都还有人第一次听到。 */
-  if(mode==='spread'){ const nb=networkBoost(); softMul *= nb; amount = amount * nb; }
-  if(mode==='spread' && postMul < 1) amount = amount / postMul;
-  // 阈值锁（针对广覆盖）
-  const viaDirectOrSpread = (mode==='direct' || mode==='spread');
-  const preLock = Math.round(amount);
-  amount = thresholdLock(personId, preLock, viaDirectOrSpread, actionType);
-  const prev = p.status;
-  const scoreBefore = p.score;
-  p.score = clamp(p.score + amount, 0, 100);
-  updateStatus(p);
-  state.touchedThisTurn.add(personId);
-  // v26：把这一笔变化记下来，供结果页逐人展示
-  try{
-    state.turnEvents.push({id:personId, mode, actionType:actionType||'', base:baseAmount,
-      pref:prefMul, soft:softMul, stage:stageMul, closer:closerMul, post:postMul, amount:Math.round(p.score-scoreBefore),
-      from:Math.round(scoreBefore), to:Math.round(p.score),
-      prev, now:p.status, locked: Math.round(amount) < preLock, via: via || ''});
-  }catch(_){}
-  return { prev, now:p.status, amount, newlyConverted: prev<4 && p.status===4 };
-}
 
-function softenNeighbors(personId, intensityRounds){
-  const p=state.people[personId]; if(!p) return [];
-  const newlySoftened=[];
-  p.ties.forEach(t=>{
-    const q=state.people[t]; if(!q) return;
-    if(q.status<4){
-      const prior = state.softened[t]||0;
-      state.softened[t]=Math.max(prior, intensityRounds);
-      // 只有首次设置或来源更新时才记录起源
-      if(prior===0) state.softenedOrigin[t]=personId;
-      newlySoftened.push(t);
-    }
-  });
-  return newlySoftened;
-}
 
-function tickSoftening(){
-  Object.keys(state.softened).forEach(k=>{
-    state.softened[k]-=1;
-    if(state.softened[k]<=0){ delete state.softened[k]; delete state.softenedOrigin[k]; }
-  });
-  state.influencedSet = new Set(Object.keys(state.softened));
-}
 
 /* 自然衰减：v14：幅度调小 + 势能保底 */
-function decayUntouched(){
-  Object.entries(state.people).forEach(([id,p])=>{
-    if(state.touchedThisTurn.has(id)) return;
-    if(id==='pm') return; // 玩家自己不衰减
-    // v26 平衡：只有「还没动起来」的人会自然回冷。
-    // v48：50 分以下都会自己冷——最冷的掉 2，其余掉 1；进了「有限认同」才站得住——
-    // 这样前段最难、越往后越省力，符合变革扩散的 S 曲线；也让 60 个资源真的够用。
-    if(p.status>=4) return;
-    if(p.status>=3) return;
-    /* v91：制度锚定窗口。已经动起来（初步理解中段）的人不再自己冷——
-       因为奖惩、汇报线已经把「做了有好处、不做有成本」写进流程，他没理由再往回退。
-       但还没开始的人（status 0）照旧掉分：制度保得住已经启动的，保不住还没启动的。 */
-    if(state.ruleAnchor>0 && p.status>=1) return;
-    const decay = p.status===0 ? 2 : 1;
-    const prev=p.status;
-    let newScore = p.score - decay;
-    const scoreBeforeDecay = p.score;
-    p.score=clamp(newScore,0,100); updateStatus(p);
-    try{
-      state.turnEvents.push({id, mode:'decay', actionType:'', base:decay, pref:1, soft:1,
-        amount:Math.round(p.score-scoreBeforeDecay), from:Math.round(scoreBeforeDecay), to:Math.round(p.score),
-        prev, now:p.status, locked:false});
-    }catch(_){}
-    // v47：只有「显示档位」真的变了才提示——内部 0/1/2 三槽都叫「初步理解」，不必惊动学生
-    if(prev!==p.status && STATUS_LABELS[prev]!==STATUS_LABELS[p.status]){
-      state.lastDecayChanges = state.lastDecayChanges || [];
-      state.lastDecayChanges.push(`${p.name}：${STATUS_LABELS[prev]} → ${STATUS_LABELS[p.status]}`);
-    }
-  });
-}
+
 
 /* =========================================================
    动作执行（v13 版：统一走 applyGain）
    ========================================================= */
-function affectTargets(ids, amount, story, spill=false, actionType, spillMul=1){
-  const details=[];
-  const newlyConverted=[];
-  /* v169（照 ESG v58）：小组动作有浓度折扣——摊的人越多，每人身上的溢出越薄 */
-  const conc = spillConcentration(ids.length)*(spillMul||1);
-  const gains={};   // v203：每个目标本次实收多少——溢出按这个比例走
-  ids.forEach(id=>{
-    const _p=state.people[id]; const _sc=_p?_p.score:0;
-    const r = applyGain(id, amount, actionType, 'direct');
-    /* v203：溢出按「实收」（截断后的真实分差），不是 applyGain 返回的截断前 amount */
-    gains[id]=(_p?_p.score:0)-_sc;
-    const p = state.people[id];
-    const prefHint = describePrefHit(id, actionType);
-    const fitNote=(()=>{
-      const tag=stageFitTag(state.activeActionId, r.prev);
-      if(tag.k==='good') return '——这一下正好补在他缺的地方';
-      if(tag.k==='bad')  return '——'+tag.tip.replace(/。$/,'');
-      return '';
-    })();
-    const goalNote=(p.goalCat && actionCat(actionType)===p.goalCat)?'——这正对他最在意的事（×1.15）':'';
-    details.push(`${p.name}获得直接推动${prefHint}${fitNote}${goalNote}，当前状态为${statusText(p.status)}（${gainText(id, r.amount)}）。`);
-    if(r.newlyConverted) newlyConverted.push(id);
-  });
-  if(spill){
-    /* v169（照 ESG v58）：按人合并，每人只吃一次溢出；私交排在正式线前面（spillEdges 已处理优先级） */
-    const conv = spillMerge(ids.map(id=>({id, conc, gain:gains[id]})), actionType);
-    Object.keys(conv.hit).forEach(tid=>{
-      const h=conv.hit[tid];
-      if(conv.newly.indexOf(tid)>=0) newlyConverted.push(tid);
-      const q=state.people[tid];
-      const tag = h.kind==='informal' ? '私交' : '正式线';
-      if(Math.abs(h.gained)>=1){
-        details.push((window.I18N && I18N.lang === 'en')
-          ? `↗ ${q.name} heard about this from ${state.people[h.from].name} and was carried along ${h.gained>0?'+':''}${h.gained} (${h.kind==='informal'?'personal tie':'formal line'}).`
-          : `↗ ${q.name}听${state.people[h.from].name}说起这件事，被带动 ${h.gained>0?'+':''}${h.gained}（${tag}）。`);
-      }
-    });
-  }
-  handleConversions(newlyConverted, details, actionType);
-  return {story, details};
-}
 
-function affectAll(amount, story, actionType){
-  const newlyConverted=[];
-  Object.keys(state.people).forEach(id=>{
-    const r = applyGain(id, amount, actionType, 'broad');
-    if(r.newlyConverted) newlyConverted.push(id);
-  });
-  const det=['这是一个面向全组织的动作，铺得宽但力度薄：对最冷的人只有四折，越接近认同越有效，可一旦过了 50 分反而只剩三成——喊话的作用是个倒 U 型，两头都不灵。'];
-  handleConversions(newlyConverted, det, actionType);
-  return {story, details:det};
-}
-
-function affectNonAdopters(amount, story, actionType){
-  const newlyConverted=[];
-  Object.entries(state.people).forEach(([id,p])=>{
-    /* v68：口径从「还没到 50 分」放宽到「还没到有限认同」（<65）。
-       通报本来就是对观望的人讲话，卡在 55-64 这批人最该听见；原来他们根本不在名单里。 */
-    if(p.status<3){
-      const r = applyGain(id, amount, actionType, 'broad');
-      if(r.newlyConverted) newlyConverted.push(id);
-    }
-  });
-  const det=['这个动作更适合拉动已经开始理解变革的人。'];
-  handleConversions(newlyConverted, det, actionType);
-  return {story, details:det};
-}
 
 /* v27：社会传染（social contagion）
    一个人真的被转化之后，他不只是"变软"，而是会主动替你去说话。
@@ -4152,119 +3324,30 @@ function networkBoost(){
       （信任越深再乘 informalMul 1.0→1.3）。
    R4 小组动作天然比个人动作轻一档（同一动作摊的人越多，每人身上越薄）：
       目标数 n≥4 → ×0.8，n=3 → ×0.95，n≤2 → ×1.00。 */
-const SPILL_RADIUS = 12;      // 基础溢出推力（原来一律 6）
-const SPILL_FORMAL = 1.00;    // 正式汇报线（p.ties）的基础值
+      // 基础溢出推力（原来一律 6）
+    // 正式汇报线（p.ties）的基础值
 /* v106：正式线有方向——上级推下级顺（×1.15）、平级照旧（×1.00）、
    下级影响上级难（×0.70）。阶梯值 ladder 写在 PEOPLE 数据里（0=总部 … 4=一线）。 */
-const SPILL_DIR = { down:1.15, lat:1.00, up:0.70 };
 function tieDir(a,b){
   const la=(state.people[a]&&state.people[a].ladder!=null)?state.people[a].ladder:0;
   const lb=(state.people[b]&&state.people[b].ladder!=null)?state.people[b].ladder:0;
   return la<lb?'down':(la>lb?'up':'lat');
 }
-const SPILL_INFORMAL = 1.55;  // 台面下的私交（hidden_ties 或已建立的非正式关系）
+  // 台面下的私交（hidden_ties 或已建立的非正式关系）
 
 /* 溢出从哪儿出去、多重：返回 [{id, kind, mul}] */
-function spillEdges(personId){
-  const out=[], seen={};
-  const p=state.people[personId];
-  if(!p || p.removed) return out;
-  const add=(tid, kind, mul)=>{
-    const q=state.people[tid];
-    if(!q || q.removed || tid===personId || tid==='pm') return;
-    const cur=seen[tid];
-    if(cur && cur.kind==='informal') return;      // 私交优先，正式线不再重复
-    seen[tid]={kind};
-    out.push({id:tid, kind, mul});
-  };
-  /* v106：正式线按方向给系数（down 顺 / lat 照旧 / up 难） */
-  (p.ties||[]).forEach(t=>add(t,'formal', SPILL_FORMAL * SPILL_DIR[tieDir(personId,t)]));
-  /* v106：台面下的关系要打探出来才生效——固定的 hidden_ties 和本局随机的
-     跨层级连线同规则：没访谈过任一端，这条线既不显示、也不产生扩散加成。 */
-  const hiddenKnown = state.revealed && state.revealed[personId] && state.deepReveal && state.deepReveal[personId];
-  if(hiddenKnown){
-    (p.hidden_ties||[]).forEach(t=>add(t,'informal', SPILL_INFORMAL * informalMul(personId,t,1.0,0.30)));
-  }
-  (state.seedHidden||[]).forEach(pr=>{
-    const other = pr.a===personId ? pr.b : (pr.b===personId ? pr.a : null);
-    if(!other) return;
-    if(!(state.seedHiddenReveal && state.seedHiddenReveal[pairKey(pr.a,pr.b)])) return;
-    add(other,'informal', SPILL_INFORMAL * informalMul(personId,other,1.0,0.30));
-  });
-  /** 私交的深浅：刚过线的私交就是 1.55，处得越久越高（沿用 informalMul 的口径） */
-  (state.informal||new Set()).forEach(k=>{
-    const [a,b]=String(k).split('|');
-    if(a===personId) add(b,'informal', SPILL_INFORMAL * informalMul(personId,b,1.0,0.30));
-    else if(b===personId) add(a,'informal', SPILL_INFORMAL * informalMul(personId,a,1.0,0.30));
-  });
-  return out;
-}
+
 /* 小组动作的浓度折扣：摊到的人越多，一人身上越薄 */
-function spillConcentration(n){
-  if(n>=4) return 0.80;
-  if(n===3) return 0.95;
-  return 1.00;
-}
+
 
 /* v58：溢出结算——把一批「谁被推动了」的来源合并成每人一份，取最强，
    再统一乘上浓度折扣与私交系数。返回一行汇总说明（给过程细节用）。 */
-function applySpill(sources, actionType){
-  const conv = spillMerge(sources, actionType);
-  const names=[];
-  Object.keys(conv.hit).forEach(tid=>{
-    const h=conv.hit[tid];
-    if(conv.newly.indexOf(tid)>=0) return;    // 刚转化的人会单独出现在「转化」里
-    if(Math.abs(h.gained)>=1) names.push(`${state.people[tid].name} ${h.gained>0?'+':''}${h.gained}`);
-  });
-  if(!names.length) return '';
-  return (window.I18N && I18N.lang === 'en')
-    ? `↗ Carried along through the network: ${names.join(', ')}.`
-    : `↗ 顺带带动身边人：${names.join('、')}。`;
-}
+
 
 /* v58：溢出的公共结算——合并多源、每人取最强、统一算分。
    返回 {hit, newly}，调用方自己决定怎么叙述。 */
-function spillMerge(sources, actionType){
-  const hit={}, newly=[];
-  if(!sources || !sources.length) return {hit, newly};
-  sources.forEach(src=>{
-    const p=state.people[src.id];
-    if(!p || p.removed) return;
-    /* v203(user)：溢出跟「源头真的被推动了多少」成正比——目标实收 ×0.9（封顶 12），
-       再乘关系系数。目标在天花板上只收 +2 时，邻居不再白拿满额 12。
-       gain 缺省的调用方（汇报线改道）按旧制全额 12——那是信息改道的结构效应，不是情绪带动。 */
-    const base=src.gain!=null ? src.gain : (src.amount!=null ? src.amount : SPILL_RADIUS);
-    spillEdges(src.id).forEach(e=>{
-      const amt = Math.round(Math.min(SPILL_RADIUS, Math.max(0,base)*0.9) * e.mul * (src.conc || 1));
-      if(amt<=0) return;
-      const cur=hit[e.id];
-      if(!cur || amt>cur.amt) hit[e.id]={amt, from:src.id, kind:e.kind, gained:0};
-    });
-  });
-  Object.keys(hit).forEach(tid=>{
-    const h=hit[tid];
-    const r2=applyGain(tid, h.amt, actionType, 'spread', h.from);
-    h.gained = r2.amount;
-    if(r2.newlyConverted) newly.push(tid);
-  });
-  return {hit, newly};
-}
 
-function contagionStrength(converterId, neighborId, hop){
-  const c=state.people[converterId], q=state.people[neighborId];
-  if(!c||!q) return 0;
-  if(c.status<4) return 0;
-  if(q.status>=4) return 0;
-  let base = 7;
-  /* v187：硬骨头转化后是超级传播者——只认死理的人一旦真被说动，回头替你说话的分量更重（×1.5） */
-  if(isResistant(converterId)) base *= 1.5;
-  if(isBridge(converterId)) base *= 1.55;            // 桥梁人物：一个人带动一片
-  base *= informalMul(converterId,neighborId,1.25,0.30);   // 有私交：×1.25 → ×1.55
-  if(isResistant(neighborId)) base *= 0.55; // 硬骨头：只认自己的判断（v167：每局随机）
-  base *= SPILL_DIR[tieDir(converterId,neighborId)];   // v169（照 ESG v106）：传染也吃正式线方向
-  if(hop===2) base *= 0.45;
-  return Math.max(1, Math.round(base));
-}
+
 
 /* v190：小组活动 × 阻力者三阶段反应（信息打探不算小组活动，一对一动作也不算）。
    参与组活动的本局随机阻力者，按自身所处阶段产生不同反应：
@@ -4273,172 +3356,19 @@ function contagionStrength(converterId, neighborId, hop){
      第三阶段（完全配合，status 4）：现身说法 → 其余未转化参与者额外 +2（走扩散通道，可溯源）
    聚会的「当众顶回来」有自己的定制反噬（status 0 且 ≥3 人才翻脸），第一阶段反噬不再重复扣。 */
 const GROUP_RESISTER_ACTIONS=['gathering','broadcast','public-lecture','internal-training','showcase','kpi','incentive','training','pilot'];
-function groupResisterReaction(a, impact){
-  if(GROUP_RESISTER_ACTIONS.indexOf(a.id)<0) return;
-  const ids=(a.need===0)
-    ? Object.keys(state.people).filter(id=>id!=='pm'&&!state.people[id].removed)
-    : (state.selectedTargets||[]).filter(id=>state.people[id]&&!state.people[id].removed);
-  const res=ids.filter(id=>isResistant(id));
-  if(!res.length) return;
-  impact.details=impact.details||[];
-  /* v200(user)：全体动作（进展通报/公开课/调整奖惩，need=0 覆盖所有人）——
-     没有人被「拉进」场合，刺头不搞事：没有公开抵制、没有压力/可信度反噬、没有冷场。
-     他们只是对全员喊话接受度低：未转化的阻力者本次获得的作用打六折。 */
-  if(a.need===0){
-    res.forEach(id=>{
-      const q=state.people[id];
-      if(!q||q.removed||q.status>=4) return;
-      const gained=(state.turnEvents||[]).filter(e=>e.id===id&&e.mode!=='spread').reduce((s,e)=>s+Math.max(0,e.amount),0);
-      if(gained>0){
-        const cut=Math.round(gained*0.4);
-        q.score=Math.max(0,q.score-cut); updateStatus(q);
-        /* v201：六折算只发生在阻力者身上——没打探就不点名，静默折算 */
-        if(knowsSecret(id))
-          impact.details.push(`🧊 ${q.name} 对全员喊话不太买账——接受度偏低，只吃到六成效（-${cut}）。`);
-      }
-    });
-    return;
-  }
-  const s1=res.filter(id=>state.people[id].status<=1);
-  const s2=res.filter(id=>{const s=state.people[id].status;return s===2||s===3;});
-  const s3=res.filter(id=>state.people[id].status>=4);
-  impact.details=impact.details||[];
-  /* 第一阶段：反噬（聚会在自己的 run 里已有定制版，跳过避免双罚） */
-  if(s1.length && a.id!=='gathering'){
-    state.pressure=Math.min(10,state.pressure+1);
-    state.credibility=Math.max(0,state.credibility-1);
-    const others=ids.filter(id=>s1.indexOf(id)<0&&id!=='pm'&&!state.people[id].removed);
-    others.forEach(id=>{ const q=state.people[id]; q.score=Math.max(0,q.score-3); updateStatus(q); });
-    const names=s1.map(id=>state.people[id].name).join('、');
-    const _enL=!!(window.I18N&&I18N.lang==='en');
-    const coolTxt=others.length?(_enL?`, and the room went cold (everyone else -3)`:'，其余参与者也冷了场（各 -3）'):'';
-    /* v199：没打探过就不点破身份——公开抵制是当场可见的行为，名字可以出现；
-       但「谁是硬骨头」只能从打探得知，讲解尾巴按 known 分版本 */
-    const knownS1=s1.filter(id=>knowsSecret(id));
-    const tail=knownS1.length
-      ? `第一阶段的硬骨头在组活动里只会递话筒——${knownS1.map(id=>state.people[id].name).join('、')}还没被单独谈透，先谈透再拉进群。`
-      : '当众抵制的人里可能藏着没被谈透的硬骨头——先用信息打探摸清底细，再决定拉谁进群。';
-    impact.details.push(`💥 ${names} 在现场公开抵制：「这套东西我们见过，没用的。」反噬——压力 +1，可信度 -1${coolTxt}。${tail}`);
-  }
-  /* 第二阶段：效果打对折（这次拿到的作用减半） */
-  s2.forEach(id=>{
-    const gained=(state.turnEvents||[]).filter(e=>e.id===id&&e.mode!=='spread').reduce((s,e)=>s+Math.max(0,e.amount),0);
-    const q=state.people[id];
-    if(gained>0){
-      const cut=Math.round(gained*0.5);
-      q.score=Math.max(0,q.score-cut); updateStatus(q);
-      /* v201：打折只发生在阻力者身上——没打探就不点名，静默折算（分数本就打探才可见） */
-      if(knowsSecret(id))
-        impact.details.push(`🧊 ${q.name} 还半信半疑——这次活动对他的作用打了对折（-${cut}）。想让他吃满效果，先用一对一动作把他推过「有限认同」。`);
-    } else {
-      if(knowsSecret(id))
-        impact.details.push(`🧊 ${q.name} 半信半疑，这次活动基本没打动他（作用近乎为零）。`);
-    }
-  });
-  /* 第三阶段：现身说法，其余未转化参与者额外 +2 */
-  if(s3.length){
-    const others=ids.filter(id=>s3.indexOf(id)<0&&id!=='pm'&&state.people[id]&&!state.people[id].removed&&state.people[id].status<4);
-    others.forEach(id=>{ applyGain(id,2,a.type,'spread',s3[0]); });
-    const names=s3.map(id=>state.people[id].name).join('、');
-    const _enL3=!!(window.I18N&&I18N.lang==='en');
-    const boostTxt=others.length?(_enL3?`, and ${others.length} teammate${others.length>1?'s':''} were moved (+2, carried through his ties)`:`，${others.length} 个同伴额外被打动（+2，经他的关系带动）`):'';
-    /* v199：身份只从打探来——没摸过底的不点破「硬骨头」，只说可观察的价值 */
-    const knownS3=s3.filter(id=>knowsSecret(id));
-    const tail=knownS3.length
-      ? '被转化的硬骨头是组活动里最值钱的存在。'
-      : '被转化的人现身说法，是组活动里最值钱的存在。';
-    impact.details.push(`🌟 ${names} 以「过来人」身份现身说法${boostTxt}——${tail}`);
-  }
-}
+
 
 /* v198(user)：一对一硬推 × 一阶段阻力者。亲身示范/私下劝说撞上没有谈透的硬骨头，
    他当面顶回来：压力 +1、可信度 -1。私下单挑没有旁观者，所以不牵连其他人
    （组活动反噬的「冷场 -3」是当众效应，一对一不复制）。
    教学指向与组活动一致：先信息打探摸清偏好和忌惮，换他吃的那套再来。 */
 const SOLO_RESISTER_ACTIONS=['exemplify','persuade'];
-function soloResisterReaction(a, impact){
-  if(SOLO_RESISTER_ACTIONS.indexOf(a.id)<0) return;
-  const tid=(state.selectedTargets||[])[0];
-  if(!tid || !state.people[tid] || state.people[tid].removed) return;
-  if(!isResistant(tid) || state.people[tid].status>1) return;
-  state.pressure=Math.min(10,state.pressure+1);
-  state.credibility=Math.max(0,state.credibility-1);
-  impact.details=impact.details||[];
-  /* v199：没打探不点破身份——顶回来是当场可见的，人名可以出现；
-     「他是硬骨头、该换哪套工具」这种结论只给摸过底的人 */
-  const tail=knowsSecret(tid)
-    ? '第一阶段的硬骨头连一对一都在防守：先用信息打探摸清他的偏好和隐藏目标，换他吃的那套工具再来。'
-    : '硬推之前，先用信息打探摸清他的偏好和忌惮——不是每个人都吃这一套。';
-  impact.details.push(`💥 ${state.people[tid].name} 不吃这一套：「你做得再多，也证明不了这事跟我有什么关系。」当面顶了回来——压力 +1，可信度 -1。${tail}`);
-}
+
 
 /* 处理一轮内的转化：一度扩散 + 二度扩散（限两跳）
    v17 修复：二度扩散传入 originActionType，避免 '扩散' 键名导致偏好失效
    v27：从"只是软化"升级为"真的传过去"——转化会实际推动邻居的分数 */
-function handleConversions(newlyConverted, details, originActionType){
-  const alreadySpread = new Set();
-  const secondWave = [];   // v36：提到顶部，原来声明在下面，一度扩散里 push 会撞 TDZ
-  // 一度
-  newlyConverted.forEach(id=>{
-    if(alreadySpread.has(id)) return;
-    alreadySpread.add(id);
-    const softened = softenNeighbors(id, 3);
-    if(softened.length){
-      const strengthNote = isBridge(id) ? '（桥梁节点，+60% 软化）' : '（+40% 软化）';
-      details.push(`${state.people[id].name}完全配合${strengthNote}，向邻居 ${softened.map(s=>state.people[s].name).join('、')} 扩散影响（未来3回合内推动效果放大）。`);
-    }
-    // v27：社会传染——他替你说话了
-    const pushed=[];
-    const spreadChans=[...(state.people[id].ties||[])];
-    /* v167：打探出来的台面下关系（固定的 + 本局随机的）也是扩散通道 */
-    hiddenRevealedNeighbors(id).forEach(t=>{ if(!spreadChans.includes(t)) spreadChans.push(t); });
-    spreadChans.forEach(t=>{
-      const q=state.people[t]; if(!q||q.status>=4||alreadySpread.has(t)) return;
-      const amt=contagionStrength(id,t,1);
-       if(amt<=0) return;
-      const before=q.status;
-      applyGain(t, amt, originActionType||'验证', 'spread', id);
-      if(q.status>before){
-        pushed.push(`${q.name}（${STATUS_LABELS[before]}→${STATUS_LABELS[q.status]}）`);
-      }
-    });
-    if(pushed.length){
-      details.push(`🗣 ${state.people[id].name} 转化后开始替你说话：${pushed.join('、')} 被带动着往前走了一步。`
-        + (isResistant(id)&&knowsSecret(id) ? '（硬骨头被啃下来了——他松口比别人替你说话更有分量。）' : ''));
-    }
-    // v26：非正式关系——私下的信任让说服成本更低
-    const partners = Object.keys(state.people).filter(x=>x!==id&&x!=='pm'&&state.people[x].status<3&&isInformalPair(id,x));
-    if(partners.length){
-      const hit=[];
-      partners.forEach(x=>{
-        const r2=applyGain(x,5,originActionType||'验证','spread',id);
-        if(r2.newlyConverted && !alreadySpread.has(x)) secondWave.push(x);
-        hit.push(state.people[x].name);
-      });
-      details.push(`🤝 ${state.people[id].name} 与 ${hit.join('、')} 之间已经形成非正式关系，私交把这次转变直接传了过去（各 +5）。`);
-    }
-  });
-  // 二度：对在 newlyConverted 中且其邻居也刚被软化为新转化的，做 30% 二跳扩散
-  newlyConverted.forEach(id=>{
-    const p = state.people[id];
-    if(state.softened[id]>0){
-      // 这个被转化的人本身就是刚从扩散圈里被推起来的 —— 触发二度
-      p.ties.forEach(t=>{
-        const q=state.people[t]; if(!q) return;
-        if(q.status<3 && !alreadySpread.has(t)){
-          // v17：用原动作类型，使偏好系数生效
-          const r = applyGain(t, 4, originActionType || '验证', 'spread', id);
-          if(r.newlyConverted) secondWave.push(t);
-        }
-      });
-      details.push(`🌊 ${p.name} 处于扩散圈后被转化，触发二度扩散（30% 强度，沿用${originActionType || '原动作'}偏好）。`);
-    }
-  });
-  if(secondWave.length){
-    details.push(`二度扩散让 ${secondWave.map(i=>state.people[i].name).join('、')} 也被推到了转化临界。`);
-    secondWave.forEach(id=>{ alreadySpread.add(id); softenNeighbors(id, 2); });
-  }
-}
+
 
 function describePrefHit(personId, actionType){
   if(!state.revealed[personId]) return '';
@@ -4453,143 +3383,7 @@ function describePrefHit(personId, actionType){
 /* =========================================================
    可信度 / 压力 后果
    ========================================================= */
-function applyConsequences(action, impact){
-  const notes=[];
-  const targetId = state.selectedTargets[0];
-  /* v209(user)：信息打探不触发硬骨头的任何反弹——最后一搏、盟友干扰、杠杆效应都跳过。
-     坐下来听不算推他，他没有「被推动」的实感，就不会发动抵抗。 */
-  const isResistanceRole = targetId && isResistant(targetId) && action.id!=='recon';   // v167：核心抵抗角色每局随机，失败惩罚加倍
 
-  // v20: noCredChange flag — action explicitly opted out of credibility change (e.g. zero-pressure team-building)
-  if(impact.noCredChange){
-    // no credibility change; reset consecutive successes streak
-    state.consecutiveSuccesses = 0;
-  }
-  else if(state.credibility < action.reqCred){
-    /* v91：信誉不足时不是「不能做」，是「做了不算数」。
-       可信度不涨（成功本该 +1，所以这是净亏 1），但也不倒扣——
-       倒扣会变成死亡螺旋：越没信誉越推不动，越推不动越没信誉。代价交给压力去收。 */
-    notes.push(`信誉不够（建议 ${action.reqCred}）：这次动作换不来任何认可，可信度原地不动（本该 +1）。`);
-    state.consecutiveSuccesses = 0;
-  }
-  else if(impact.fail){
-    let penalty = 2; // v21: 基础失败惩罚从 1 提升到 2，犯错成本更高
-    if(isResistanceRole) penalty = 4; // 对抵抗角色犯错：4 点惩罚（原为 2）
-    if(state.resources < 5) penalty = Math.ceil(penalty * 1.5); // 资源紧张时惩罚放大
-    if(state.pressure >= 6) penalty = Math.ceil(penalty * 1.5); // 高压状态下惩罚放大
-    state.credibility = Math.max(0, state.credibility - penalty); // 允许降至 0（原保底为 1）
-    state.pressure = Math.min(10, state.pressure + 1); // 任何失败都额外增加组织压力 +1
-    notes.push(`决策失误，组织对你的判断产生严重疑虑（可信度 -${penalty}，压力 +1）。`);
-    state.consecutiveSuccesses = 0;
-  }
-  else {
-    let reward = 1;
-    if(isResistanceRole) reward = 2;
-    state.credibility = Math.min(10, state.credibility + reward);
-    notes.push('这次决策得到了认可，你的可信度提升了。');
-
-    state.consecutiveSuccesses++;
-    if(state.consecutiveSuccesses >= 3){
-      state.credibility = Math.min(10, state.credibility + 1);
-      notes.push('连续成功建立了更强的可信度。');
-      state.consecutiveSuccesses = 0;
-    }
-  }
-
-  if(action.disrupt >= 3 && isEarlyChange()){
-    state.pressure += 2;
-    ['ops','sales','finance'].forEach(id=>{ const p=state.people[id]; p.score=clamp(p.score-6,0,100); updateStatus(p); });
-    notes.push('组织对强力推进产生了额外压力反应。');
-  }
-  /* v17：组织反弹事件——角色感知、确定性触发。
-     设置为 角色 pressureCap 的临界前一级触发，给 CFO 角色一次教学性缓冲机会 */
-  const role = ROLES[state.roleId] || ROLES.integrator;
-  const rebelThreshold = role.pressureCap >= 999 ? 10 : Math.max(4, role.pressureCap - 1);
-  if(state.pressure >= rebelThreshold && !state._rebelTriggered){
-    state._rebelTriggered = true;   // 每局只触发一次，避免上下序失控
-    /* 确定性选择：取「中间态」成员（status 1-3）中 score 最高的 2-3 人——他们是最接近转化、但最易动摇的人 */
-    const candidates = Object.entries(state.people)
-      .filter(([id,p])=>p.status>=1 && p.status<4 && id!=='pm')
-      .sort((a,b)=> b[1].score - a[1].score)
-      .slice(0, 3);
-    candidates.forEach(([id,p])=>{
-      const oldStatus = p.status;
-      p.score = Math.max(0, p.score - 20);
-      updateStatus(p);
-      if(p.status < oldStatus){
-        notes.push(`⚠️ 组织反弹：${p.name}因过度压力而后退（${STATUS_LABELS[oldStatus]} → ${STATUS_LABELS[p.status]}）。`);
-      } else {
-        notes.push(`⚠️ ${p.name}在压力下开始动摇，-20 分但暂未降级。`);
-      }
-    });
-    state.credibility = Math.max(1, state.credibility - 2);
-    state.pressure = Math.max(0, Math.floor(state.pressure / 2));
-    notes.push(`💥 组织反弹被触发！可信度 -2，压力重置为 ${state.pressure}。这是最后的教学性预警——再度超线将直接失败。`);
-  }
-
-  /* v189：杠杆效应——对本局随机的阻力角色推动成功时，其盟友（正式汇报线 + 已结私交）士气受挫 */
-  if(!impact.fail && isResistanceRole){
-    const allies = [...new Set([
-      ...((state.people[targetId] && state.people[targetId].ties) || []),
-      ...Object.keys(state.people).filter(x => x!==targetId && isInformalPair(targetId,x))
-    ])];
-    allies.forEach(allyId => {
-      const ally = state.people[allyId];
-      if(ally && ally.status > 0){
-        ally.score = Math.max(0, ally.score - 8);
-        updateStatus(ally);
-        /* v201：杠杆是阻力者专属机制——没打探就不点目标的名（「被说服」本身可见，因果不点破） */
-        notes.push(knowsSecret(targetId)
-          ? `🔗 杠杆效应：${ally.name}因${PEOPLE[targetId].name}被说服而受到影响，士气下降。`
-          : `🔗 ${ally.name} 因这场变动士气受挫。`);
-      }
-    });
-  }
-
-  /* v189：盟友干扰——对本局随机的阻力角色推动失败时，其盟友（正式汇报线 + 已结私交）士气受挫 */
-  if(impact.fail && targetId && isResistant(targetId) && action.id!=='recon'){   // v209：打探不触发
-    const allies = [...new Set([
-      ...((state.people[targetId] && state.people[targetId].ties) || []),
-      ...Object.keys(state.people).filter(x => x!==targetId && isInformalPair(targetId,x))
-    ])];
-    allies.forEach(allyId => {
-      const ally = state.people[allyId];
-      if(ally && ally.status > 0){
-        ally.score = Math.max(0, ally.score - 5);
-        updateStatus(ally);
-        /* v201：阻力者的盟友网络没打探不点破——只说可观察的士气结果 */
-        notes.push(knowsSecret(targetId)
-          ? `🚫 盟友干扰：${PEOPLE[targetId].name}的失败激励了${ally.name}的抵抗。`
-          : `🚫 ${ally.name} 因这场失利士气受挫。`);
-      }
-    });
-  }
-
-  /* v189：最后一搏——本局随机的阻力角色接近被转化时，会进行最后的抵抗 */
-  if(!impact.fail && targetId && isResistant(targetId) && action.id!=='recon'){   // v209：打探不触发
-    const p = state.people[targetId];
-    if(p.status === 3 && p.score >= 45 && p.score < 50){
-      // 触发最后一搏事件
-      const resistance = Math.floor(Math.random() * 15) + 10; // 10-24 的随机抵抗
-      p.score = Math.max(25, p.score - resistance);
-      updateStatus(p);
-      state.pressure = Math.min(10, state.pressure + 2);
-      /* v201：最后一搏是阻力者专属机制——没打探就不点名（分数变化本就打探才可见） */
-      notes.push(knowsSecret(targetId)
-        ? `🔥 最后一搏：${PEOPLE[targetId].name}在临界时刻发起了最后的抵抗，-${resistance}分，组织压力 +2。`
-        : `🔥 临门遇到反弹：有人在临界时刻顶了回来，组织压力 +2。`);
-    }
-  }
-
-  /* v16：多路径平衡 - 追踪策略倾向 */
-  if(action.type === '制度'){
-    state.aggressiveIndex++;
-  }
-  if(action.type === '沟通' || action.type === '验证' || action.type === '赋能'){
-    state.conservativeIndex++;
-  }
-  return notes;
-}
 
 /* =========================================================
    渲染：HUD / Tabs / Screen
@@ -6609,61 +5403,12 @@ function goNextRound(){
    结局判定（v13 保持 v12.7 平衡线，但压力阈值略放宽至 10）
    ========================================================= */
 // v17.8：简化胜利条件，保留反弹失败作为“教学护栏”
-function checkEnding(){
-  const role = ROLES[state.roleId] || ROLES.integrator;
-  const cr = convertedRate();
 
-  // 失败护栏：反弹触发后压力再度超线 → 真正崩盘
-  if(state._rebelTriggered && state.pressure >= (role.pressureCap >= 999 ? 10 : role.pressureCap)){
-    state.ended = true; state.endingType = 'fail-rebound'; return true;
-  }
-  if(state.pressure > role.pressureCap){
-    state.ended = true; state.endingType = 'fail-rebound'; return true;
-  }
-  /* v57：过 50% 不再强制结算。
-     达标只是一个「可以收工」的信号，不是终点。要不要继续往深里推，是学生自己的判断——
-     这一版把「什么时候停」变成一道真问题。继续推有收益（成果分每多 1 人 +6），
-     也有代价（v58：节奏分只算到过线；v59：过线后每个动作效果逐回合打折）。 */
-  if(cr >= 50){
-    if(!state.passReached){
-      state.passReached = true;
-      state.passRound = state.round;
-      state.passRounds = Math.max(1, state.round - 1);   // 节奏分定格在这里
-      state.passConv = convertedCount();
-      try{ state.passScore = scoreBreakdown().total; }catch(_){ state.passScore = 0; }
-    }
-    // 全员转化：已经没有更多可推的人，直接收场
-    const _ids = Object.keys(state.people).filter(id=>id!=='pm' && !state.people[id].removed);
-    if(_ids.length && convertedCount() >= _ids.length){
-      state.ended = true; state.endingType = 'win-excellent'; return true;
-    }
-  }
-  // 终末判定：资源数耗尽
-  if(state.resources <= 0){
-    state.ended = true; state.endingType = loseOrWin(cr); return true;
-  }
-  // v20 修复：死局检测——剩余资源不足以执行任何动作时，视为资源耗尽
-  const minCost = Math.min(...ACTIONS.map(a => actionCostMin(a)));
-  if(state.resources < minCost){
-    state.ended = true; state.endingType = loseOrWin(cr); return true;
-  }
-  /* v168(user，照 ESG v133)：「所有可负担的动作都在冷却中 → 死局」撤掉。
-     冷却不再是闸门（硬开＝抢跑，付压力），所以只要还剩资源就没有死局；
-     资源耗尽已在上面判过。 */
-  return false;
-}
 
 /* v27：资源走完时，区分「什么都没做出来」和「人都动起来了但没内化」。
    后者是真实变革里最常见的结局，不该被笼统地写成"组织反弹·失败"。 */
 /* v57：资源走完时，按实际渗透率分档——过了 50% 但推到 75% 以上的，是另一种结局 */
-function loseOrWin(cr){
-  if(cr>=75) return 'win-deep';
-  if(cr>=50) return 'win-pass';
-  const ids=Object.keys(state.people).filter(id=>id!=='pm');
-  const active=ids.filter(id=>state.people[id].status>=3).length;
-  if(ids.length && active/ids.length >= 0.65) return 'partial-deep';
-  return 'fail-rebound';
-}
+
 
 /* =========================================================
    v57：达标后的两条路——收工，还是继续推
@@ -6674,6 +5419,7 @@ function passTotal(){ return Object.keys(state.people).filter(id=>id!=='pm').len
 
 function stopAtPass(){
   if(!state.passReached || state.ended) return;
+  if(apiMode()){ passChoiceRemote('stop'); return; }
   /* v207：深推过再点收工，不覆盖 passChoice——否则结算页会把「推了 2 轮才收手」
      讲成「刚过线就停了」，跳过边际收益递减的复盘段。 */
   if(!state.passChoice) state.passChoice = 'stop';
@@ -6688,6 +5434,7 @@ function stopAtPass(){
 
 function pushBeyondPass(){
   if(!state.passReached || state.ended || state.passChoice) return;
+  if(apiMode()){ passChoiceRemote('push'); return; }
   state.passChoice = 'push';
   /* v206：深推折扣从「选择继续」这一刻起算——第 1 个深推回合就 ×postRate，
      与过线弹窗、cheatToast 的文案一致（原来清 0 导致第 1 回合 ×1.0、第 2 回合才打折）。 */
@@ -7054,44 +5801,7 @@ function buildPeopleImpact(before, after){
    继续不动意味着站在少数人那边。此后广覆盖对还没认同的人的力度从 40% 提到 58%。
    这是一次性事件，也是整局最有教学价值的一刻。
    ========================================================= */
-function checkTippingPoint(){
-  if(state.tippingPointReached) return null;
-  const ids=Object.keys(state.people).filter(id=>id!=='pm');
-  const active=ids.filter(id=>state.people[id].status>=3).length;
-  const need=Math.ceil(ids.length/3);
-  if(active<need) return null;
-  state.tippingPointReached=true;
-  state.tippingPointRound=state.round;
 
-  // 过线那一刻，观望者被"多数人已经在做"这件事推了一把
-  const pushed=[];
-  const flipped=[];
-  ids.forEach(id=>{
-    const p=state.people[id];
-    if(p.status>=4) return;
-    const before=p.status;
-    // 已经走到"有限认同"的人，规范一变就顺势过线；还没动的人只是被提醒了一下
-    // 用 spread 而不是 broad：这一刻要绕开"65 以上广覆盖只剩 30%"的阈值锁——它本来就是被这一下打破的
-    applyGain(id, before===3 ? 10 : 6, '', 'spread');   // 不挂任何偏好：这是规范效应，不是某个动作
-    if(STATUS_LABELS[p.status]!==STATUS_LABELS[before]){
-      const note=`${p.name}（${STATUS_LABELS[before]}→${STATUS_LABELS[p.status]}）`;
-      if(p.status===4) flipped.push(note); else pushed.push(note);
-    }
-  });
-  // 门槛下降后，原本卡在 78-84 的人会顺势过线
-  ids.forEach(id=>{
-    const p=state.people[id];
-    if(p.status<4){
-      const b=p.status; updateStatus(p);
-      if(p.status===4 && !flipped.some(x=>x.indexOf(p.name)===0)) flipped.push(`${p.name}（${STATUS_LABELS[b]}→完全配合）`);
-    }
-  });
-  state.credibility=Math.min(10, state.credibility+1);
-  const extra = (flipped.length?`当场跨过转化线的有 ${flipped.length} 人：${flipped.join('、')}。`:'')+
-    (pushed.length?`另有 ${pushed.length} 人往上走了一档：${pushed.join('、')}。`:'')+
-    ' 此后广覆盖动作对还没动的人的渗透力从 40% 提到 58%——但最后一跳仍然要你亲自去打穿。';
-  return `🔥 临界点被触发（第 ${state.round} 回合）：组织里已经有 ${active}/${ids.length} 人进入「有限认同」以上，超过 1/3。规范变了——继续不动开始有社交成本。你的可信度 +1（现 ${state.credibility}），此后广覆盖动作对还没认同的人的力度从 40% 提到 58%。${extra}`;
-}
 
 function snapshotPeople(){
   const m={};
@@ -7242,11 +5952,6 @@ function detectMilestones(before, after){
   return ms;
 }
 
-function scoreThisRound(deltaConverted, deltaCred, deltaPressure, fail){
-  if(fail) return -3;
-  // v17.3: 以「完全配合人数增量」为核心维度（原本用支持率 delta %，现改用人数 × 8 粗略折算成 0-100 追踪力度）
-  return Math.round(deltaConverted*8 + deltaCred*2 - deltaPressure*2);
-}
 
 /* =========================================================
    v51：过场与高光
@@ -7360,6 +6065,19 @@ function playCelebration(names, cb){
    ========================================================= */
 function cheatFloor(floor){
   if(!state || state.ended) return 0;
+  /* v212：服务端权威模式下，抬分必须由服务端执行（否则只是前端假象，下一回合就被服务端状态覆盖） */
+  if(apiMode()){
+    if(_apiBusy) return 0;
+    _apiBusy=true;
+    ensureSession()
+      .then(sid=>apiPost('/api/game/cheat',{sessionId:sid, floor}))
+      .then(j=>{
+        state=reviveState(j.state); state.sessionId=_sessionId; _apiBusy=false; saveGame(); render();
+        cheatToast(`🔧 演示模式 · 服务端已把全员说服度抬到 ${Math.max(0,Math.min(100,Number(floor)||75))} 分。`);
+      })
+      .catch(()=>apiFail());
+    return 0;
+  }
   const f = Math.max(0, Math.min(100, Number(floor)||75));
   let raised = 0, promoted = 0;
   Object.keys(state.people).forEach(id=>{
@@ -7455,10 +6173,7 @@ const SCORE_RULES = {
   full:100
 };
 /* 组织健康系数：1 + (可信度 − 压力) × orgStep，夹在 [0.7, 1.3] */
-function orgCoef(){
-  const d = state.credibility - state.pressure;
-  return Math.min(SCORE_RULES.orgCoefMax, Math.max(SCORE_RULES.orgCoefMin, 1 + d * SCORE_RULES.orgStep));
-}
+
 /* v59：过线后的效果折扣——第 n 个深推回合 ×postRate^n，最低 postFloor。
    这不是惩罚，是"该说服的人已经被说服过了"：剩下的人听过同样的话、看过同样的试点，
    同一套动作在他们身上越来越轻。 */
@@ -7468,30 +6183,21 @@ function postPassMul(){
   return Math.max(SCORE_RULES.postFloor, Math.pow(SCORE_RULES.postRate, n));
 }
 function postPassMulText(m){ return '×' + (Math.round(m*100)/100).toFixed(2).replace(/0$/,''); }
-function roundsUsed(){ return Math.max(1, state.round - 1); }
-function scoreBreakdown(){
-  const ids = Object.keys(state.people).filter(id=>id!=='pm');
-  const conv = ids.filter(id=>!state.people[id].removed && state.people[id].status===4).length;
-  const need = Math.ceil(ids.length * 0.5);
-  const rounds = roundsUsed();
-  const rate = ids.length ? conv / ids.length : 0;
-  const base = rate * SCORE_RULES.convMax
-             + Math.max(0, state.resources) / TOTAL_RESOURCES * SCORE_RULES.resMax;
-  const coef = orgCoef();
-  const total = Math.max(0, Math.min(SCORE_RULES.full, Math.round(base * coef)));
-  const parts = {
-    outcome: Math.round(rate * SCORE_RULES.convMax),
-    efficiency: Math.round(Math.max(0, state.resources) / TOTAL_RESOURCES * SCORE_RULES.resMax),
-    orgPct: Math.round((coef - 1) * 100)   // 系数相对 1 的百分数：+30 ～ −30
-  };
-  return { total, parts, conv, need, rounds, rate, coef, orgPct: parts.orgPct, totalPeople: ids.length, grade: scoreGrade(total) };
-}
-function scoreGrade(t){
-  if(t>=80) return {k:'S', label:'教科书级'};
-  if(t>=68) return {k:'A', label:'漂亮'};
-  if(t>=52) return {k:'B', label:'及格'};
-  if(t>=42) return {k:'C', label:'勉强'};
-  return {k:'D', label:'没落地'};
+
+function scoreBreakdown(){ if(state.liveScore&&state.liveScoreAt===state.round) return state.liveScore; if(state.final&&state.final.breakdown) return state.final.breakdown; return {total:0,parts:{outcome:0,efficiency:0,orgPct:0},conv:0,need:0,rounds:1,rate:0,coef:1,orgPct:0,totalPeople:12}; }
+function scoreGrade(){ if(state.final&&state.final.grade) return state.final.grade; return {k:'?',label:''}; }
+
+/* v212：回合纯核心——只改 state、构建 lastImpact，不碰任何 UI。
+   本地模式由 runTurn 直接调用；服务端权威模式由后端在会话状态上调用同一函数，
+   因此这里不允许出现 DOM / 动画 / 存储相关的调用。 */
+function executeTurnCore(){ /* 生产包：机制在服务端结算 */ return false; }
+/* v212：回合校验——前端用于即时反馈；服务端权威模式下后端会重新校验，
+   前端校验结果不可作为最终依据。 */
+function validateTurn(a, targets){
+  if(!tCountOk(a,targets.length)) return `🎯 「${a.label}」还差人：先选够目标人物（${tRangeText(a)}）再执行。`;
+  const cost=actionCost(a, targets.length);
+  if(state.resources < cost) return `💸 资源不足：这一步要 ${cost} 份资源，你只剩 ${state.resources}。先换个便宜的动作，或等攒够资源再做。`;
+  return null;
 }
 
 function runTurn(){
@@ -7506,258 +6212,94 @@ function runTurn(){
     return;
   }
   const a=ACTIONS[state.selectedAction];
-  /* v206：回合净变化的基准读数——结果弹窗用它和 state 现值对账（见 showModal） */
-  state._netBefore={cred:state.credibility, pressure:state.pressure, res:state.resources};
-  const wait=Math.max(0,(state.nextAvailable[a.id]||state.round)-state.round);
-  const credOk=state.credibility>=a.reqCred;
-  // v20: 允许在可信度不足时强行执行，但承担额外压力代价
-  /* v91：信誉不再是闸门。哪怕信誉见底，动作也做得了——只是要付代价（压力涨、换不来认可）。 */
-  const credOverride = !credOk;
-  const turnCost=actionCost(a, state.selectedTargets.length);   // v85：按实际带的人数算
-  /* v168(user，照 ESG v133)：冷却没到 = 抢跑（压力 +1），照样放行、代价当场结算。
-     v208(user)：资源不够不再放行——那是硬闸门，runTurn 开头直接拦住（见上）。 */
-  if(!tCountOk(a,state.selectedTargets.length)){
-    cheatToast(`🎯 「${a.label}」还差人：先选够目标人物（${tRangeText(a)}）再执行。`);
-    return;
-  }
-  /* v208(user)：资源不足 = 硬闸门——这一步做不了，先换个便宜动作或等攒够资源。
-     （冷却抢跑、信誉不足维持 v168 设计：可执行，但当场付代价。） */
-  if(state.resources < turnCost){
-    cheatToast(`💸 资源不足：这一步要 ${turnCost} 份资源，你只剩 ${state.resources}。先换个便宜的动作，或等攒够资源再做。`);
-    return;
-  }
-  const rushPenalty=[];
-  if(wait>0){
-    state.pressure = Math.min(10, state.pressure + 1);
-    rushPenalty.push(`⏩ 抢跑：这个动作冷却还差 ${wait} 轮就硬开——组织当你在重复表态，不再认真听。压力 +1（现 ${state.pressure}）。`);
-  }  /* v91：这里原来有一道「可信度 0 就不许动」的硬闸门，已撤掉。信誉只影响代价，不影响能不能做。 */
-
-  // v51：先放节拍，再算账——过场结束才揭结果
+  const verr=validateTurn(a, state.selectedTargets);
+  if(verr){ cheatToast(verr); return; }
+  /* v212：服务端权威模式——指令发给后端，状态由后端结算后回传 */
+  if(apiMode()){ runTurnRemote(a); return; }
   try{ state._lastCine={a:a.id,t:state.selectedTargets.slice()}; }catch(_){}   // v163：供「↻ 重播」
   playActionCinematic(a, state.selectedTargets);
-
-  // v41：预判输入框已移除，保留字段以兼容旧记录
-  const predictionText = '';
-  state.currentPrediction = '';
-
-  const before = { cred:state.credibility, pressure:state.pressure, people:snapshotPeople() };
-  // v59：本回合的效果折扣（过线后才小于 1）
-  const _postMul = postPassMul();
-
-  /* v91：制度锚定的窗口按「动作次数」计，不是按回合数——学生做一次动作算一个回合。
-     在动作真正执行前扣，这样本回合刚设的锚定完整生效，下一回合才开始倒数。 */
-  if(state.ruleAnchor>0) state.ruleAnchor--;
-  state.resources = Math.max(0, state.resources - turnCost);   // v168：透支不再把资源压成负数
-  // v14.1 修复：冷却 N = 执行后 N 个回合内不可用（原实现下一回合就解锁，相当于 cooldown-1）
-  state.nextAvailable[a.id] = state.round + a.cooldown + 1;
-  state.usedActions.add(a.id);
-  // v17.7：累计动作使用次数 + 记录上一轮动作
-  state.actionUseCount[a.id] = (state.actionUseCount[a.id]||0) + 1;
-  state.touchedThisTurn = new Set(); state.lastDecayChanges = [];
-  state.turnEvents = []; state.newInformal = []; state.satSlowed = [];
-  // 被选中的目标视为触及，广覆盖则所有人
-  if(a.need===0) { Object.keys(state.people).forEach(id=>state.touchedThisTurn.add(id)); }
-  else { state.selectedTargets.forEach(id=>state.touchedThisTurn.add(id)); }
-
-  // v20: 强行执行惩罚：可信度不足时额外增加压力
-  const credOverridePenalty = [];
-  if(credOverride){
-    const credGap = a.reqCred - state.credibility;
-    /* v91：代价要「疼但不到爆炸」。原来 1 点差距 = 1 点压力，信誉差 3 点就把人直接推到反弹线上；
-       改成两点差距算 1 点压力，最多 +3——差得越多越贵，但不会一按就翻车。 */
-    const extraPressure = Math.min(3, Math.ceil(credGap/2));
-    state.pressure = Math.min(10, state.pressure + extraPressure);
-    credOverridePenalty.push(`💳 信誉不足（${state.credibility}/${a.reqCred}）：你还是把这件事推下去了，但组织看得见你没有那个信用基础。压力 +${extraPressure}（现 ${state.pressure}），而且这次动作换不来任何认可。`);
-    credOverridePenalty.push(`💡 这不是「不许做」，是「做得更贵」。想让它便宜，先用「亲身示范」「小范围试点」把信誉垫到 ${a.reqCred}。`);
-  }
-
-  state.activeActionId = a.id;   // v48：供 applyGain 判断档位匹配
-  const impact = a.run(state.selectedTargets);
-  /* v190：组活动里的阻力者三阶段反应（反噬 / 打折 / 现身说法） */
-  try{ groupResisterReaction(a, impact); }catch(_){}
-  /* v198(user)：硬骨头不只在小组里发难——一对一硬推（亲身示范/私下劝说）撞上一阶段
-     阻力者，他一样当面顶回来：压力 +1、可信度 -1。没有旁观者，所以不牵连其他人。 */
-  try{ soloResisterReaction(a, impact); }catch(_){}
-
-  /* v27：临界点（tipping point）
-     组织里"有限认同及以上"的人一旦超过 1/3，规范就变了——观望者的心理成本突然变高。
-     这是真实变革里最关键、也最容易被忽略的一件事：不是线性累积，而是过线之后自加速。 */
-  try{
-    const tp = checkTippingPoint();
-    if(tp) impact.details.push(tp);
-  }catch(_){}
-  // v20: noEffect flag — action had zero effect (e.g. team-building at zero pressure); skip all scoring side-effects
-  if(impact.noEffect){
-    // 无效动作：资源在上方已经扣过一次，这里不能再扣——否则一个动作吃两份资源
-    state.nextAvailable[a.id] = state.round + a.cooldown + 1;
-    state.usedActions.add(a.id);
-    state.actionUseCount[a.id] = (state.actionUseCount[a.id]||0) + 1;
-    state.lastActionId = a.id;
-    state.round++;
-    state.selectedAction=null; state.selectedTargets=[];
-    saveGame();
-    // 构建反馈信息
-    const sideEffects = [
-      { kind:'neg', text:`消耗 ${turnCost} 资源（无效果），剩余 ${state.resources} / ${TOTAL_RESOURCES}` },
-      { kind:'neutral', text:`冷却 ${a.cooldown} 回合` }
-    ];
-    state.lastImpact = { story: impact.story, details: impact.details||[], sideEffects, actionLabel: a.label, people: [], relations: [] };
-    // 检查结局
-    if(checkEnding()){ revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }); return; }
-    // 显示反馈弹窗
-    revealAfter(()=>{ showModal(); render(); });
-    return;
-  }
-  const consequences = applyConsequences(a, impact);
-  if(credOverridePenalty.length) consequences.unshift(...credOverridePenalty);
-  if(rushPenalty.length) consequences.unshift(...rushPenalty);   // v168：抢跑 / 透支的代价
-
-  /* v30：组织会自己冷静下来
-     原来压力只升不降（除了"缓解压力"动作和首次转化），一次失手就永久背着。
-     现实里只要这一轮没有新的加压动作，情绪是会回落的。每回合 -1，地板 0。 */
-  if(a.disrupt===0 && state.pressure>0 && state.pressure>=before.pressure){
-    state.pressure = Math.max(0, state.pressure-1);
-    if(state.pressure < before.pressure){
-      consequences.push(`🌤 这一轮没有新的加压动作，组织情绪自然回落（压力 -1，现 ${state.pressure}）。`);
-    }
-  }
-
-  // 自然衰减
-  decayUntouched();
-  // v47：掉档明细统一在「这一步动了谁」下面呈现，这里不再重复
-
-  const after = { cred:state.credibility, pressure:state.pressure, people:snapshotPeople() };
-
-  const movers = [];
-  Object.keys(after.people).forEach(id=>{
-    /* v90：离场的人不算「掉档」——他是被换掉的，不是被说服退回去的 */
-    if(state.people[id].removed) return;
-    if(STATUS_LABELS[after.people[id].status] !== STATUS_LABELS[before.people[id].status]){
-      movers.push(`${state.people[id].name}：${STATUS_LABELS[before.people[id].status]} → ${STATUS_LABELS[after.people[id].status]}`);
-    }
-  });
-
-  const milestones = detectMilestones(before, after);
-  /* v90：离场的人不算转化，也不算掉档 */
-  const _liveIds = Object.keys(after.people).filter(id=>!state.people[id].removed);
-  const deltaConverted = _liveIds.filter(id=>after.people[id].status===4).length
-                       - _liveIds.filter(id=>before.people[id].status===4).length;
-  /* v16：里程碑奖励 - 首次转化 */
-  if(deltaConverted > 0 && !state.firstConversionTriggered){
-    state.firstConversionTriggered = true;
-    state.credibility = Math.min(10, state.credibility + 2);
-    state.pressure = Math.max(0, state.pressure - 1);
-    const newlyConverted = Object.entries(after.people).filter(([id,p])=>p.status===4 && before.people[id].status<4).map(([id])=>id);
-    newlyConverted.forEach(id=>{
-      const milestone = `首次转化 · ${state.people[id].name}`;
-      if(!milestones.includes(milestone)) milestones.push(milestone);
-    });
-    consequences.push('🎯 首战告捷：首个人物转化，可信度 +2，压力 -1，组织士气提升！');
-  }
-  
-  /* v16：关键节点转化奖励 */
-  const keyNodes = ['region', 'plant', 'hr'];
-  const newlyConverted = Object.entries(after.people).filter(([id,p])=>p.status===4 && before.people[id].status<4).map(([id])=>id);
-  newlyConverted.forEach(id=>{
-    if(keyNodes.includes(id) && !state.keyNodeConversionTriggered[id]){
-      state.keyNodeConversionTriggered[id] = true;
-      state.credibility = Math.min(10, state.credibility + 1);
-      const milestone = `关键节点转化 · ${state.people[id].name}`;
-      if(!milestones.includes(milestone)) milestones.push(milestone);
-      consequences.push(`⭐ 关键人物 ${state.people[id].name} 转化！可信度 +1，其相连节点对「赋能」类动作接受度提升。`);
-    }
-  });
-
-  const turnScore = scoreThisRound(deltaConverted, after.cred-before.cred, after.pressure-before.pressure, !!impact.fail);
-
-  state.history.push({
-    round: state.round,
-    actionLabel: a.label,
-    actionId: a.id,
-    actionType: a.type,
-    targets: state.selectedTargets.map(id=>state.people[id].name),
-    targetIds: state.selectedTargets.slice(),   // v27：教练诊断要按 id 复盘"火力是否分散"
-    story: impact.story,
-    details: [...impact.details, ...consequences],
-    deltas: {
-      cred: after.cred - before.cred,
-      pressure: after.pressure - before.pressure,
-      converted: deltaConverted
-    },
-    movers,
-    weeksUsed: turnCost,
-    weeksLeft: state.resources,
-    prediction: predictionText,
-    milestones,
-    turnScore,
-    /* v3 回放数据：本轮每个人的分数/状态变化（结局页动画用，不影响玩法） */
-    perPerson: (function(){
-      const m = {};
-      Object.keys(after.people).forEach(id=>{
-        if(id === 'pm') return;
-        const b = before.people[id], a = after.people[id];
-        if(!b || !a) return;
-        if(a.score !== b.score || a.status !== b.status){
-          m[id] = { d: a.score - b.score, from: b.status, to: a.status };
-        }
-      });
-      return m;
-    })()
-  });
-
-  state.trend.cred.push(after.cred);
-  state.trend.pressure.push(after.pressure);
-  state.trend.converted.push(Object.entries(after.people).filter(([id,x])=>id!=='pm' && x.status===4).length);
-
-  // v15：副作用显式化——将本轮的指标变化与可视化 flag 一并记录
-  const touched = (a.need===0) ? Object.keys(state.people).length : state.selectedTargets.length;
-  const sideEffects = [];
-  const dCred = after.cred - before.cred;
-  const dPress = after.pressure - before.pressure;
-  /* v75：成果和代价分家。
-     原来「可信度 +1」「新增完全配合 +2 人」也塞在「副作用与代价」里——学生第一眼看到的是
-     一条好消息挂在"代价"标题下面，语义就拧了。现在正向变化单独成一行，挂在结果反馈下面；
-     这个框只讲这一轮付出了什么。 */
-  const gains = [];
-  if(dCred > 0) gains.push(`可信度 +${dCred}`);
-  else if(dCred < 0) sideEffects.push({ kind:'neg', text:`可信度 ${dCred}（现 ${after.cred}）` });
-  if(dPress > 0) sideEffects.push({ kind:'neg', text:`压力 +${dPress}（现 ${after.pressure}）` });
-  else if(dPress < 0) gains.push(`压力 -${Math.abs(dPress)}`);
-  if(deltaConverted > 0) gains.push(`新增完全配合 +${deltaConverted} 人（累计 ${Object.entries(after.people).filter(([id,x])=>id!=='pm' && x.status===4).length}）`);
-  sideEffects.push({ kind:'neutral', text:`消耗 ${turnCost} 资源${(a.need && tMax(a)>tMin(a))?`（${touched} 人，起步价 ${actionCostMin(a)}）`:''}，剩余 ${state.resources} / ${TOTAL_RESOURCES} 资源` });
-  if(_postMul < 1) sideEffects.push({ kind:'neg', text:`过线疲劳：本回合每个动作效果 ${postPassMulText(_postMul)}（第 ${state.passFatigue} 个深推回合，最低 ${postPassMulText(SCORE_RULES.postFloor)}）` });
-  sideEffects.push({ kind:'neutral', text:`本动作覆盖 ${touched} 人，冷却 ${a.cooldown} 回合` });
-
-  // v26：把合作累积成信任，再结算本回合逐人影响
-  updateTrust();
-  /* v211：私交饱和要让学生「看见」——把本回合被减速的关系写进结果页，
-     否则后期信任只涨 +2 而不是 +18，玩家会以为是 Bug。 */
-  if(state.satSlowed && state.satSlowed.length){
-    const uniq=[...new Set(state.satSlowed)];
-    sideEffects.push({ kind:'neutral', text:`🧂 私交已饱和（3/3）：${uniq.slice(0,3).join('、')}${uniq.length>3?`等${uniq.length}对`:''}与新伙伴攒信任只剩三成速度——守住老搭档深耕更划算` });
-  }
-  const peopleImpact = buildPeopleImpact(before, after);
-  const newRelations = (state.newInformal||[]).slice();
-
-  state.lastImpact = { story: impact.story, details: [...impact.details, ...consequences], sideEffects, gains,
-    actionLabel: a.label, people: peopleImpact, relations: newRelations,
-    prediction: predictionText, // v29：把学生自己写的预判带进结果页，逼他对照
-    convertedBefore: Object.values(before.people).filter(x=>x.status===4).length,
-    convertedAfter: Object.values(state.people).filter(x=>x.status===4).length };
-
-  if(checkEnding()){ revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }, newlyConverted); return; }
-
-  // v17.7：记录本轮执行的动作 id，供下一轮「亲身示范连用」检测使用
-  state.lastActionId = a.id;
-
-  state.round++;
-  tickSoftening();
-  state.selectedAction = null;
-  state.selectedTargets = [];
+  const ended=executeTurnCore(a, state.selectedTargets);
   saveGame();
-  // v51：有人跨过转化线，先给他一束光，再落到复盘弹窗
-  revealAfter(()=>{ showModal(); render(); }, newlyConverted);
+  if(ended){ revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }); return; }
+  revealAfter(()=>{ showModal(); render(); });
 }
+
+/* =========================================================
+   v212 服务端权威模式（防抄袭架构）
+   生产构建注入 window.__API_BASE__ 后启用：机制在服务端结算，
+   前端只发指令、收状态。未注入（本地/测试）时走本地 executeTurnCore。
+   ========================================================= */
+function apiBase(){ try{ return (typeof window!=='undefined' && window.__API_BASE__) || ''; }catch(_){ return ''; } }
+function apiMode(){
+  try{
+    if(typeof window==='undefined') return false;
+    if(window.__FORCE_LOCAL__) return false;
+    return !!apiBase();
+  }catch(_){ return false; }
+}
+let _apiBusy=false;
+function apiFail(msg){
+  _apiBusy=false;
+  cheatToast(msg||'⚠️ 网络异常，刚才的操作没有生效，请重试。');
+}
+async function apiPost(path, body){
+  const r = await fetch(apiBase()+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body||{})});
+  let j=null; try{ j=await r.json(); }catch(_){}
+  if(!r.ok || !j || j.ok===false) throw new Error((j&&j.error)||('HTTP '+r.status));
+  return j;
+}
+/* 服务端返回的 state 里 Set 被 JSON 成数组（空集是 {}），这里统一还原 */
+function reviveState(s){
+  if(!s) return s;
+  ['usedActions','informal','touchedThisTurn','detailsOpen','descOpen','influencedSet'].forEach(k=>{
+    if(Array.isArray(s[k])) s[k]=new Set(s[k]);
+    else if(s[k] && typeof s[k]==='object' && !(s[k] instanceof Set)) s[k]=new Set();
+  });
+  return s;
+}
+let _sessionId=null;
+async function ensureSession(){
+  if(_sessionId) return _sessionId;
+  const j=await apiPost('/api/game/new',{courseId:(window.__LEADERBOARD_COURSE_ID__||'emba-strategy'), playerName:state.learnerName||''});
+  const fresh=reviveState(j.state);
+  fresh.learnerName = state.learnerName || fresh.learnerName || '';
+  fresh.sessionId = j.sessionId;
+  _sessionId = j.sessionId;
+  state=fresh;
+  try{ safeStorage.setItem('co-v17-session', j.sessionId); }catch(_){}
+  return j.sessionId;
+}
+function runTurnRemote(a){
+  if(_apiBusy) return;
+  _apiBusy=true;
+  const targets=state.selectedTargets.slice();
+  try{ state._lastCine={a:a.id,t:targets}; }catch(_){}
+  playActionCinematic(a, targets);
+  ensureSession()
+    .then(sid=>apiPost('/api/game/turn',{sessionId:sid, actionId:a.id, targets}))
+    .then(j=>{
+      state=reviveState(j.state); state.sessionId=_sessionId;
+      saveGame();
+      _apiBusy=false;
+      if(state.ended){ revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }); return; }
+      revealAfter(()=>{ showModal(); render(); });
+    })
+    .catch(()=>{ revealAfter(()=>{ apiFail(); }); });
+}
+function passChoiceRemote(choice){
+  if(_apiBusy) return;
+  _apiBusy=true;
+  ensureSession()
+    .then(sid=>apiPost('/api/game/choice',{sessionId:sid, choice}))
+    .then(j=>{
+      state=reviveState(j.state); state.sessionId=_sessionId; _apiBusy=false; saveGame();
+      closeModal(); updatePassBanner();
+      if(state.ended){ renderEndingScreen(); showScreen('ending'); }
+      render();
+    })
+    .catch(()=>apiFail());
+}
+
 
 /* =========================================================
    v22：导出 PDF
@@ -8295,6 +6837,12 @@ function unpackState(o){
   return o;
 }
 function saveGame(){
+  /* v212：服务端权威模式下本地只存会话句柄，权威状态在服务端 */
+  if(apiMode()){
+    try{ safeStorage.setItem(saveKeyFor(state.learnerName||''), JSON.stringify({api:1, sessionId:_sessionId||null})); }catch(_){}
+    return;
+  }
+
   try{
     if(!state.learnerName || !String(state.learnerName).trim()) return;
     if(state.ended) return;
@@ -8306,13 +6854,31 @@ function loadSaveFor(name){
     const raw=safeStorage.getItem(saveKeyFor(name));
     if(!raw) return null;
     const o=JSON.parse(raw);
-    if(!o || o.v!==2 || !o.state || !o.state.people || typeof o.state.round!=='number') return null;
+    if(!o) return null;
+    /* v212：服务端权威模式的本地句柄 */
+    if(o.api && o.sessionId) return o;
+    if(o.v!==2 || !o.state || !o.state.people || typeof o.state.round!=='number') return null;
     return o;
   }catch(_){ return null; }
 }
 function clearSaveFor(name){ try{ safeStorage.removeItem(saveKeyFor(name)); }catch(_){} }
 function restoreGame(name){
   const o=loadSaveFor(name); if(!o) return false;
+  /* v212：服务端权威模式——用本地存的 sessionId 从服务端拉回权威状态 */
+  if(apiMode() && o && o.api && o.sessionId){
+    _apiBusy=true;
+    _sessionId=o.sessionId;
+    apiPost('/api/game/state',{sessionId:o.sessionId})
+      .then(j=>{
+        _apiBusy=false;
+        state=reviveState(j.state); state.sessionId=o.sessionId;
+        state.learnerName=name;
+        try{ safeStorage.setItem('co-v17-learnerName', name); }catch(_){}
+        closeModal(); updateRoleUI(); revealSimulationChrome(); showScreen('task'); render();
+      })
+      .catch(()=>{ _apiBusy=false; apiFail('⚠️ 无法恢复上一局（会话可能已过期）。请直接开始新一局。'); });
+    return true;
+  }
   _cineBusy=false;
   ['cine','cele'].forEach(id=>{ const n=document.getElementById(id); if(n) n.remove(); });
   state=Object.assign(initState(), unpackState(o.state));
@@ -8476,7 +7042,11 @@ document.querySelectorAll('#netViewBar .nv-btn').forEach(btn=>{
     function refreshRestoreBtn(){
       if(!restoreBtn) return;
       const sv = loadSaveFor(currentName());
-      if(sv && sv.state && !sv.state.ended && sv.state.round>1){
+      if(sv && sv.api){
+        restoreBtn.style.display='';
+        restoreBtn.textContent='📂 继续上次进度（服务端存档）';
+      }
+      else if(sv && sv.state && !sv.state.ended && sv.state.round>1){
         restoreBtn.style.display='';
         restoreBtn.textContent='📂 继续上次进度 · 第 '+sv.state.round+' 回合 · 剩 '+sv.state.resources+' 资源';
       } else restoreBtn.style.display='none';
@@ -9867,6 +8437,8 @@ function gameSnapshot(){
 
 async function submitScore(){
   if(submitted) return;
+  /* v212：服务端权威模式下成绩由服务端在终局时代提交，客户端跳过，避免双重上榜 */
+  if(window.__API_BASE__) return;
   const snap = gameSnapshot();
   if(!snap) return;
   submitted = true;
@@ -11798,6 +10370,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 else boot();
 })();
 
+</script>
+<script>
+/* v212 服务端权威模式 */
+window.__API_BASE__ = "https://6xvtcs5llrd6k.kimi.site";
 </script>
 </body>
 </html>
