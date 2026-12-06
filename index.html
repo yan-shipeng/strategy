@@ -3448,6 +3448,11 @@ function showScreen(name){
   state.currentScreen=name;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   el('screen-'+name).classList.add('active');
+  /* v212：到任务简报/决策页就后台预建服务端会话（读简报期间并行完成随机生成），
+     第一拍只剩 turn 一个请求。失败静默——首拍时会重试。 */
+  if((name==='task'||name==='decision') && apiMode() && !_sessionId && state && !state.ended){
+    ensureSession().catch(()=>{});
+  }
   // v14：决策页激活浮动底部按钮
   document.body.classList.toggle('decision-active', name==='decision');
   // v25：手机端按当前屏切换底部 CTA
@@ -6258,16 +6263,22 @@ function reviveState(s){
   return s;
 }
 let _sessionId=null;
+let _sessionPromise=null;
 async function ensureSession(){
   if(_sessionId) return _sessionId;
-  const j=await apiPost('/api/game/new',{courseId:(window.__LEADERBOARD_COURSE_ID__||'emba-strategy'), playerName:state.learnerName||''});
-  const fresh=reviveState(j.state);
-  fresh.learnerName = state.learnerName || fresh.learnerName || '';
-  fresh.sessionId = j.sessionId;
-  _sessionId = j.sessionId;
-  state=fresh;
-  try{ safeStorage.setItem('co-v17-session', j.sessionId); }catch(_){}
-  return j.sessionId;
+  if(_sessionPromise) return _sessionPromise;
+  _sessionPromise=(async()=>{
+    const j=await apiPost('/api/game/new',{courseId:(window.__LEADERBOARD_COURSE_ID__||'emba-strategy'), playerName:state.learnerName||''});
+    const fresh=reviveState(j.state);
+    fresh.learnerName = state.learnerName || fresh.learnerName || '';
+    fresh.sessionId = j.sessionId;
+    _sessionId = j.sessionId;
+    state=fresh;
+    try{ safeStorage.setItem('co-v17-session', j.sessionId); }catch(_){}
+    return j.sessionId;
+  })();
+  try{ return await _sessionPromise; }
+  catch(e){ _sessionPromise=null; throw e; }   // 预热/首拍失败后可重试
 }
 function runTurnRemote(a){
   if(_apiBusy) return;
@@ -6900,6 +6911,8 @@ function reset(){
   if(keepName) clearSaveFor(keepName);   // v101：新的一局开始后，旧存档作废
   state = initState();
   state.learnerName = keepName;
+  /* v212：重开一局必须换新的服务端会话，否则首拍会打到已终局的旧会话上被 400 拒掉 */
+  _sessionId=null; _sessionPromise=null;
   updateRoleUI();
   // v17：重玩时保持在模拟内（task 页），顶栏/HUD 已显示无需再次显示
   revealSimulationChrome();
