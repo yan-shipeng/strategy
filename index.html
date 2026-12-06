@@ -3058,6 +3058,10 @@ function initState(){
     people:clonePeople(),
     selectedAction:null,
     selectedTargets:[],
+    /* v212.4：groupOpen 必须在出生时就有——它以前是 renderActions 里的惰性兜底，
+       但服务端权威模式下 state 来自服务端序列化（从未经过浏览器渲染），
+       chooseAction 的 state.groupOpen[x.key] 写操作会在 undefined 上崩溃 */
+    groupOpen:Object.fromEntries(ACTION_GROUPS.map(g=>[g.key,false])),
     profileOpen:false,   // v143：决策页右栏人物介绍默认收起（一行标题条，点击展开），把空间让给网络图
     detailsOpen:new Set(),   // v45：记住哪几张卡片的"详细参数"是展开的，重渲染后不丢
     descOpen:new Set(),      // v70：「ⓘ 说明」摊开过的卡片，重渲染后也别合回去
