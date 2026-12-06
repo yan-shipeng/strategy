@@ -6271,9 +6271,17 @@ async function ensureSession(){
     const j=await apiPost('/api/game/new',{courseId:(window.__LEADERBOARD_COURSE_ID__||'emba-strategy'), playerName:state.learnerName||''});
     const fresh=reviveState(j.state);
     fresh.learnerName = state.learnerName || fresh.learnerName || '';
+    /* v212.3：预热响应可能晚于玩家的第一步操作——整体换 state 前先把选择与屏幕拿走，
+       否则换回来的全新会话会把已选动作/已选目标/当前屏全部清零（决策页假死） */
+    const sel=state.selectedAction;
+    const tgt=Array.isArray(state.selectedTargets)?state.selectedTargets.slice():null;
+    const scr=state.currentScreen;
     fresh.sessionId = j.sessionId;
     _sessionId = j.sessionId;
     state=fresh;
+    if(typeof sel==='number') state.selectedAction=sel;
+    if(tgt) state.selectedTargets=tgt;
+    if(scr) state.currentScreen=scr;
     try{ safeStorage.setItem('co-v17-session', j.sessionId); }catch(_){}
     return j.sessionId;
   })();
