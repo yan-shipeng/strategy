@@ -8996,7 +8996,7 @@ function netWave(entry, id, color, power){
 /* 网络推进过场：全屏播放本回合动作如何沿网络扩散（替代原全屏过场）。
    点击「执行决策」后铺满屏幕的大网络图上：能量从「你」错峰流向每个被触及的人，
    到达时冲击波 + 头顶浮出 ±N。v59：绿＝加分、红＝减分；线越粗＝跨了档。 */
-const NETCINE_MS = 3000;
+const NETCINE_MS = 6400;
 function playNetCinematic(a){
   if(REDUCE || typeof state === 'undefined' || !state) return null;
   const P = state.people;
@@ -9274,7 +9274,7 @@ function playNetCinematic(a){
     for(let i = floats.length - 1; i >= 0; i--){
       const f = floats[i];
       f.t += dt;
-      const life = 0.9;
+      const life = 1.5;
       if(f.t > life){ floats.splice(i, 1); continue; }
       const a = f.t < .12 ? f.t / .12 : 1 - (f.t - .12) / (life - .12);
       const fy = f.y - 16 - f.t * 30;
@@ -9335,16 +9335,16 @@ function playNetCinematic(a){
     return best || 'pm';
   };
   /* 三个明确错开的相位：直接 → 间接 → 冷却，各配旁白（v124：相位间隙拉长，节奏更从容） */
-  const D0 = 350, D_STEP = 90;
-  const iBase = D0 + direct.length * D_STEP + 450;
-  const dBase = iBase + spread.length * 110 + 400;
+  const D0 = 550, D_STEP = 175;
+  const iBase = D0 + direct.length * D_STEP + 1350;
+  const dBase = iBase + spread.length * 200 + 1250;
   /* v127：片长按「最后一个视觉元素自然消散」来定——直接/间接的浮字有 1.5s 生命周期，
      冷却环约 1s。短回合不必等满 NETCINE_MS，长回合自动延长，把 _cineStart 同步拨准，
      揭结果永远跟在动画真正结束之后 ~330ms（淡出 320ms + 80ms 节拍）。 */
-  const directLast = direct.length ? D0 + (direct.length - 1) * D_STEP + 650 + 900 : 0;
-  const spreadLast = spread.length ? iBase + (spread.length - 1) * 110 + 600 + 900 : 0;
-  const decayLast  = decay.length  ? dBase + (decay.length - 1) * 100 + 200 + 650 : 0;
-  const life = Math.min(Math.max(directLast, spreadLast, decayLast, 1800) + 250, 3200);
+  const directLast = direct.length ? D0 + (direct.length - 1) * D_STEP + 1050 + 1500 : 0;
+  const spreadLast = spread.length ? iBase + (spread.length - 1) * 200 + 1000 + 1500 : 0;
+  const decayLast  = decay.length  ? dBase + (decay.length - 1) * 170 + 200 + 950 : 0;
+  const life = Math.max(directLast, spreadLast, decayLast, 2200) + 250;
   try{ _cineStart += (life - NETCINE_MS); }catch(_){ }
   /* 淡出收尾对齐结算弹窗：揭结果发生在 _cineStart+CINE_MS+80，
      遮罩必须在那之前完成淡出，别把弹窗压在底下 */
@@ -9366,7 +9366,7 @@ function playNetCinematic(a){
   /* 第二波：间接推动——沿网络边从邻居流过来 */
   if(spread.length) setTimeout(() => { if(d.parentNode) note('spread'); }, iBase);
   spread.forEach((row, i) => {
-    const delay = iBase + i * 110;
+    const delay = iBase + i * 200;
     const src = srcOf(row);
     /* v59：间接推动统一降一档粗细——能量是"借来的"，比亲自出手轻 */
     const col = rowCol(row);
@@ -9377,12 +9377,12 @@ function playNetCinematic(a){
       const s2 = pos(row.id);
       if(row.revealed !== false) floats.push({ x:s2[0], y:s2[1], t:0, txt:(row.delta > 0 ? '+' : '') + row.delta, col:col, w:w, ring:Math.max(1.2, rowRing(row)*.75), tier:tierMoved(row) ? (row.to > row.from ? 'up' : 'down') : '', kind:'spread' });
       waves.push({ x:s2[0], y:s2[1], r:5, alpha:.75, col:col, lw:Math.max(1.2, rowRing(row)*.75), kind:'spread' });
-    }, delay + 600);
+    }, delay + 1000);
   });
   /* 第三波：自然冷却——不发射脉冲、不点亮连线，只在节点上做向内收缩的降温环 */
   if(decay.length) setTimeout(() => { if(d.parentNode) note('decay'); }, dBase);
   decay.forEach((row, i) => {
-    const delay = dBase + i * 100;
+    const delay = dBase + i * 170;
     setTimeout(() => {
       if(!d.parentNode) return;
       const s2 = pos(row.id);
