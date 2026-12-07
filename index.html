@@ -9314,6 +9314,7 @@ function playNetCinematic(a){
       if(lb) setTimeout(() => { lb.classList.add('off'); setTimeout(() => { if(lb.parentNode) lb.remove(); }, 420); }, 500);
       const cap = d.querySelector('.fx-netcine-action');
       if(cap && li && li.actionLabel) cap.textContent = li.actionLabel;
+      const rows = ((li && li.people) || []).filter(r => P[r.id] && !P[r.id].removed);
   /* 三分类：直接命中 / 网络带动 / 自然冷却（无能量流动） */
   const isDirect = row => (row.reasons || []).some(t => t === '直接推动' || t === '动作直接作用' || t === '广覆盖');
   const isDecay = row => !isDirect(row) && (row.reasons || []).indexOf('自然衰减') >= 0 && (row.reasons || []).indexOf('网络扩散') < 0;
@@ -9345,7 +9346,11 @@ function playNetCinematic(a){
   const decayLast  = decay.length  ? dBase + (decay.length - 1) * 100 + 200 + 650 : 0;
   const life = Math.min(Math.max(directLast, spreadLast, decayLast, 1800) + 250, 3200);
   try{ _cineStart += (life - NETCINE_MS); }catch(_){ }
-  setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 240); }, life - 320);
+  /* 淡出收尾对齐结算弹窗：揭结果发生在 _cineStart+CINE_MS+80，
+     遮罩必须在那之前完成淡出，别把弹窗压在底下 */
+  let fadeDelay = life - 320;
+  try{ const revealIn = (_cineStart + CINE_MS + 80) - Date.now() - 240; if(revealIn < fadeDelay) fadeDelay = Math.max(0, revealIn); }catch(_){ }
+  setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 240); }, fadeDelay);
   /* 第一波：直接推动——从「你」直线出击 */
   setTimeout(() => { if(d.parentNode) note('direct'); }, D0);
   direct.forEach((row, i) => {
@@ -9397,6 +9402,42 @@ function playNetCinematic(a){
 /* 用网络推进过场替换全屏过场：不再创建 #cine overlay。
    节奏：把 _cineStart 写到未来（NETCINE_MS - CINE_MS），revealAfter 的等待就被拉长到
    整场播完（~2.7s），结算弹窗/祝贺动画随后照常。 */
+/* 服务端权威模式的兜底：后端不下发 lastImpact（那是前端展示层对象），
+   动画数据由前端用点击时快照与新状态做差合成——行结构与 buildPeopleImpact 对齐。 */
+function synthImpactRows(a, targetIds, snap){
+  const rows = [];
+  try{
+    const tg = targetIds || [];
+    Object.keys(state.people).forEach(id => {
+      if(id === 'pm') return;
+      const p = state.people[id];
+      if(!p || p.removed) return;
+      const b = snap[id];
+      if(!b) return;
+      const delta = Math.round((p.score || 0) - b.score);
+      if(!delta && p.status === b.status) return;
+      let reasons;
+      if(a && a.need === 0) reasons = ['广覆盖'];
+      else if(tg.indexOf(id) >= 0) reasons = ['直接推动'];
+      else reasons = [delta < 0 ? '自然衰减' : '网络扩散'];
+      rows.push({ id, name: p.name, from: b.status, to: p.status,
+        scoreFrom: Math.round(b.score), scoreTo: Math.round(p.score || 0),
+        delta, reasons, onlyDecay: reasons.length === 1 && reasons[0] === '自然衰减', revealed: true });
+    });
+  }catch(_){ }
+  return rows;
+}
+function snapshotPeopleScores(){
+  const snap = {};
+  try{
+    Object.keys(state.people).forEach(id => {
+      const p = state.people[id];
+      if(p) snap[id] = { score: p.score || 0, status: p.status || 0 };
+    });
+  }catch(_){ }
+  return snap;
+}
+
 function setupNetCinematic(){
   if(typeof playActionCinematic !== 'function' || playActionCinematic.__fxNetCine) return;
   const _pac = playActionCinematic;
@@ -9412,17 +9453,28 @@ function setupNetCinematic(){
     let handle = null;
     try{ handle = playNetCinematic(a); }catch(_){ }
     if(!handle) return;
+    const snap = snapshotPeopleScores();   // 回合前快照，供服务端模式合成动画数据
     const pending = !!(typeof window !== 'undefined' && window.__turnPendingAt && (Date.now() - window.__turnPendingAt < 15000));
     if(!pending){ try{ handle.run(typeof state !== 'undefined' ? state.lastImpact : null); }catch(_){ } return; }
-    /* 落地信号：lastImpact 对象身份变化（本地模式 executeTurnCore 会新赋值；
-       远端模式 reviveState 整体换新）。不能用 state.round——它在点「下一轮」时才 +1。 */
-    let liRef = null, endedRef = false;
-    try{ liRef = state.lastImpact; endedRef = !!state.ended; }catch(_){ }
+    /* 落地信号：lastImpact 对象身份变化（本地模式 executeTurnCore 会新赋值）。
+       注意远端模式服务端不下发 lastImpact——身份永远不变，所以还要容忍
+       「身份没变但 state 已被 reviveState 整体替换」：额外盯 state 本身。 */
+    let liRef = null, stateRef = null, endedRef = false;
+    try{ liRef = state.lastImpact; stateRef = state; endedRef = !!state.ended; }catch(_){ }
     let tries = 0;
     (function waitData(){
-      let li = null, ed = false;
-      try{ li = state.lastImpact; ed = !!state.ended; }catch(_){ }
-      if(li !== liRef || ed !== endedRef){ try{ handle.run(li); }catch(_){ } return; }
+      let li = null, st = null, ed = false;
+      try{ li = state.lastImpact; st = state; ed = !!state.ended; }catch(_){ }
+      if(li !== liRef || st !== stateRef || ed !== endedRef){
+        /* 远端模式没有真 lastImpact → 用快照差分合成；本地模式用真数据 */
+        let useLi = li;
+        try{
+          if(!(useLi && useLi.people && useLi.people.length))
+            useLi = { actionLabel: a && a.label, people: synthImpactRows(a, targetIds, snap) };
+        }catch(_){ }
+        try{ handle.run(useLi); }catch(e){ try{ console.error('RUNERR', e && e.message, e && e.stack); }catch(_){ } }
+        return;
+      }
       if(++tries > 40){ try{ handle.abort(); }catch(_){ } return; }
       setTimeout(waitData, 100);
     })();
