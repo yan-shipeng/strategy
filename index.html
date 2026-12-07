@@ -4476,7 +4476,8 @@ function updateFlowBar(){
   }); };
   const say=(txt,cls)=>{ if(!hint) return; hint.textContent=txt; hint.className='hint-strip '+(cls||'show'); };
 
-  /* ① 结算卡片开着：按钮变成"进入下一回合"（卡片里不再放按钮） */
+  /* ① 结算卡片开着：按钮变成"进入下一回合"（卡片里不再放按钮）
+     v213.7：左下角「选动作」按钮同步置灰——结果页开着时它看着还能选，其实不该能选 */
   if(modalOpen && !state.ended){
     if(state.passReached && !state.passChoice){
       btn.disabled=true; btn.textContent='先在上面做选择';
@@ -4485,6 +4486,8 @@ function updateFlowBar(){
       btn.disabled=false; btn.textContent=`进入第 ${state.round} 回合 →`;
       say('结果看完了就继续');
     }
+    const asb=el('actionSheetBtn');
+    if(asb){ asb.disabled=true; asb.classList.add('locked'); }
     setStep(4);
     return;
   }
