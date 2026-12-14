@@ -241,10 +241,12 @@
     .act-info .ai-btns{display:flex;gap:8px;margin-top:14px}
     .act-info .ai-btns .btn{flex:1 1 0;height:44px;font-size:15.5px}
     /* v214：单焦点向导流（步骤横幅 + 全体确认框 + 背景降噪 + 单按钮聚焦） */
-    .wiz-banner{display:flex;flex-direction:column;gap:8px;padding:10px 14px;margin:0 0 8px;border-radius:14px;background:rgba(13,139,150,.14);border:1.5px solid rgba(62,207,154,.42);box-shadow:0 6px 18px rgba(0,0,0,.24)}
-    .wb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}
-    .wb-main{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 260px;flex-wrap:wrap}
-    .wb-btns{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:wrap}
+    .wiz-banner{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 14px;margin:0 0 8px;border-radius:14px;background:rgba(13,139,150,.14);border:1.5px solid rgba(62,207,154,.42);box-shadow:0 6px 18px rgba(0,0,0,.24)}
+    .wb-row{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+    .wb-main{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:0;width:100%;flex-wrap:wrap}
+    .wb-btns{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:100%}
+    .wb-act:not(.wb-act-primary){grid-column:1;justify-self:end}
+    .wb-act.wb-act-primary,.wb-run{grid-column:2;justify-self:center;min-width:min(340px,82vw);justify-content:center;text-align:center}
     .wb-badge{flex:0 0 auto;padding:4px 11px;border-radius:999px;background:rgba(47,158,95,.24);border:1px solid rgba(62,207,154,.55);color:#8ef0a8;font-size:13.5px;font-weight:800;white-space:nowrap}
     .wb-text{font-size:17.5px;font-weight:800;color:#eaf6ef;line-height:1.4}
     .wb-act{flex:0 0 auto;min-height:42px;padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#d8eef4;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -273,8 +275,8 @@
       #decisionStage .stage-map .svg-wrapper{height:clamp(380px, calc(100dvh - 185px), 740px)}
     }
     @media (max-width:719px){
-      .wb-btns{width:100%;justify-content:stretch}
-      .wb-act.wb-act-primary,.wb-run{flex:1 1 auto;justify-content:center;text-align:center;font-size:17px;min-height:46px;padding:8px 14px;white-space:normal}
+      .wb-btns{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+      .wb-act.wb-act-primary,.wb-run{min-width:0;flex:0 1 320px;justify-content:center;text-align:center;font-size:17px;min-height:46px;padding:8px 16px;white-space:normal}
       .coach-float{font-size:14.5px;padding:6px 10px}
       body.decision-active #screen-decision{padding-bottom:10px!important}
       body.sim-active.decision-active .app{padding-bottom:calc(var(--tabbar-h,56px) + 12px + env(safe-area-inset-bottom,0px))!important}
@@ -2825,15 +2827,15 @@ const PEOPLE={
     hidden_goal:'维持客户关系，保护销售团队独立性',
     goals:[{t:'维持客户关系，保护销售团队独立性',cat:'沟通'},{t:'最好有新的成功案例帮他稳住大客户',cat:'验证'},{t:'别让培训占用拜访客户的时间',cat:'赋能'}],
     prefs:{'沟通':0.20,'对话':0.15,'规则':-0.20}},
-  ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',ladder:2,score:8,status:0,x:206,y:120,ties:['region','hr','sales'],hidden_ties:[],
+  ops:{name:'当地运营主管',role:'运营管理部主管',desc:'运营管理部主管，直接向区域总经理汇报，统筹销售与HR。',faction:'当地',ladder:2,score:8,status:0,x:206,y:108,ties:['region','hr','sales'],hidden_ties:[],
     hidden_goal:'保护现有流程权力，维持运营自主权',
     goals:[{t:'保护现有流程权力，维持运营自主权',cat:'制度'},{t:'先跑通一个小流程验证，再谈全面推广',cat:'验证'},{t:'希望跨部门的事有人坐下来跟他把话说透',cat:'沟通'}],
     prefs:{'试点':0.25,'培训':0.15,'规则':-0.15,'沟通':-0.10}},
-  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:150,y:232,ladder:3,ties:['plant'],hidden_ties:[],
+  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:196,y:214,ladder:3,ties:['plant'],hidden_ties:[],
     hidden_goal:'保护自己的权力和职位，维持老团队利益',
     goals:[{t:'保护自己的权力和职位，维持老团队利益',cat:'制度'},{t:'只信自己亲手试出来的数据',cat:'验证'},{t:'想先学会新工具新流程，别让他蒙头干',cat:'赋能'}],
     prefs:{'规则':-0.25,'对话':0.20,'培训':0.20}},
-  union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:206,y:300,ladder:3,ties:['plant'],hidden_ties:['gov','hr'],
+  union:{name:'当地工会主席',role:'生产运营部下属',desc:'生产运营部下属，代表基层工人，直接向厂长汇报。',faction:'当地',score:7,status:0,x:216,y:304,ladder:3,ties:['plant'],hidden_ties:['gov','hr'],
     hidden_goal:'防止裁员，保护薪酬和工作条件',
     goals:[{t:'防止裁员，保护薪酬和工作条件',cat:'制度'},{t:'工人的诉求必须有人认真听、公开回应',cat:'沟通'},{t:'希望工人先得到实实在在的培训，再谈改流程',cat:'赋能'}],
     prefs:{'规则':-0.25,'培训':0.25,'沟通':0.15}},
@@ -4077,7 +4079,7 @@ function drawNetworkImpl(svgId, forceView){
        逐个检查第三方节点，取「离线段最近、挡得最实」的那个，曲线朝另一侧弯。 */
     let elLine, dAttr=null;
     if(kind!=='formal'){
-      const R=28*NSCALE, SAFE=R+10;
+      const R=28*NSCALE, SAFE=R+18;
       const abx=bx-ax, aby=by-ay, len=Math.hypot(abx,aby)||1;
       let best=null;
       Object.entries(state.people).forEach(([nid,np])=>{
@@ -4093,7 +4095,7 @@ function drawNetworkImpl(svgId, forceView){
         }
       });
       if(best){
-        const h=(SAFE-best.d)+14;                 // 弓高：必需净空 + 一点余量
+        const h=(SAFE-best.d)+18;                 // 弓高：必需净空 + 一点余量
         const nx=-aby/len*best.side, ny=abx/len*best.side;  // 指向远离头像一侧的法向
         const mx=(ax+bx)/2, my=(ay+by)/2;
         const cx=mx+nx*2*h, cy=my+ny*2*h;         // 二次贝塞尔控制点，使顶点≈中点+法向*h
@@ -4389,7 +4391,7 @@ function drawNetworkImpl(svgId, forceView){
    十几个不同 x 坐标在 390px 宽度里反而互相压头像、盖名字（CFO↔厂长、
    工程师↔工会主席实测重叠）；窄屏绘制时临时回退到四列基线坐标，画完即还原。 */
 const _COL_BASE_X = {ceo:40,cfo:40,gov:40,pm:140,plant:140,engineer:140,region:240,ops:240,sales:240,union:240,hr:340,customer:340,finance:340};
-const _NARROW_BASE_Y = {engineer:255};
+const _NARROW_BASE_Y = {ops:120, engineer:255, union:300};
 function drawNetwork(svgId, forceView){
   const narrow = window.innerWidth < 821;
   const saved = {}, savedY = {};
@@ -4983,7 +4985,7 @@ function updateFlowBar(){
   const setCoach=(msg, forceShow)=>{
     const cf=el('coachFloat');
     if(!cf) return;
-    const show = !!(msg && scr==='decision' && !state.ended && (forceShow || state.round===1 || (state.history && state.history.length===1 && (modalOpen || state.actionTaken))));
+    const show = !!(msg && scr==='decision' && !state.ended && forceShow);
     if(show){ cf.textContent=msg; cf.hidden=false; }
     else { cf.hidden=true; }
     try{ syncFooterMetrics(); }catch(_){}
