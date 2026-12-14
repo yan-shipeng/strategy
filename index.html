@@ -1810,7 +1810,7 @@
          v51 转化祝贺：有人真的跨过那条线时，单独给他一束光
          ========================================================= */
       #cele{
-        position:fixed;inset:0;z-index:3100;display:none;align-items:center;justify-content:center;overflow:hidden;
+        position:fixed;inset:0;z-index:12800;display:none;align-items:center;justify-content:center;overflow:hidden;
         background:#04100a;
         opacity:0;transition:opacity .22s ease;cursor:pointer;
       }
@@ -7249,6 +7249,23 @@ function validateTurn(a, targets){
   return null;
 }
 
+function snapshotConvertedSet(){
+  const s = new Set();
+  if(state && state.people){
+    Object.keys(state.people).forEach(id=>{
+      if(id !== 'pm' && state.people[id] && state.people[id].status >= 4) s.add(id);
+    });
+  }
+  return s;
+}
+function diffNewlyConverted(prevSet){
+  if(!state || !state.people) return [];
+  return Object.keys(state.people).filter(id=>{
+    const p = state.people[id];
+    return id !== 'pm' && p && !p.removed && p.status >= 4 && !(prevSet && prevSet.has(id));
+  });
+}
+
 function runTurn(){
   if(state.ended) return;
   /* v213.6：本回合已经执行过——任何「执行」入口（底栏/Enter）都改为进入下一回合 */
@@ -7270,13 +7287,15 @@ function runTurn(){
   try{ state._lastCine={a:a.id,t:state.selectedTargets.slice()}; }catch(_){}   // v163：供「↻ 重播」
   try{ window.__turnPendingAt = Date.now(); }catch(_){}   // 过场动画等本回合数据落地再调度
   try{ const rb=el('runBtn'), wb=el('wbRunBtn'); if(rb){ rb.disabled=true; rb.textContent='⏳ 执行中…'; } if(wb){ wb.disabled=true; wb.textContent='⏳ 执行中…'; } }catch(_){}   // 立刻给点击反馈
-    playActionCinematic(a, state.selectedTargets);
+  const _prevConv = snapshotConvertedSet();
+  playActionCinematic(a, state.selectedTargets);
   const ended=executeTurnCore(a, state.selectedTargets);
+  const _newConv = diffNewlyConverted(_prevConv);
   try{ window.__turnPendingAt = 0; }catch(_){}
   state.actionTaken=true;   // v213.6
   saveGame();
-  if(ended){ if(state.learnerName) clearSaveFor(state.learnerName); revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }); return; }
-  revealAfter(()=>{ showModal(); render(); });
+  if(ended){ if(state.learnerName) clearSaveFor(state.learnerName); revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }, _newConv); return; }
+  revealAfter(()=>{ showModal(); render(); }, _newConv);
 }
 
 /* =========================================================
@@ -7348,6 +7367,7 @@ function runTurnRemote(a){
   if(_apiBusy) return;
   _apiBusy=true;
   const targets=state.selectedTargets.slice();
+  const _prevConv = snapshotConvertedSet();
   try{ state._lastCine={a:a.id,t:targets}; }catch(_){}
   try{ window.__turnPendingAt = Date.now(); window.__turnFailedAt = 0; }catch(_){}   // 过场动画等本回合数据落地再调度
   try{ const rb=el('runBtn'), wb=el('wbRunBtn'); if(rb){ rb.disabled=true; rb.textContent='⏳ 执行中…'; } if(wb){ wb.disabled=true; wb.textContent='⏳ 执行中…'; } }catch(_){}   // 立刻给点击反馈
@@ -7357,12 +7377,13 @@ function runTurnRemote(a){
     .then(j=>{
       state=reviveState(j.state); state.sessionId=_sessionId;
       state._lastCine={a:a.id,t:targets};
+      const _newConv = diffNewlyConverted(_prevConv);
       try{ window.__turnPendingAt = 0; }catch(_){}
       state.actionTaken=true;   // v213.6
       saveGame();
       _apiBusy=false;
-      if(state.ended){ if(state.learnerName) clearSaveFor(state.learnerName); revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }); return; }
-      revealAfter(()=>{ showModal(); render(); });
+      if(state.ended){ if(state.learnerName) clearSaveFor(state.learnerName); revealAfter(()=>{ renderEndingScreen(); showScreen('ending'); render(); }, _newConv); return; }
+      revealAfter(()=>{ showModal(); render(); }, _newConv);
     })
     .catch(()=>{
       try{ window.__turnPendingAt = 0; window.__turnFailedAt = Date.now(); }catch(_){}
