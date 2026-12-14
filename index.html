@@ -172,10 +172,10 @@
       .ag-tab-sub{display:none}
       .ag-stage-hint{font-size:13px;line-height:1.45;padding:6px 9px;margin-bottom:8px}
     }
-    .ag-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 4px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#b9d5e0;transition:all .16s ease;text-align:center}
+    .ag-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 4px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#b9d5e0;transition:all .16s ease;text-align:center;min-width:0;box-sizing:border-box;overflow:hidden}
     .ag-tab:hover{border-color:rgba(62,207,154,.5);background:rgba(47,158,95,.1)}
     .ag-tab.on{border:1.5px solid #3ecf9a;background:rgba(47,158,95,.22);color:#fff;box-shadow:0 4px 16px rgba(47,158,95,.22)}
-    .ag-tab-name{font-size:17px;font-weight:800;line-height:1.2;white-space:nowrap}
+    .ag-tab-name{font-size:17px;font-weight:800;line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
     .ag-tab-sub{font-size:13px;color:#8fb2c2;line-height:1.2}
     .ag-tab.on .ag-tab-sub{color:#bfe8d2}
     .ag-unseen{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#f0b95a;box-shadow:0 0 8px rgba(240,185,90,.85)}
@@ -186,7 +186,7 @@
     @media (hover:none){
       .action:hover,.action.cred-override:hover,.action.costly:hover{transform:none!important}
     }
-    .mob-act-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .mob-act-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
     .mob-pick-pill{flex:0 0 auto;display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#2f9e5f,#1b7a46);border:1.5px solid #7bf5be;color:#fff;font-size:13.5px;font-weight:900;white-space:nowrap}
     .action.locked .mob-pick-pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#9fb3bd}
     .mob-desc-preview{margin-top:7px;font-size:13.5px;line-height:1.5;color:#c7dde8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -227,8 +227,31 @@
       .ag-detail-cta{display:flex;gap:10px;margin-top:auto;padding-top:4px}
       .ag-detail-cta .btn{height:46px;font-size:16px;font-weight:800;border-radius:12px}
       .ag-detail-cta .btn-primary{flex:1}
+      html[lang="en"] .ag-split{grid-template-columns:305px minmax(0,1fr)}
+      html[lang="en"] .ag-item{padding:11px 13px;gap:8px}
+      html[lang="en"] .ag-item-name{font-size:15.5px;line-height:1.28}
+      html[lang="en"] .ag-item-tag{white-space:normal;line-height:1.25}
+      html[lang="en"] .ag-item-cost{font-size:12.5px;padding:3px 9px}
+    }
+    @media (min-width:960px){
+      html[lang="en"] .ag-split{grid-template-columns:340px minmax(0,1fr)}
     }
     @media(max-width:520px){.ag-tab-name{font-size:14.5px}.ag-tab{padding:8px 2px}}
+    html[lang="en"] .ag-tab-name{font-size:15.5px}
+    @media (min-width:641px) and (max-width:959px){
+      html[lang="en"] .ag-tab{padding:7px 4px}
+      html[lang="en"] .ag-tab-name{font-size:clamp(13px,1.75vw,15.5px)}
+    }
+    @media (max-width:640px){
+      html[lang="en"] .ag-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:2px 0 7px}
+      html[lang="en"] .ag-tab{flex-direction:row;padding:7px 8px;gap:6px}
+      html[lang="en"] .ag-tab-name{font-size:14.5px}
+    }
+    @media (max-width:819px){
+      .action-rail .action-group-body{padding:6px 2px}
+      .action-rail .action{padding:13px 12px}
+      .mob-act-top .chip,.mob-act-top .disabled-badge{white-space:normal;line-height:1.35;max-width:100%;box-sizing:border-box}
+    }
     /* 抽屉顶部「怎么选人」提示 */
     .rail-guide{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(13,139,150,.10);border:1px solid rgba(13,139,150,.32)}
     .rail-guide[hidden]{display:none}
@@ -245,7 +268,8 @@
     .act-info .ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
     .act-info .ai-desc{font-size:16px;line-height:1.75;color:#cfe3ec;white-space:pre-wrap}
     .act-info .ai-btns{display:flex;gap:8px;margin-top:14px}
-    .act-info .ai-btns .btn{flex:1 1 0;height:44px;font-size:15.5px}
+    .act-info .ai-btns .btn{flex:1 1 0;min-height:44px;height:auto;padding:8px 10px;font-size:15px;line-height:1.25}
+    .act-info .ai-btns #actInfoPick{flex:1.4 1 0}
     /* v214：单焦点向导流（步骤横幅 + 全体确认框 + 背景降噪 + 单按钮聚焦） */
     .wiz-banner{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 14px;margin:0 0 8px;border-radius:14px;background:rgba(13,139,150,.14);border:1.5px solid rgba(62,207,154,.42);box-shadow:0 6px 18px rgba(0,0,0,.24)}
     .wb-row{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
@@ -498,7 +522,7 @@
     .status.s4{background:var(--s4);color:#fff}
     .status .glyph{font-size:18px;font-weight:800}
 
-    .action{padding:16px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:grid;gap:10px;transition:border-color .18s ease,background-color .18s ease;cursor:pointer}
+    .action{padding:16px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:grid;grid-template-columns:minmax(0,1fr);min-width:0;box-sizing:border-box;gap:10px;transition:border-color .18s ease,background-color .18s ease;cursor:pointer}
     /* v213.6：本回合已执行——整张卡灰掉不可选 */
     .action.locked{opacity:.42;filter:grayscale(.7);cursor:not-allowed}
     #actionSheetBtn.locked,#actionSheetBtn:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
@@ -509,7 +533,7 @@
     .action-group-header .group-toggle{font-size:12px;color:var(--muted);width:12px}
     .action-group-header .group-label{font-weight:700;font-size:14px;flex:1;letter-spacing:.3px}
     .action-group-header .group-meta{font-size:12px;color:var(--muted);background:rgba(13,139,150,.08);padding:2px 8px;border-radius:8px}
-    .action-group-body{padding:10px;display:grid;gap:10px;background:rgba(0,0,0,.15)}
+    .action-group-body{padding:10px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:10px;background:rgba(0,0,0,.15)}
     .action-group-body .action{background:rgba(255,255,255,.02)}
     /* v15：HUD 资源数进度条 */
     .resources-bar-wrap{display:none!important}
@@ -589,9 +613,10 @@
     .action.costly:hover{border-color:#c06000;background:rgba(224,138,58,.10)}
     .action.costly .disabled-badge{background:rgba(224,138,58,.15);color:#e08a3a;border-color:rgba(224,138,58,.4)}
     .disabled-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(224,80,104,.12);color:#e87a8a;border:1px solid rgba(224,80,104,.3);font-size:13px;font-weight:600;vertical-align:middle;white-space:nowrap;cursor:help}
+    .mob-act-top .disabled-badge{margin-left:0}
     .action-header strong{font-size:18px;line-height:1.3}
     .desc-toggle{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(159,194,210,.3);font-size:14px;color:#cfe3ec;cursor:pointer}
-    .action-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;cursor:pointer}
+    .action-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;cursor:pointer;min-width:0}
     /* v66：ADKAR 角标已下线，样式随之删除（保留 .adkar-tag 会让旧截图和旧测试误以为还在） */
     .action-toggle{font-size:18px;transition:transform var(--transition);flex-shrink:0}
     .action.collapsed .action-toggle{transform:rotate(-90deg)}
