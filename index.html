@@ -2817,7 +2817,7 @@ const PEOPLE={
     hidden_goal:'保护现有流程权力，维持运营自主权',
     goals:[{t:'保护现有流程权力，维持运营自主权',cat:'制度'},{t:'先跑通一个小流程验证，再谈全面推广',cat:'验证'},{t:'希望跨部门的事有人坐下来跟他把话说透',cat:'沟通'}],
     prefs:{'试点':0.25,'培训':0.15,'规则':-0.15,'沟通':-0.10}},
-  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:166,y:255,ladder:3,ties:['plant'],hidden_ties:[],
+  engineer:{name:'当地生产工程师',role:'生产运营部下属',desc:'生产运营部下属，负责生产工艺与现场技术。',faction:'当地',score:6,status:0,x:150,y:232,ladder:3,ties:['plant'],hidden_ties:[],
     hidden_goal:'保护自己的权力和职位，维持老团队利益',
     goals:[{t:'保护自己的权力和职位，维持老团队利益',cat:'制度'},{t:'只信自己亲手试出来的数据',cat:'验证'},{t:'想先学会新工具新流程，别让他蒙头干',cat:'赋能'}],
     prefs:{'规则':-0.25,'对话':0.20,'培训':0.20}},
@@ -4377,17 +4377,25 @@ function drawNetworkImpl(svgId, forceView){
    十几个不同 x 坐标在 390px 宽度里反而互相压头像、盖名字（CFO↔厂长、
    工程师↔工会主席实测重叠）；窄屏绘制时临时回退到四列基线坐标，画完即还原。 */
 const _COL_BASE_X = {ceo:40,cfo:40,gov:40,pm:140,plant:140,engineer:140,region:240,ops:240,sales:240,union:240,hr:340,customer:340,finance:340};
+const _NARROW_BASE_Y = {engineer:255};
 function drawNetwork(svgId, forceView){
   const narrow = window.innerWidth < 821;
-  const saved = {};
+  const saved = {}, savedY = {};
   if(narrow){
     Object.keys(_COL_BASE_X).forEach(id=>{
       const p = (typeof state!=='undefined' && state && state.people) ? state.people[id] : null;
       if(p){ saved[id]=p.x; p.x=_COL_BASE_X[id]; }
     });
+    Object.keys(_NARROW_BASE_Y).forEach(id=>{
+      const p = (typeof state!=='undefined' && state && state.people) ? state.people[id] : null;
+      if(p){ savedY[id]=p.y; p.y=_NARROW_BASE_Y[id]; }
+    });
   }
   try{ drawNetworkImpl(svgId, forceView); }
-  finally{ Object.keys(saved).forEach(id=>{ if(state.people[id]) state.people[id].x = saved[id]; }); }
+  finally{
+    Object.keys(saved).forEach(id=>{ if(state.people[id]) state.people[id].x = saved[id]; });
+    Object.keys(savedY).forEach(id=>{ if(state.people[id]) state.people[id].y = savedY[id]; });
+  }
 }
 
 function updateNodePosition(svgId, personId){
@@ -6969,6 +6977,11 @@ function reviveState(s){
     if(Array.isArray(s[k])) s[k]=new Set(s[k]);
     else if(s[k] && typeof s[k]==='object' && !(s[k] instanceof Set)) s[k]=new Set();
   });
+  if(s.people && typeof PEOPLE==='object'){
+    Object.keys(s.people).forEach(id=>{
+      if(s.people[id] && PEOPLE[id]){ s.people[id].x = PEOPLE[id].x; s.people[id].y = PEOPLE[id].y; }
+    });
+  }
   return s;
 }
 let _sessionId=null;
@@ -7566,6 +7579,11 @@ function packState(s){
 }
 function unpackState(o){
   SAVE_SET_FIELDS.forEach(f=>{ const v=o[f]; o[f]=new Set(Array.isArray(v)?v:[]); });
+  if(o && o.people && typeof PEOPLE==='object'){
+    Object.keys(o.people).forEach(id=>{
+      if(o.people[id] && PEOPLE[id]){ o.people[id].x = PEOPLE[id].x; o.people[id].y = PEOPLE[id].y; }
+    });
+  }
   return o;
 }
 function saveGame(){
