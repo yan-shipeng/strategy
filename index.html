@@ -9910,20 +9910,22 @@ css.textContent = [
   /* 网络推进过场（全屏） */
   '.fx-netcine{position:fixed;inset:0;height:100vh;height:100dvh;z-index:2500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(14px,env(safe-area-inset-top,14px)) 16px max(42px,env(safe-area-inset-bottom,42px));gap:6px;box-sizing:border-box;background:rgba(3,9,14,.94);opacity:0;transition:opacity .3s ease;pointer-events:none}',
   '.fx-netcine.on{opacity:1;pointer-events:auto}',
-  '.fx-netcine-launch{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;z-index:5;transition:opacity .4s ease}',
+  '.fx-netcine-launch{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 12px;pointer-events:none;z-index:5;transition:opacity .22s ease}',
   '.fx-netcine-launch.off{opacity:0}',
-  '.fx-netcine-launch i{position:absolute;left:50%;top:44%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(111,216,160,.55);animation:fxLaunch 1.5s ease-out infinite}',
-  '.fx-netcine-launch i:nth-of-type(2){animation-delay:.5s}',
-  '.fx-netcine-launch i:nth-of-type(3){animation-delay:1s}',
-  '.fx-netcine-launch b{position:relative;font-size:34px;color:#eaf6ef;line-height:1;margin-top:-40px}',
-  '.fx-netcine-launch .fx-launch-kicker{position:relative;font-size:13px;letter-spacing:7px;color:#6fd8a0;font-weight:700;margin-top:78px}',
-  '.fx-netcine-launch .fx-launch-name{position:relative;font-size:28px;font-weight:800;color:#eaf6ef}',
-  '@keyframes fxLaunch{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.6);opacity:0}}',
+  '.fx-launch-row{display:inline-flex;align-items:center;gap:9px}',
+  '.fx-launch-pulse{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px}',
+  '.fx-netcine-launch i{position:absolute;inset:-5px;border-radius:50%;border:1.8px solid rgba(111,216,160,.6);animation:fxLaunch 1.4s ease-out infinite}',
+  '.fx-netcine-launch i:nth-of-type(2){animation-delay:.7s}',
+  '.fx-netcine-launch b{position:relative;font-size:15px;color:#eaf6ef;line-height:1}',
+  '.fx-netcine-launch .fx-launch-kicker{position:relative;font-size:15px;letter-spacing:4px;color:#6fd8a0;font-weight:800}',
+  'html[lang="en"] .fx-netcine-launch .fx-launch-kicker{letter-spacing:1.5px}',
+  '.fx-netcine-launch .fx-launch-name{position:relative;font-size:clamp(20px,2.5vw,26px);font-weight:900;color:#ffffff;line-height:1.22;text-align:center}',
+  '@keyframes fxLaunch{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.55);opacity:0}}',
   '.fx-netcine canvas{width:min(1100px,94vw);height:min(580px,calc(100vh - 180px));height:min(580px,calc(100dvh - 180px));flex:1 1 auto;min-height:260px;display:block}',
   '.fx-netcine-cap{display:flex;align-items:baseline;gap:12px}',
   '.fx-netcine-kicker{font-size:14px;letter-spacing:4px;color:#6fd8a0;font-weight:700}',
   '.fx-netcine-action{font-size:23px;font-weight:800;color:#eaf6ef}',
-  '.fx-netcine-banner{min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(1060px,94vw);padding:6px 16px;border-radius:14px;background:rgba(10,26,36,.72);border:1px solid rgba(111,216,160,.22);pointer-events:none;z-index:4}',
+  '.fx-netcine-banner{position:relative;overflow:hidden;box-sizing:border-box;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:min(1060px,94vw);padding:6px 16px;border-radius:14px;background:rgba(10,26,36,.72);border:1px solid rgba(111,216,160,.22);pointer-events:none;z-index:4}',
   '.fx-netcine-notes{position:static;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:none}',
   '.fx-netcine-legend{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,22px));left:0;right:0;display:flex;gap:22px;justify-content:center;align-items:center;font-size:14px;letter-spacing:.5px;color:rgba(196,222,232,.8);pointer-events:none}',
   '.fx-netcine-legend span{display:inline-flex;align-items:center;gap:7px}',
@@ -10297,11 +10299,15 @@ function playNetCinematic(a){
   d.className = 'fx-netcine';
   d.innerHTML = '<div class="fx-netcine-cap"><span class="fx-netcine-kicker">网络推进</span>' +
     '<span class="fx-netcine-action">' + ((a && a.label) || '') + '</span></div>' +
-    '<div class="fx-netcine-banner"><div class="fx-netcine-notes"></div><div class="fx-netcine-line"></div></div>' +
+    '<div class="fx-netcine-banner">' +
+      '<div class="fx-netcine-launch">' +
+        '<span class="fx-launch-row"><span class="fx-launch-pulse"><i></i><i></i><b>▶</b></span>' +
+        '<span class="fx-launch-kicker">' + (typeof TXT==='function'?TXT('正在执行'):'正在执行') + '</span></span>' +
+        '<span class="fx-launch-name">' + ((a && a.label) || '') + '</span>' +
+      '</div>' +
+      '<div class="fx-netcine-notes"></div><div class="fx-netcine-line"></div>' +
+    '</div>' +
     '<canvas></canvas>' +
-    '<div class="fx-netcine-launch"><i></i><i></i><i></i><b>▶</b>' +
-    '<span class="fx-launch-kicker">' + (typeof TXT==='function'?TXT('正在执行'):'正在执行') + '</span>' +
-    '<span class="fx-launch-name">' + ((a && a.label) || '') + '</span></div>' +
     '<div class="fx-netcine-legend">' +
       '<span class="lg-up"><i></i>' + (typeof TXT==='function'?TXT('动作触及与网络传递（已打探人物显示分值）'):'动作触及与网络传递（已打探人物显示分值）') + '</span>' +
     '</div>';
@@ -10349,6 +10355,7 @@ function playNetCinematic(a){
   const line = d.querySelector('.fx-netcine-line');
   const LINES = { direct:'你亲自出马，正面推动', spread:'网络替你发力，层层带动', decay:'没被推动到，自然冷却' };
   const note = kind => {
+    const lb0 = d.querySelector('.fx-netcine-launch'); if(lb0) lb0.classList.add('off');
     if(notes){
       /* v128：中央舞台只留当前相位，旧标签清掉 */
       notes.innerHTML = '';
@@ -10603,7 +10610,7 @@ function playNetCinematic(a){
     run(li){
       if(!d.parentNode) return;
       const lb = d.querySelector('.fx-netcine-launch');
-      if(lb) setTimeout(() => { lb.classList.add('off'); setTimeout(() => { if(lb.parentNode) lb.remove(); }, 420); }, 500);
+      if(lb) setTimeout(() => { lb.classList.add('off'); setTimeout(() => { if(lb.parentNode) lb.remove(); }, 260); }, 320);
       const cap = d.querySelector('.fx-netcine-action');
       if(cap && li && li.actionLabel) cap.textContent = li.actionLabel;
       const rows = ((li && li.people) || []).filter(r => P[r.id] && !P[r.id].removed);
